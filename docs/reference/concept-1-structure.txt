@@ -1,0 +1,468 @@
+Привіт! Тут вимальовується вже не просто таймер із чеклістом, а повноцінний Personal Time & Task Management Dashboard — щось між Toggl Track, маленьким Jira, Pomodoro-таймером і персональним робочим органайзером.
+
+Мені подобається напрямок твого першого мокапу: великі функціональні блоки, мінімум зайвої графіки, чітка ієрархія. Я б тільки трохи змінив розподіл простору, щоб інтерфейс не перетворився на величезну таблицю з тасками.
+
+Я б заклав три основні принципи:
+
+1. Fast interaction. Запустити, зупинити, записати час або перемкнути таск можна за один-два кліки.
+2. Visual feedback. Завжди видно, скільки часу витрачено, скільки залишилося до estimate і де є перевитрата.
+3. Persistent workspace. Проєкти, таски, налаштування, нотатки, фрази та історія часу не зникають після закриття програми.
+
+Нижче пропоную структуру, яка, на мою думку, добре відповідатиме твоїм задачам.
+
+# 1. Загальна структура інтерфейсу
+
+Я б розділив екран на чотири основні зони.
+
+TIME & TASK TRACKER
+
+TODAY · NOV 06, 2026
+
+PROJECT: ALL PROJECTS ▼
+
+MAIN TIMER
+
+# 01:24:36
+
+Last session: 00:42:15
+
+TODAY'S SUMMARY
+
+# 05h 42m
+
+12 sessions · 8 tasks
+
+\+ 2h 18m productive time
+
+PROJECTS & TASKS
+
+\+ New task
+
+Project 01
+
+03h 20m / 05h
+
+☐ Task 1
+
+01:20 / 02:00
+
+☑ Task 2
+
+02:00 / 02:00
+
+☐ Task 3
+
+00:00 / 01:00
+
+\+ Add project
+
+NOTES & MOTIVATION
+
+"You've tackled harder tasks than this one. Keep going."
+
+Quick notes · Scratchpad · Time calculator
+
+Схематична пропозиція компонування, не фінальний дизайн.
+
+Я б також залишив нижню частину екрану для додаткових інструментів, які можна згортати або розгортати.
+
+# 2. Основний таймер
+
+Це центральний елемент, тому він має бути максимально зручним.
+
+Пропоную трохи розширити твою початкову концепцію:
+
+CURRENT SESSION
+
+TRACKING
+
+# 01:24:36
+
+Project 01 / Task 2 / Subtask 1
+
+LAST SESSION
+
+## 00:42:15
+
+Assign to:
+
+Task 2 / Subtask 1 ▼
+
+Save session
+
+Discard
+
+Важлива логіка роботи:
+
+- Play — запускає відлік.
+- Pause — тимчасово зупиняє відлік, зберігаючи поточну сесію.
+- Stop — завершує сесію, фіксує її тривалість і автоматично запускає нову з нуля.
+- Після Stop з'являється можливість призначити завершену сесію таску або субтаску.
+- Якщо нічого не вибрати, сесія залишається в нерозподілених (Unassigned Sessions), щоб час не загубився.
+
+Останню сесію я б зберігав у спеціальному невеликому блоці, поки ти не вирішиш, куди її записати.
+
+Також дуже корисною буде можливість перемкнути активну таску: попередня сесія зберігається, а новий таймер починає відлік уже для іншої задачі.
+
+# 3. Projects, tasks & subtasks
+
+Тут я б зробив головну робочу панель у вигляді деревоподібного списку з можливістю згортати проєкти.
+
+Найважливіше — не змушувати тебе відкривати окреме вікно, щоб побачити потрібну інформацію.
+
+Структура одного проєкту:
+
+PROJECT 01 — Character Art
+
+ACTIVE
+
+TOTAL TIME: 05h 20m
+
+01h 40m remaining
+
+☐ Task 01 — Character Design
+
+03h 20m / 04h 00m
+
+40m left
+
+☑ Research
+
+00h 45m
+
+☑ Silhouettes
+
+01h 15m
+
+☐ Final rendering
+
+01h 20m
+
+\+ Add subtask
+
+☐ Task 02 — Environment
+
+02h 00m / 01h 30m
+
+30m over estimate
+
+Add task
+
+Приклад візуального представлення, а не справжні інтерактивні рядки.
+
+### Яку інформацію показувати для кожного таску
+
+| Елемент          | Призначення                          |
+| ---------------- | ------------------------------------ |
+| Checkbox         | Виконано / не виконано               |
+| Task name        | Назва                                |
+| Time spent       | Фактично витрачений час              |
+| Estimate         | Запланований час                     |
+| Remaining / Over | Різниця між планом і фактом          |
+| Progress bar     | Візуальне співвідношення             |
+| Jira icon        | Відкрити зовнішнє посилання          |
+| Copy icon        | Скопіювати витрачений час            |
+| Menu             | Edit, Delete, Duplicate, Add subtask |
+
+### Кілька важливих нюансів
+
+1\. Автоматичне підсумовування.
+
+Якщо таск має субтаски, його час автоматично дорівнює сумі часу субтасків. Не потрібно вручну вводити час ще й на батьківському таску.
+
+Я б також передбачив можливість ручного обліку часу без субтасків.
+
+2\. Estimates.
+
+Estimate можна задавати як для таску, так і для субтаску.
+
+Але є нюанс: якщо батьківський таск має власний estimate, він повинен порівнюватися із загальним часом усіх дочірніх тасків, а не додаватися до їхніх estimates.
+
+3\. Колір прогресу.
+
+- Зелений — час ще залишився.
+- Жовтий — наближаєшся до ліміту (наприклад, 80–90%).
+- Червоний — перевищено estimate.
+- Сірий — estimate не заданий.
+
+4\. Jira integration.
+
+На першому етапі достатньо звичайного URL-поля. Надалі можна додати Jira API, щоб підтягувати назви, статуси та ID задач автоматично.
+
+# 4. Верхнє меню та робочі дні
+
+Я б зробив верхню панель компактною, але функціональною.
+
+WORKSPACE
+
+Saved
+
+Today
+
+Yesterday
+
+Export
+
+Load
+
+New day
+
+Settings
+
+### Функції, які я б передбачив
+
+- Save Daily Report — експортувати звіт за день.
+- Load Previous Day — завантажити вчорашні таски як шаблон нового дня.
+- Project Presets — бібліотека постійних назв проєктів.
+- Task Templates — шаблони типових тасків.
+- Import / Export Workspace — резервна копія всього робочого середовища.
+- Daily History — перегляд попередніх днів.
+- Theme Settings — Dark / Light / System.
+- Keyboard Shortcuts — швидке керування без мишки.
+
+Особливо важливим вважаю розділення двох понять:
+
+- Workspace — постійні проєкти, налаштування, бібліотека фраз, шаблони.
+- Daily Report — конкретні таски та облік часу за певну дату.
+
+Тоді можна створити новий робочий день, не втрачаючи попередній.
+
+### Формат звіту
+
+Я б зробив експорт у TXT, CSV та JSON.
+
+Наприклад, TXT:
+
+```
+DAILY REPORT — 06.11.2026
+
+PROJECT: Character Art
+  Character Design — 03h 20m
+    Research — 00h 45m
+    Silhouettes — 01h 15m
+    Final rendering — 01h 20m
+
+  Environment — 02h 00m
+
+TOTAL: 05h 20m
+
+NOTES:
+- Finish rendering tomorrow.
+```
+
+Для звичайного щоденного звіту TXT буде найзручнішим, а JSON — для резервного копіювання і відновлення всього стану.
+
+# 5. Мотивація та нотатки
+
+Тут я б зробив не просто рядок з випадковою цитатою, а невеличкий Motivation & Notes Widget.
+
+DAILY BOOST
+
+## "You've done harder things than this. One step at a time."
+
+Random quote · Personal collection
+
+QUICK NOTES
+
+Remember to check the Jira feedback and prepare references for tomorrow\...
+
+Autosaved
+
+Open Notes →
+
+### Для фраз
+
+Окрема бібліотека, де можна:
+
+- Додавати власні фрази.
+- Редагувати та видаляти.
+- Позначати Favorites.
+- Імпортувати та експортувати TXT / JSON.
+- Створювати категорії: Motivation, Humor, Rest, Work, Personal.
+- Налаштувати автоматичну зміну фрази раз на день або вручну.
+
+Я б не робив автоматичну зміну надто часто — краще, щоб фраза була помітною, але не відволікала.
+
+### Для нотаток
+
+Три рівні:
+
+1. Quick Notes — невеличкий блок на головному екрані.
+2. Daily Notes — нотатки, прив'язані до конкретної дати.
+3. Permanent Notes — довготривалі записи, які не прив'язані до дня.
+
+Дуже корисно мати можливість перетворити рядок із нотатки на таск одним кліком.
+
+# 6. Додаткові інструменти, які я дуже рекомендую
+
+Тут є кілька функцій, які можуть зробити програму набагато кориснішою.
+
+[Time Duration Calculator — Free Hours & Minutes Calculator](https://images.openai.com/static-rsc-4/JAN0vPAln-t72pJmbLFONQID07JFaC6qg2dX92IXom_r1s8HSVIT1HowZu4MinCcQRHPPJxJMzUWtWvaDT1bnDyzs5F9yWc_8APmNfl-x865jASa4fx_ahIdALNkgY4Go-2LgvHrzJmhwor8b3R7FNVEgJIY-MDG-mPd_G9UTG8?purpose=inline)
+
+1\. Time Calculator
+
+Окремий калькулятор, як у твоєму другому референсі. Додавання та віднімання інтервалів, конвертація годин у хвилини, розрахунок суми кількох значень. Підтримка форматів `1h 30m`, `90m`, `09:00-12:15`.
+
+[Time 360 - Date & Time Utilities](https://images.openai.com/static-rsc-4/q8Rn0IhSOoWuBSU_gvAHrYiuTjcnIn_ebeZkphr1dcE7UVX0IHf4U3xZ5yybaNqlxoNNUYy796TugDk_dSVZWvlFyo1fkN7fKO6uJYhuZQGkzaz91z67m5B517LdgAc05SO41JFhR8GQTVQKxdZwMKqopFCcgNAGv_B-CQmJtTY?purpose=inline)
+
+2\. Independent Stopwatch
+
+Незалежний секундомір, який не прив'язаний до тасків. Start / Pause / Reset / Lap. Можна запустити кілька секундомірів із власними назвами. Наприклад, для вимірювання часу на вправи або перерви.
+
+[Osciloc - AI Productivity Dashboard by Zaim Maulana for Elux Space on Dribbble](https://images.openai.com/static-rsc-4/2f73CdINeC6gcKAI1-ACCfGGeNMDDYuWctFVgirqwatNZaAdQEqHsRE4G3M-Pfxx6YmnPfe2n1NpVtEvzB6a-8X-QKnQQwCpE9sGS2B89SKgWhJq-8ovv_s5MabOo1LctNxo_26mnku6dy-CeqqUGjIOqJdYzcDakBplg9bJ0Xs?purpose=inline)
+
+3\. Daily Statistics
+
+Загальний час за день, розподіл по проєктах, кількість завершених тасків, порівняння із запланованим часом. Пізніше можна додати Weekly / Monthly Statistics.
+
+[A command palette & sharper reporting filters — Solidtime](https://images.openai.com/static-rsc-4/psdErsUY4xmodHNfPV5KoJ7w6TFm8MILCUhzgwJmCag4mTaa1PnaJ7-DEN2odWBokCa0UVr4B50YnyFammpttqGjBzLcCCjgmLwgQ5BzdqhAE1GIbCiP9Kfg8Ciq-T8sPs84V0Vbj1OsewQEqs5unWXiI1I0_J5zZEjjAsMKuqE?purpose=inline)
+
+4\. Quick Actions
+
+Керування через клавіатуру: Space — Pause/Play, Ctrl+Enter — Stop & Save, Ctrl+N — New Task. Також пошук тасків через швидке меню.
+
+[Creating Focus Sessions | Rize Documentation — Automatic Time Tracking](https://images.openai.com/static-rsc-4/1TkqmdEn_1gwclrCd9wwHCKVJV0jaIWIIeraeravyfTrkWIzQPo8MoPjlEiTh22ceqWsf0sy-iyxNFKMi48z6KCJIlFtpdTuc3IANPfIAfwnRQkQPlYKYCiBeMDurWIBoKkhtzczwZr_JHvVHL3O3UPCTE0IIgk4AXAazB31gzI?purpose=inline)
+
+5\. Session History
+
+Історія всіх робочих сесій за день: початок, кінець, тривалість, проєкт, таск. Можливість відредагувати або перепризначити сесію, якщо помилився.
+
+[Hermes BI - Financial Process Optimization | Management Reporting Automation](https://images.openai.com/static-rsc-4/SXQi4RPe_mmtFYvV5ITvTzlv_dkNTCaTZYkTcjFXzrmi_ZjfNdrkSDonmfQFW-960LDciQF8F4RNXn4p8UeYp2fMg6vVZ2EALe7WD7rbiA1ckZH32WB1ATdIDnUg3sNGfZlz6_VKqDCgypYcGb7LSCfUjrJ0OkI90IRlOJyzFSA?purpose=inline)
+
+6\. Focus / Break Timer
+
+Окремий таймер для перерв із нагадуваннями. Можна налаштовувати інтервали, наприклад 50/10 або 90/15. Не обов'язково прив'язувати його до основного таймера.
+
+# 7. Ще декілька важливих рішень
+
+Є речі, які краще передбачити на рівні логіки програми, а не додавати постфактум.
+
+| Функція            | Як я пропоную реалізувати                   |
+| ------------------ | ------------------------------------------- |
+| Drag & Drop        | Переміщення тасків і субтасків              |
+| Search             | Пошук за назвою, проєктом, Jira URL         |
+| Archive            | Архівація старих проєктів                   |
+| Undo               | Скасування останньої дії                    |
+| Auto-save          | Автоматичне збереження змін                 |
+| Overlapping timers | Заборона одночасного запуску основних сесій |
+| Manual time entry  | Ручне додавання часу                        |
+| Date navigation    | Перехід до будь-якого робочого дня          |
+
+Окремо про зберігання даних. Я б не покладався виключно на Local Storage. Для повноцінної версії краще IndexedDB + автоматичні резервні копії JSON. Це дозволить зберігати велику історію сесій, нотатки, проєкти та налаштування. А експорт звітів залишити окремою функцією.
+
+# 8. Візуальний напрямок
+
+Я б не робив дизайн надто схожим на типові SaaS-продукти. Тут добре підійде компактний desktop utility — щось між інструментом розробника, старим productivity software та сучасним dashboard.
+
+[HALO LAB / Services | Dribbble](https://images.openai.com/static-rsc-4/h4bkAiw7vwgPdF56smF1Pc9H-w7ClbozXLZS9vVcePuPKWHizmQZvW-1d4KveaSp2XeAsSPll4VGD0cdNyTJeFKKtBBsk7QEBjemlY38HZGXHSpv_QjhwPfUGhG61GVJ7WMgZ9XUFlO8Tfu7rjqGgeeBjhDjm8Jshc7VrFhMsZs?purpose=inline)
+
+Dark Graphite
+
+Основна тема. Графітовий фон, сірі панелі, приглушений синій.
+
+[Cyberpunk Admin Dashboard Template | Aura](https://images.openai.com/static-rsc-4/8pto2Ie9rM-1no9lRxJ4yu6CTSgakRxHVRHLJ9JWzGhl9swg7Gax68GIzc6Jz20AJgLbf1ghpeUVKTlLBZtUWUO_lw7DnqWBN_MJ6fyCbTxGMuGlMvynyPrDaU9qRwkChGkZTg6E_xeLU6CtpSTPBtyLNDp2XmyeeSI3_Fl8Yr0?purpose=inline)
+
+Retro Utility
+
+Трохи індустріального характеру, моноширинні цифри, зелені та бурштинові акценти.
+
+Моя пропозиція для палітри:
+
+| Елемент          | Колір     |
+| ---------------- | --------- |
+| Background       | `#171A20` |
+| Panels           | `#222731` |
+| Secondary panels | `#2B323F` |
+| Borders          | `#3A4351` |
+| Primary accent   | `#6D9FE8` |
+| Success          | `#65B987` |
+| Warning          | `#D9AD59` |
+| Danger           | `#D96E70` |
+| Text             | `#E4E8EF` |
+| Secondary text   | `#939DAC` |
+
+Шрифти: Inter для інтерфейсу, JetBrains Mono для таймерів та чисел.
+
+# 9. Як я пропоную розвивати проєкт
+
+Я б не намагався одразу реалізувати все. Краще спочатку зробити стабільне ядро, а потім додавати модулі.
+
+Phase 1 — Core
+
+Essential
+
+- Основний таймер із Stop / Play / Pause
+- Проєкти, таски, субтаски
+- Облік часу та estimates
+- Збереження робочих днів
+- Експорт TXT / JSON
+
+Phase 2 — Productivity
+
+Next
+
+- Time Calculator
+- Independent Stopwatch
+- Notes
+- Motivation Library
+- Session History
+- Daily Statistics
+
+Phase 3 — Advanced
+
+Later
+
+- Jira integration
+- Weekly / Monthly Reports
+- Keyboard Shortcuts
+- Task Templates
+- Import / Export Workspace
+- Розширені налаштування
+
+# 10. Що я хотів би уточнити перед створенням першої версії
+
+Є три рішення, які суттєво впливають на архітектуру.
+
+1\. Де плануєш використовувати програму?
+
+Тільки на ПК, як локальну програму
+
+У браузері, але переважно на ПК
+
+Браузер + можливість згодом зробити desktop-версію
+
+2\. Як має працювати Stop?
+
+Зберігає сесію і одразу запускає нову з нуля
+
+Зберігає час, але чекає мого підтвердження перед новим відліком
+
+3\. Наскільки компактним має бути основний інтерфейс?
+
+Компактний — максимум інформації на одному екрані
+
+Збалансований — великі таймери, читабельні списки
+
+Модульний — можливість переміщати, згортати та налаштовувати блоки
+
+4\. Які додаткові модулі обов'язково хочеш у першій версії?
+
+Можна вибрати декілька.
+
+Notes
+
+Time Calculator
+
+Independent Stopwatch
+
+Session History
+
+Motivation Library
+
+Statistics
+
+Jira links
+
+Підтвердити рішення
+
+Мій наступний крок — створити перший інтерактивний прототип самого застосунку, де вже можна буде потицяти таймер, додавати таски, редагувати estimates, перевірити підсумовування часу та оцінити компонування в реальному користуванні. Думаю, саме після цього стане зрозуміло, які елементи мокапу потрібно змінити, перш ніж розширювати функціонал.

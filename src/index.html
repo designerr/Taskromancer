@@ -2913,8 +2913,8 @@ const A_ = {
   'nudge-start': (el,since)=>{ $('#nudge')?.remove(); play(); const t=state.timer, s0=+since; if(s0 && s0<now()){ t.runStart=s0; t.segStart=s0; } commit(); toast(s0?`Timer running since ${fmtTime(s0)}`:'Timer running'); },
   'nudge-close': ()=>{ $('#nudge')?.remove(); },
   'away': (el,kind,ft)=>{ const [f,t]=ft.split('|').map(Number); awayResolve(kind,f,t); },
-  'acc-contrast': ()=>{ state.ui.contrast=!state.ui.contrast; applyAccess(); save(); openSettings(); },
-  'acc-calm': ()=>{ state.ui.calm=!state.ui.calm; applyAccess(); save(); openSettings(); },
+  'acc-contrast': ()=>{ state.ui.contrast=!state.ui.contrast; document.body.classList.toggle('hc', !!state.ui.contrast); save(); openSettings(); },
+  'acc-calm': ()=>{ state.ui.calm=!state.ui.calm; document.body.classList.toggle('calm', !!state.ui.calm); save(); openSettings(); },
   'acc-zoom': (el,z)=>{ state.ui.zoom=+z; applyAccess(); save(); openSettings(); },
   'nudge-forgot': ()=>{ N().forgot=!N().forgot; save(); openSettings(); },
   'nudge-away': ()=>{ N().away=!N().away; save(); openSettings(); },
@@ -3614,6 +3614,7 @@ function bPointerDown(e){
   if(e.target.closest('[contenteditable="true"],[contenteditable="plaintext-only"]')) return;
   if(e.target.closest('.bnote-h button')) return;
   st.focus({ preventScroll:true });
+  if(BS.space && now()-(BS.spaceAt||0)>1500){ BS.space=false; st.classList.remove('grab'); }
   if(e.button===1 || (e.button===0 && BS.space)){ e.preventDefault(); BS.drag={ kind:'pan', sx:e.clientX, sy:e.clientY, vx:b.view.x, vy:b.view.y }; st.setPointerCapture(e.pointerId); st.classList.add('panning'); return; }
   if(e.button!==0) return;
   const p=bToWorld(e.clientX,e.clientY), h=e.target.closest('.bh,.brot,.bcon');
@@ -3905,7 +3906,7 @@ document.addEventListener('click', e=>{ const bm=e.target.closest?.('.bmenu [dat
 function boardKeys(e){
   if(state.ui.tab!=='boards' || !BB()) return false; const ae=document.activeElement; if(/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName) || ae?.isContentEditable || $('#dlg').open) return false;
   const k=keyOf(e), c=e.ctrlKey||e.metaKey;
-  if(e.code==='Space'){ e.preventDefault(); if(!BS.space){ BS.space=true; $('#bdStage')?.classList.add('grab'); } return true; }
+  if(e.code==='Space'){ e.preventDefault(); BS.spaceAt=now(); if(!BS.space){ BS.space=true; $('#bdStage')?.classList.add('grab'); } return true; }
   if(BS.crop){ if(e.key==='Enter'){ e.preventDefault(); toggleCrop(null); return true; } if(e.key==='Escape'){ e.preventDefault(); cancelCrop(); drawSel(); return true; } }
   const go=(fn)=>{ e.preventDefault(); fn(); return true; };
   if((e.key==='Delete'||e.key==='Backspace') && BS.edge){ return go(()=>{ tracked('delete connection', ()=>{ BB().edges=BB().edges.filter(x=>x.id!==BS.edge); }); BS.edge=null; commit(); }); }
@@ -3930,6 +3931,7 @@ function boardKeys(e){
   if(e.key==='Escape' && BS.sel.size){ BS.sel.clear(); drawSel(); return true; }
   return false;
 }
+addEventListener('blur', ()=>{ BS.space=false; MS.space=false; BS.drag=null; MS.drag=null; $('#bdStage')?.classList.remove('grab','panning'); $('#mpStage')?.classList.remove('grab','panning'); });
 document.addEventListener('keyup', e=>{ if(e.code==='Space' && BS.space){ BS.space=false; $('#bdStage')?.classList.remove('grab'); } });
 function boardHelp(){
   $('#dlg').dataset.mode='help';
@@ -4141,6 +4143,7 @@ function bindAtlas(){
     m.view.x=mx-(mx-m.view.x)*(z/m.view.z); m.view.y=my-(my-m.view.y)*(z/m.view.z); m.view.z=z; $('#mpWorld').style.transform=`translate(${m.view.x}px,${m.view.y}px) scale(${z})`; clearTimeout(viewSaveT); viewSaveT=setTimeout(save,600); }, { passive:false });
   st.addEventListener('pointerdown', e=>{
     const m=MP(); if(!m || e.target.closest('.mp-panel,.mp-plan,.mp-inv')) return; st.focus({ preventScroll:true });
+    if(MS.space && now()-(MS.spaceAt||0)>1500) MS.space=false;
     if(e.button===1 || (e.button===0 && (MS.space||BS.space))){ e.preventDefault(); MS.drag={ kind:'pan', sx:e.clientX, sy:e.clientY, vx:m.view.x, vy:m.view.y }; st.setPointerCapture(e.pointerId); st.classList.add('panning'); return; }
     if(e.button!==0) return;
     const slot=e.target.closest('[data-slot]'); if(slot){ const [q,r]=slot.dataset.slot.split(',').map(Number); snap(); const h={ id:uid(), q, r, terrain:state.ui.mapBrush||'plains', color:'', emoji:'', name:'', quests:[] }; m.hexes.push(h); state.ui.mapHex=h.id; state.ui.mapRoute=null; commit(); ensureHexVisible(h.id); checkAch(); return; }
@@ -4183,7 +4186,7 @@ function atlasConquest(q){ if(!q.done) return; const top=q.parentId?Q(q.parentId
   state.maps.forEach(m=>{ m.hexes.forEach(h=>{ if((h.quests||[]).includes(top.id) && hexState(h).conquered) setTimeout(()=>toast(`${hexName(h)} conquered! 🏳`),400); }); reconcileLoot(m,true); }); }
 function atlasKeys(e){
   if(state.ui.tab!=='atlas' || !MP()) return false; const ae=document.activeElement; if(/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName) || ae?.isContentEditable || $('#dlg').open) return false;
-  if(e.code==='Space'){ e.preventDefault(); MS.space=true; $('#mpStage')?.classList.add('grab'); return true; }
+  if(e.code==='Space'){ e.preventDefault(); MS.space=true; MS.spaceAt=now(); $('#mpStage')?.classList.add('grab'); return true; }
   if(e.ctrlKey||e.metaKey||e.altKey) return false; const k=keyOf(e);
   if(e.key==='Enter' && state.ui.routeDraft){ e.preventDefault(); finishRoute(); return true; }
   if(e.key==='Escape' && state.ui.routeDraft){ e.preventDefault(); finishRoute(); return true; }
@@ -4428,7 +4431,7 @@ function awayResolve(kind, from, to){
 /* ----- looks: contrast and calm motion are pure CSS; interface size is the window's own zoom ----- */
 function applyAccess(){ const ui=state.ui; document.body.classList.toggle('hc', !!ui.contrast); document.body.classList.toggle('calm', !!ui.calm);
   try{ ui.calm ? $('#sceneSvg')?.pauseAnimations() : null; }catch{}
-  if(DESK && !BOARDWIN) tinvoke('set_zoom',{ scale:(ui.zoom||100)/100 }).catch(()=>{}); }
+  const z=ui.zoom||100; if(DESK && !BOARDWIN && (z!==100 || applyAccess.zoomed)){ applyAccess.zoomed = z!==100; tinvoke('set_zoom',{ scale:z/100 }).catch(()=>{}); } }
 
 /* ----- copies into a cloud folder (Google Drive, Dropbox, OneDrive…) ----- */
 async function cloudBackup(force){
@@ -4850,7 +4853,7 @@ function openUpdate(){
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.2.1';
+const APP_VER='2.2.2';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
 const fileName = p => String(p||'').split(/[\\/]/).pop();
