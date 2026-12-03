@@ -305,10 +305,10 @@ dialog h2{font:500 20px var(--f-px);margin:0;color:var(--bone)}
 .away-opts .btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;text-align:left;height:auto}
 .away-opts small{color:var(--muted);font-weight:400;font-size:12px}
 .cloud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.cloud label{display:flex;align-items:center;gap:4px;font-size:13px}.cloud .field{width:64px}
-body.hc{--text:#ffffff;--muted:#d8dde8;--dim:#b4bccc;--edge:#7c869c;--edge-hi:#b8c0d2;--bone:#ffffff}
-body.hc .sub,body.hc .hint,body.hc small{color:#d8dde8}
-body.hc .field{border-color:#9aa3b8}
-body.hc :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+body.hi-contrast{--text:#ffffff;--muted:#d8dde8;--dim:#b4bccc;--edge:#7c869c;--edge-hi:#b8c0d2;--bone:#ffffff}
+body.hi-contrast .sub,body.hi-contrast .hint,body.hi-contrast small{color:#d8dde8}
+body.hi-contrast .field{border-color:#9aa3b8}
+body.hi-contrast :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
 body.calm *,body.calm *::before,body.calm *::after{animation-play-state:paused!important;transition:none!important}
 
 /* ---------- v22: top line prompt, drawings counter ---------- */
@@ -1035,6 +1035,18 @@ select.field option,select.catsel option{background:var(--card);color:var(--text
 .rr.lvl2 .rn{padding-left:30px;color:var(--muted);font-size:13px}.rr.lvl2 .rt{color:var(--muted);font-size:13px}
 .rr.total{background:var(--soul-bg);border-top:2px solid var(--abyss)}.rr.total .rn{font:500 16px var(--f-px)}.rr.total .rt{color:var(--soul);font-size:16px;font-weight:700}
 .rr.un .rn,.rr.un .rt{color:var(--dim)}
+.pcat-pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pcat-chip{padding:4px 10px;font-size:13px;color:var(--text);background:var(--card);border:1px solid var(--edge);box-shadow:inset 3px 0 0 var(--pc,var(--edge))}
+.pcat-chip[aria-pressed="true"]{border-color:var(--soul);background:color-mix(in srgb,var(--soul) 12%,var(--card))}
+.pcat-b{display:inline-block;margin-left:8px;padding:0 6px;font:500 11.5px var(--f-ui,inherit);color:var(--muted);border:1px solid var(--edge);box-shadow:inset 3px 0 0 var(--pc);vertical-align:2px}
+.rr.cat{background:color-mix(in srgb,var(--pc) 14%,var(--card2));box-shadow:inset 4px 0 0 var(--pc);margin-top:8px}.rr.cat .rn{font:600 15px var(--f-px);color:var(--text);text-transform:uppercase;letter-spacing:.04em}.rr.cat .rt{color:var(--text);font-weight:700}
+.rr.cat+.rr.lvl0,.rep>.rr.lvl0:first-child{margin-top:0}
+.rsum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rsum span{padding:4px 10px;background:var(--card);border:1px solid var(--edge);box-shadow:inset 3px 0 0 var(--pc,var(--soul));font-size:13px}.rsum b{font:600 13px var(--f-num);margin-left:6px}
+.pcm-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--edge)}
+.pcm-row .field{min-width:0}.pcm-row small{color:var(--muted);white-space:nowrap}
+.pcm-cols{display:flex;gap:3px}.pcm-cols button{width:18px;height:18px;border:1px solid #0008}.pcm-cols button[aria-pressed="true"]{outline:2px solid var(--text);outline-offset:1px}
+.pcm-add{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;margin-top:12px}
 .calc-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) 84px 28px;gap:6px;align-items:center}
 .crow input{font:500 13.5px var(--f-num)}
@@ -1244,21 +1256,25 @@ const QCOL = { red:'#ff8a85', orange:'#ffb36e', yellow:'#efd36a', green:'#82dc95
 const EMO = ['⚔️','🛡️','📜','🎨','🖌️','🧪','🔮','💀','🐉','🏰','🗝️','💰','🔥','⚡','🌙','⭐','🐛','🛠️','📈','✉️','📞','🎯','🧠','❤️'];
 const PART_COLORS = ['#2f8f6a','#4b6fd1','#9a5bd6','#c4733a','#2a9db5','#b04a7a','#7d8f2e','#c9a227'];
 
+// project categories (Work, Personal…): each project can belong to one, reports add time up per category
+const pcatDefaults = () => [{ id:'work', name:'Work', emoji:'💼', color:'blue' },{ id:'personal', name:'Personal', emoji:'🏠', color:'green' },{ id:'misc', name:'Misc', emoji:'🎲', color:'bone' }];
 function fresh(){
   return { v:1, updatedAt:0,
     timer:{ state:'idle', acc:0, runStart:null, segStart:null },
     pending:[], projects:[], quests:[], goals:[], notes:[], focus:null,
+    pcats:pcatDefaults(),
     cats:[{id:'idea',emoji:'💡',name:'Ideas'},{id:'work',emoji:'📌',name:'Work'},{id:'learn',emoji:'🧠',name:'Learning'},{id:'life',emoji:'🏠',name:'Personal'}],
     calc:['',''], dayTimed:{ day:'', ms:0 }, sess:sessDefaults(), rnd:rndDefaults(), quotes:{ active:'auto', lists:quoteDefaults() }, roots:[], boards:[], maps:[], tiles:{}, ach:{}, log:[], habits:[],
     stats:{ cuts:0, allocs:0, questsDone:0, since:now() },
     ui:{ tab:'board', q:'', hideDone:false, crypt:false, edit:null, goalSort:'deadline', goalIcon:'', openGoal:null,
-         reportDay:'', decimal:false, dayGoal:8, noteCat:'', noteSort:'manual', manageCats:false, noteCatNew:'idea', noteQ:'', draft:'', ritualTab:'tracker', sessOpen:false, tabOrder:null, catPick:null, newCatEmoji:'⭐', deckEdit:null, noteMenu:null, theme:'necro', hiddenTabs:[], qEdit:null } };
+         reportDay:'', decimal:false, dayGoal:8, noteCat:'', noteSort:'manual', manageCats:false, noteCatNew:'idea', noteQ:'', draft:'', ritualTab:'tracker', sessOpen:false, tabOrder:null, catPick:null, newCatEmoji:'⭐', deckEdit:null, noteMenu:null, theme:'necro', hiddenTabs:[], qEdit:null, mcp:'read' } };
 }
 function normalize(s){
   const b=fresh(); s = s && typeof s==='object' ? s : {};
   const o = Object.assign(b, s);
   o.timer = Object.assign(fresh().timer, s.timer||{}); o.ui = Object.assign(fresh().ui, s.ui||{}); o.stats = Object.assign(fresh().stats, s.stats||{});
-  ['pending','projects','quests','goals','notes','cats','calc'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=fresh()[k]; });
+  ['pending','projects','quests','goals','notes','cats','calc','pcats'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=fresh()[k]; });
+  o.projects.forEach(p=>{ if(typeof p.pcat!=='string') p.pcat=''; });
   if(!o.calc.length) o.calc=[''];
   if(!o.dayTimed || typeof o.dayTimed!=='object') o.dayTimed={ day:'', ms:0 };
   if(!Array.isArray(o.ui.hiddenTabs)) o.ui.hiddenTabs=[];
@@ -1344,6 +1360,12 @@ const actLabel = (el, act) => { const t=(el?.getAttribute?.('aria-label') || el?
 const today = () => isoDay();
 const Q = id => state.quests.find(q=>q.id===id);
 const P = id => state.projects.find(p=>p.id===id);
+const PCAT = id => id ? state.pcats.find(c=>c.id===id) : null;
+const pcatCol = c => (c && QCOL[c.color]) || '#9aa3b8';
+const pcatLabel = c => c ? `${c.emoji?c.emoji+' ':''}${c.name}` : 'No category';
+// categories in their order, then "No category" if any project has none (or one that was deleted)
+function pcatGroups(){ const out=state.pcats.map(c=>({ id:c.id, c })); if(state.projects.some(p=>!PCAT(p.pcat))) out.push({ id:'none', c:null }); return out; }
+const inPcat = (p, id) => !id ? true : id==='none' ? !PCAT(p.pcat) : p.pcat===id;
 const kids = q => state.quests.filter(c=>c.parentId===q.id);
 const tops = pid => state.quests.filter(q=>q.projectId===pid && !q.parentId);
 const ownTotal = q => Object.values(q.days).reduce((a,b)=>a+b,0);
@@ -2101,13 +2123,15 @@ function projectBlock(p){
   return `<div class="project ${p.collapsed?'collapsed':''}">
     <div class="p-head${tint(p)}" draggable="true" data-drag="p:${p.id}" title="Drag to ${T.crypt} to freeze the whole project">
       <button class="ib chev" data-act="p-collapse" data-id="${p.id}" aria-label="Collapse" aria-expanded="${!p.collapsed}">${IC.chev}</button>
-      <button class="p-name" data-act="p-collapse" data-id="${p.id}">${emo(p)}${esc(p.name)}${state.boards.filter(b=>b.link==='p:'+p.id).map(b=>`<span class="cbadge" data-act="board-open" data-id="${b.id}" title="Open board">🖼 ${esc(b.name)}</span>`).join('')}${state.goals.filter(g=>g.projectId===p.id).map(g=>{ const tm=goalTimes(g); return `<span class="cbadge" data-act="goal-goto" data-id="${g.id}" title="Campaign: ${esc(g.title)}, due ${fmtDate(g.deadline)}">${g.icon} ${tm.over?'overdue':tm.daysLeft+'d'}</span>`; }).join('')}</button>
+      <button class="p-name" data-act="p-collapse" data-id="${p.id}">${emo(p)}${esc(p.name)}${PCAT(p.pcat)?`<span class="pcat-b" style="--pc:${pcatCol(PCAT(p.pcat))}" title="Category">${esc(pcatLabel(PCAT(p.pcat)))}</span>`:''}${state.boards.filter(b=>b.link==='p:'+p.id).map(b=>`<span class="cbadge" data-act="board-open" data-id="${b.id}" title="Open board">🖼 ${esc(b.name)}</span>`).join('')}${state.goals.filter(g=>g.projectId===p.id).map(g=>{ const tm=goalTimes(g); return `<span class="cbadge" data-act="goal-goto" data-id="${g.id}" title="Campaign: ${esc(g.title)}, due ${fmtDate(g.deadline)}">${g.icon} ${tm.over?'overdue':tm.daysLeft+'d'}</span>`; }).join('')}</button>
       <span class="num today ${td?'':'zero'}">${td?fmtHM(td):'—'}</span>
       <span class="num total">${fmtHM(sp)}${est?` / ${fmtHM(est*MIN)}`:''}</span>
       <span class="est ${es.cls}">${est?es.text:''}</span>
       <span class="acts"><button class="ib" data-act="p-copy" data-id="${p.id}" title="Copy today’s time (Shift: total)">${IC.copy}</button><button class="ib" data-act="p-edit" data-id="${p.id}" aria-label="Project options">${IC.dots}</button></span>
     </div>
-    ${editing ? `<div class="edit" style="padding-left:14px"><div class="row" style="grid-template-columns:1fr"><label>Project name<input class="field" data-k="project" data-id="${p.id}" data-f="name" value="${esc(p.name)}"></label></div>${lookRow('p',p)}
+    ${editing ? `<div class="edit" style="padding-left:14px"><div class="row" style="grid-template-columns:1fr"><label>Project name<input class="field" data-k="project" data-id="${p.id}" data-f="name" value="${esc(p.name)}"></label></div>
+      <div class="look"><span class="lbl">Category</span><div class="pcat-pick">${state.pcats.map(c=>`<button class="pcat-chip" style="--pc:${pcatCol(c)}" data-act="p-cat" data-id="${p.id}" data-sub="${c.id}" aria-pressed="${p.pcat===c.id}">${c.emoji?esc(c.emoji)+' ':''}${esc(c.name)}</button>`).join('')}<button class="pcat-chip" data-act="p-cat" data-id="${p.id}" data-sub="" aria-pressed="${!PCAT(p.pcat)}">None</button><button class="btn sm" data-act="pcat-manage">Edit categories…</button></div></div>
+      ${lookRow('p',p)}
       <div class="foot"><button class="btn sm" data-act="p-edit" data-id="${p.id}">Done</button><button class="btn sm" data-act="p-freeze" data-id="${p.id}">${PX.snow}Freeze project</button><span style="flex:1"></span><button class="btn sm danger" data-act="p-del" data-id="${p.id}">${IC.trash}Delete project</button></div></div>` : ''}
     ${p.collapsed ? '' : `${qs.map(q=>questBlock(q,false)).join('')}
       <form class="add-q" data-form="quest-add" data-id="${p.id}"><input class="field" name="t" placeholder="New quest… (add an estimate like “2h30m” at the end)" autocomplete="off"><button class="btn sm">${IC.plus}Quest</button></form>`}
@@ -2381,21 +2405,31 @@ function viewTime(){
   return `<div class="timebar"><div class="seg" role="group" aria-label="Range">${[['day','Day'],['week','Week'],['month','Month'],['year','Year'],['all','All']].map(([k,l])=>`<button data-act="stat-range" data-id="${k}" aria-pressed="${r===k}">${l}</button>`).join('')}</div></div>${r==='day' ? viewReport() : viewStats()}`;
 }
 function viewStats(){
-  const P=statPeriod(), byProj=dayTotalsByProject(), dt=dayTotals(), ui=state.ui;
+  const ui=state.ui, cf=ui.statCat && (ui.statCat==='none' || PCAT(ui.statCat)) ? ui.statCat : '', P=statPeriod(), allByProj=dayTotalsByProject();
+  // with a category picked, every number below (cards, chart, projects, heatmap) counts only that category's projects
+  const byProj={}; state.projects.forEach(p=>{ if(inPcat(p,cf) && allByProj[p.id]) byProj[p.id]=allByProj[p.id]; });
+  const dt={}; Object.values(byProj).forEach(m=>Object.entries(m).forEach(([d,v])=>{ dt[d]=(dt[d]||0)+v; }));
+  const inP0 = d => d>=P.from && d<=P.to, useCats=state.projects.some(p=>PCAT(p.pcat));
+  const catRows=useCats ? pcatGroups().map(g=>({ ...g, ms:state.projects.filter(p=>inPcat(p,g.id)).reduce((a,p)=>a+Object.entries(allByProj[p.id]||{}).filter(([d])=>inP0(d)).reduce((x,[,v])=>x+v,0),0) })).filter(g=>g.ms>0) : [];
+  const catTotal=catRows.reduce((a,g)=>a+g.ms,0);
   const inP = d => d>=P.from && d<=P.to, days=Object.keys(dt).filter(inP), total=days.reduce((a,d)=>a+dt[d],0), worked=days.filter(d=>dt[d]>0).length;
   const bestDay=days.reduce((a,d)=>!a||dt[d]>dt[a]?d:a,''), projs=state.projects.map((p,i)=>({ p, i, ms:Object.entries(byProj[p.id]||{}).filter(([d])=>inP(d)).reduce((a,[,v])=>a+v,0) })).filter(x=>x.ms>0).sort((a,b)=>b.ms-a.ms);
   const st=streaks(dt), open=ui.statProj;
   const questsIn = pid => tops(pid).map(q=>{ let ms=0; const walk=x=>{ Object.entries(x.days).forEach(([d,v])=>{ if(inP(d)) ms+=v; }); kids(x).forEach(walk); }; walk(q); return { q, ms }; }).filter(x=>x.ms>0).sort((a,b)=>b.ms-a.ms);
   return `<div class="plate"><h2>Statistics</h2><span class="right">
       ${P.r!=='all'?`<button class="ib" data-act="stat-off" data-id="-1" aria-label="Earlier">${IC.left}</button><span class="dayname">${esc(P.label)}</span><button class="ib" data-act="stat-off" data-id="1" aria-label="Later" ${(ui.statOff||0)>=0?'disabled':''}>${IC.right}</button>`:`<span class="dayname">${P.label}</span>`}</span></div>
+    ${useCats?`<div class="toolbar"><div class="seg" role="group" aria-label="Category"><button data-act="stat-cat" data-id="" aria-pressed="${!cf}">All</button>${pcatGroups().map(g=>`<button data-act="stat-cat" data-id="${g.id}" aria-pressed="${cf===g.id}">${esc(pcatLabel(g.c))}</button>`).join('')}</div><span style="flex:1"></span><button class="btn sm" data-act="pcat-manage">Edit categories…</button></div>`:''}
     <div class="scards">
-      <div class="scard"><b>${fmtHM(total)}</b><span>tracked</span></div>
+      <div class="scard"><b>${fmtHM(total)}</b><span>${cf?`tracked in ${esc(pcatLabel(PCAT(cf)))}`:'tracked'}</span></div>
       <div class="scard"><b>${worked}</b><span>days worked</span></div>
       <div class="scard"><b>${worked?fmtHM(total/worked):'—'}</b><span>per worked day</span></div>
       <div class="scard"><b>${bestDay&&dt[bestDay]?fmtHM(dt[bestDay]):'—'}</b><span>${bestDay&&dt[bestDay]?`best day, ${fmtDate(bestDay)}`:'best day'}</span></div>
       <div class="scard"><b>${st.cur}</b><span>day streak now, best ${st.best}</span></div></div>
     ${total ? statsChart(P,byProj) : `<div class="empty"><b>No time in this period</b>Pick another range or move back with the arrows.</div>`}
-    ${projs.length?`<h3 class="dh">By project</h3><div class="sxproj">${projs.map(x=>`<div class="sx-row"><button class="sx-head" data-act="stat-proj" data-id="${x.p.id}" aria-expanded="${open===x.p.id}">
+    ${catRows.length?`<h3 class="dh">By category</h3><div class="sxproj">${catRows.map(g=>`<div class="sx-row"><button class="sx-head" data-act="stat-cat" data-id="${cf===g.id?'':g.id}" aria-pressed="${cf===g.id}" title="${cf===g.id?'Show all categories':'Count only this category'}">
+        <span class="sx-name"><i style="background:${pcatCol(g.c)}"></i>${esc(pcatLabel(g.c))}</span><span class="sx-bar"><span style="width:${(g.ms/Math.max(...catRows.map(x=>x.ms))*100).toFixed(1)}%;background:${pcatCol(g.c)}"></span></span>
+        <b>${fmtHM(g.ms)}</b><small>${Math.round(g.ms/catTotal*100)}%</small></button></div>`).join('')}<div class="sx-row"><div class="sx-head" style="cursor:default"><span class="sx-name"><b style="font:inherit;text-align:left">All together</b></span><span></span><b>${fmtHM(catTotal)}</b><small>100%</small></div></div></div>`:''}
+    ${projs.length?`<h3 class="dh">By project${cf?` in ${esc(pcatLabel(PCAT(cf)))}`:''}</h3><div class="sxproj">${projs.map(x=>`<div class="sx-row"><button class="sx-head" data-act="stat-proj" data-id="${x.p.id}" aria-expanded="${open===x.p.id}">
         <span class="sx-name"><i style="background:${projColor(x.p,x.i)}"></i>${x.p.emoji?esc(x.p.emoji)+' ':''}${esc(x.p.name)}</span><span class="sx-bar"><span style="width:${(x.ms/projs[0].ms*100).toFixed(1)}%;background:${projColor(x.p,x.i)}"></span></span>
         <b>${fmtHM(x.ms)}</b><small>${Math.round(x.ms/total*100)}%</small></button>
         ${open===x.p.id?`<div class="sx-quests">${questsIn(x.p.id).slice(0,12).map(y=>`<div><span>${y.q.emoji?esc(y.q.emoji)+' ':''}${esc(y.q.title)}</span><b>${fmtHM(y.ms)}</b></div>`).join('')}</div>`:''}</div>`).join('')}</div>`:''}
@@ -2517,6 +2551,23 @@ function viewLog(d){
 // quick "add time" from a quest's ⋯ panel, with any date
 function addTimeBlock(q){ return `<form class="tl-quick" data-form="log-quick" data-id="${q.id}"><span class="lbl">Add time by hand</span><input class="field" name="ms" placeholder="1h 20m" autocomplete="off" aria-label="Duration"><input class="field" type="date" name="d" value="${today()}" aria-label="Day"><button class="btn sm">${IC.plus}Add</button></form>`; }
 
+/* ----- project categories: add, rename, recolour, reorder, remove; reports follow at once since they are worked out from the projects every time ----- */
+function openPcats(){
+  const dlg=$('#dlg'); dlg.dataset.mode='pcats';
+  const cnt=id=>state.projects.filter(p=>p.pcat===id).length;
+  $('#dlgBody').innerHTML=`<h2>Project categories</h2>
+    <p class="hint" style="margin-top:6px">Put each project into a category (in the project’s ⋯ options), and the Time tab adds up time per category as well as in total. Changes here show in every report straight away, past days included.</p>
+    <div class="pcm">${state.pcats.map((c,i)=>`<div class="pcm-row">
+      <input class="field" data-pcatf="emoji" data-id="${c.id}" value="${esc(c.emoji||'')}" placeholder="icon" aria-label="Icon for ${esc(c.name)}" style="text-align:center">
+      <input class="field" data-pcatf="name" data-id="${c.id}" value="${esc(c.name)}" aria-label="Category name">
+      <div class="pcm-cols">${Object.keys(QCOL).map(k=>`<button data-act="pcat-color" data-id="${c.id}" data-sub="${k}" style="background:${QCOL[k]}" aria-pressed="${c.color===k}" title="${k}" aria-label="Colour ${k}"></button>`).join('')}</div>
+      <small>${cnt(c.id)} project${cnt(c.id)===1?'':'s'}</small>
+      <span><button class="ib" data-act="pcat-up" data-id="${c.id}" ${i?'':'disabled'} title="Move up" aria-label="Move up">${IC.up||'↑'}</button><button class="ib" data-act="pcat-del" data-id="${c.id}" title="Remove category" aria-label="Remove category">${IC.trash}</button></span></div>`).join('') || '<p class="empty-note">No categories yet.</p>'}</div>
+    <form class="pcm-add" data-form="pcat-add"><input class="field" name="e" placeholder="icon" aria-label="Icon" style="text-align:center"><input class="field" id="pcmNew" name="n" placeholder="New category, e.g. Freelance" autocomplete="off" aria-label="New category name"><button class="btn sm soul">${IC.plus}Add</button></form>
+    <div class="dlg-foot"><span class="sum"></span><button class="btn" data-act="dlg-close">Done</button></div>`;
+  if(!dlg.open) dlg.showModal();
+}
+
 /* ================= report + calculator ================= */
 const qDay = (q,d) => (q.days[d]||0) + kids(q).reduce((a,c)=>a+qDay(c,d),0);
 const fmtDec = ms => (ms/3600000).toFixed(2)+'h';
@@ -2526,20 +2577,25 @@ function reportData(d){
   state.projects.forEach(p=>{ const qs=tops(p.id).filter(q=>qDay(q,d)>0); if(!qs.length) return;
     const pt=qs.reduce((a,q)=>a+qDay(q,d),0); total+=pt;
     rows.push({ p, ms:pt, quests:qs.map(q=>({ q, ms:qDay(q,d), kids:kids(q).filter(c=>qDay(c,d)>0).map(c=>({ q:c, ms:qDay(c,d) })) })) }); });
-  return { rows, total, un: state.pending.filter(c=>c.day===d).reduce((a,c)=>a+c.ms,0) };
+  // the same rows, grouped by project category (shown once some project has a category)
+  const groups=pcatGroups().map(g=>({ ...g, rows:rows.filter(r=>inPcat(r.p, g.id)) })).filter(g=>g.rows.length).map(g=>({ ...g, ms:g.rows.reduce((a,r)=>a+r.ms,0) }));
+  const useCats=state.projects.some(p=>PCAT(p.pcat));
+  return { rows, total, groups, useCats, un: state.pending.filter(c=>c.day===d).reduce((a,c)=>a+c.ms,0) };
 }
 function reportText(d){
   const R=reportData(d), [y,m,dd]=d.split('-');
   let out=`DAILY REPORT — ${dd}.${m}.${y}\n`;
-  R.rows.forEach(r=>{ out+=`\nPROJECT: ${r.p.name} — ${tv(r.ms)}\n`;
-    r.quests.forEach(x=>{ out+=`  ${x.q.title} — ${tv(x.ms)}${x.q.done?' ✓':''}\n`; x.kids.forEach(k=>{ out+=`    ${k.q.title} — ${tv(k.ms)}\n`; }); }); });
+  const proj=r=>{ out+=`\nPROJECT: ${r.p.name} — ${tv(r.ms)}\n`;
+    r.quests.forEach(x=>{ out+=`  ${x.q.title} — ${tv(x.ms)}${x.q.done?' ✓':''}\n`; x.kids.forEach(k=>{ out+=`    ${k.q.title} — ${tv(k.ms)}\n`; }); }); };
+  if(R.useCats){ R.groups.forEach(g=>{ out+=`\n=== ${pcatLabel(g.c).toUpperCase()} — ${tv(g.ms)} ===\n`; g.rows.forEach(proj); }); out+=`\n`+R.groups.map(g=>`${pcatLabel(g.c)}: ${tv(g.ms)}`).join('\n')+`\n`; }
+  else R.rows.forEach(proj);
   out+=`\nTOTAL: ${tv(R.total)}\n`; if(R.un) out+=`Not allocated yet: ${tv(R.un)}\n`;
   return out;
 }
 function reportCsv(d){
-  const R=reportData(d), q=s=>`"${String(s).replace(/"/g,'""')}"`; let out='Date,Project,Quest,Objective,Minutes,Hours\n';
-  const line=(p,qq,o,ms)=>{ out+=[d,q(p),q(qq),q(o),Math.floor(ms/MIN),(ms/3600000).toFixed(2)].join(',')+'\n'; };
-  R.rows.forEach(r=>r.quests.forEach(x=>{ const own=x.q.days[d]||0; if(own) line(r.p.name,x.q.title,'',own); x.kids.forEach(k=>line(r.p.name,x.q.title,k.q.title,k.ms)); }));
+  const R=reportData(d), q=s=>`"${String(s).replace(/"/g,'""')}"`; let out='Date,Project,Quest,Objective,Minutes,Hours,Category\n';
+  const line=(p,qq,o,ms)=>{ out+=[d,q(p.name),q(qq),q(o),Math.floor(ms/MIN),(ms/3600000).toFixed(2),q(PCAT(p.pcat)?.name||'')].join(',')+'\n'; };
+  R.rows.forEach(r=>r.quests.forEach(x=>{ const own=x.q.days[d]||0; if(own) line(r.p,x.q.title,'',own); x.kids.forEach(k=>line(r.p,x.q.title,k.q.title,k.ms)); }));
   return out;
 }
 function viewReport(){
@@ -2558,8 +2614,9 @@ function viewReport(){
       <button class="btn sm" data-act="report-file" data-id="txt">Save .txt</button>
       <button class="btn sm" data-act="report-file" data-id="csv">Save .csv</button>
     </div>
-    ${R.rows.length ? `<div class="rep">${R.rows.map(r=>`<div class="rr lvl0${tint(r.p)}"><span class="rn">${r.p.emoji?r.p.emoji+' ':''}${esc(r.p.name)}${r.p.frozen?' ❄':''}</span>${cell(r.ms)}</div>
-      ${r.quests.map(x=>`<div class="rr lvl1${tint(x.q)}"><span class="rn">${x.q.emoji?x.q.emoji+' ':''}${esc(x.q.title)}${x.q.done?' ✓':''}</span>${cell(x.ms)}</div>${x.kids.map(k=>`<div class="rr lvl2${tint(k.q.color?k.q:x.q)}"><span class="rn">${k.q.emoji?esc(k.q.emoji)+' ':''}${esc(k.q.title)}</span>${cell(k.ms)}</div>`).join('')}`).join('')}`).join('')}
+    ${R.rows.length && R.useCats ? `<div class="rsum">${R.groups.map(g=>`<span style="--pc:${pcatCol(g.c)}">${esc(pcatLabel(g.c))}<b>${tv(g.ms)}</b></span>`).join('')}<span>Total<b>${tv(R.total)}</b></span></div>`:''}
+    ${R.rows.length ? `<div class="rep">${(R.useCats ? R.groups : [{ rows:R.rows }]).map(g=>`${g.id?`<div class="rr cat" style="--pc:${pcatCol(g.c)}"><span class="rn">${esc(pcatLabel(g.c))}</span>${cell(g.ms)}</div>`:''}${g.rows.map(r=>`<div class="rr lvl0${tint(r.p)}"><span class="rn">${r.p.emoji?r.p.emoji+' ':''}${esc(r.p.name)}${r.p.frozen?' ❄':''}</span>${cell(r.ms)}</div>
+      ${r.quests.map(x=>`<div class="rr lvl1${tint(x.q)}"><span class="rn">${x.q.emoji?x.q.emoji+' ':''}${esc(x.q.title)}${x.q.done?' ✓':''}</span>${cell(x.ms)}</div>${x.kids.map(k=>`<div class="rr lvl2${tint(k.q.color?k.q:x.q)}"><span class="rn">${k.q.emoji?esc(k.q.emoji)+' ':''}${esc(k.q.title)}</span>${cell(k.ms)}</div>`).join('')}`).join('')}`).join('')}`).join('')}
       <div class="rr total"><span class="rn">Total</span>${cell(R.total)}</div>
       ${R.un?`<div class="rr un"><span class="rn">Harvested, not allocated yet</span><span class="rt">${tv(R.un)}</span><span></span><span></span><span></span></div>`:''}</div>`
     : `<div class="empty"><b>No time on ${isToday?'today':'this day'}</b>Allocated time shows up here, grouped by project and quest.${R.un?` ${fmtHM(R.un)} is still waiting in the harvest.`:''}</div>`}
@@ -2870,6 +2927,23 @@ const A_ = {
   'stat-off': (el,n)=>{ state.ui.statOff=Math.min(0,(state.ui.statOff||0)+ +n); commit(); },
   'stat-day': (el,d)=>{ state.ui.reportDay = d===today() ? '' : d; state.ui.tab='time'; state.ui.statRange='day'; commit(); },
   'stat-proj': (el,id)=>{ state.ui.statProj = state.ui.statProj===id ? null : id; commit(); },
+  'mcp-mode': (el,m)=>{ state.ui.mcp=m; save(); openSettings(); },
+  'mcp-code': async ()=>{ try{ const sc=await mcpInstallScript(); const cmd=`claude mcp add taskromancer --scope user -- node "${sc}"`; await navigator.clipboard.writeText(cmd); toast('Copied. Paste it in a terminal and press Enter, then restart Claude Code', true); openSettings(); }catch(e){ toast('Could not prepare the connector: '+e); } },
+  'mcp-desktop': async (el)=>{ if(!arm(el,'Add Taskromancer to Claude’s settings?')) return;
+    try{ const sc=await mcpInstallScript(), P=await mcpPaths(), cfgPath=P.roaming+'\\Claude\\claude_desktop_config.json'; let cfg={};
+      try{ cfg=JSON.parse((await tinvoke('read_text',{ path:cfgPath }))[0]||'{}'); }catch(e){ if(!/os error 2|cannot find|not found/i.test(String(e))){ toast('Claude’s settings file could not be read, nothing was changed: '+e); return; } }
+      cfg.mcpServers ||= {}; cfg.mcpServers.taskromancer={ command:'node', args:[sc] };
+      await writeText(cfgPath, JSON.stringify(cfg,null,2)); toast('Added. Quit Claude Desktop completely (tray icon → Quit) and open it again', true); openSettings(); }
+    catch(e){ toast('Could not connect: '+e+'. Is Claude Desktop installed?'); } },
+  'stat-cat': (el,id)=>{ state.ui.statCat = id||''; state.ui.statProj=null; commit(); },
+  'p-cat': (el,id,c)=>{ const p=P(id); if(!p) return; p.pcat = c && PCAT(c) ? c : ''; commit(); },
+  'pcat-manage': ()=>openPcats(),
+  'pcat-color': (el,id,col)=>{ const c=PCAT(id); if(!c) return; c.color=col; commit(); openPcats(); },
+  'pcat-up': (el,id)=>{ const i=state.pcats.findIndex(c=>c.id===id); if(i>0){ const [c]=state.pcats.splice(i,1); state.pcats.splice(i-1,0,c); commit(); openPcats(); } },
+  'pcat-del': (el,id)=>{ const c=PCAT(id); if(!c) return; const n=state.projects.filter(p=>p.pcat===id).length;
+    if(n && !arm(el, `Remove? ${n} project${n>1?'s':''} lose it`)) return;
+    state.pcats=state.pcats.filter(x=>x.id!==id); state.projects.forEach(p=>{ if(p.pcat===id) p.pcat=''; }); if(state.ui.statCat===id) state.ui.statCat='';
+    commit(); openPcats(); toast(`Category “${c.name}” removed${n?`, ${n} project${n>1?'s are':' is'} now without a category`:''}. Ctrl+Z brings it back`, true); },
   'hab-new': ()=> habitEditor(null),
   'hab-edit': (el,id)=> habitEditor(HAB(id)),
   'hab-open': (el,id)=>{ state.ui.habitOpen=id; commit(); },
@@ -2913,7 +2987,7 @@ const A_ = {
   'nudge-start': (el,since)=>{ $('#nudge')?.remove(); play(); const t=state.timer, s0=+since; if(s0 && s0<now()){ t.runStart=s0; t.segStart=s0; } commit(); toast(s0?`Timer running since ${fmtTime(s0)}`:'Timer running'); },
   'nudge-close': ()=>{ $('#nudge')?.remove(); },
   'away': (el,kind,ft)=>{ const [f,t]=ft.split('|').map(Number); awayResolve(kind,f,t); },
-  'acc-contrast': ()=>{ state.ui.contrast=!state.ui.contrast; document.body.classList.toggle('hc', !!state.ui.contrast); save(); openSettings(); },
+  'acc-contrast': ()=>{ state.ui.contrast=!state.ui.contrast; document.body.classList.toggle('hi-contrast', !!state.ui.contrast); save(); openSettings(); },
   'acc-calm': ()=>{ state.ui.calm=!state.ui.calm; document.body.classList.toggle('calm', !!state.ui.calm); save(); openSettings(); },
   'acc-zoom': (el,z)=>{ state.ui.zoom=+z; applyAccess(); save(); openSettings(); },
   'nudge-forgot': ()=>{ N().forgot=!N().forgot; save(); openSettings(); },
@@ -3004,6 +3078,10 @@ const A_ = {
 
 const newQuest = (pid, parentId, title, est) => ({ id:uid(), projectId:pid, parentId, title, est:est||null, jira:'', note:'', done:false, frozen:false, days:{}, order:nextOrder(), createdAt:now() });
 const FORMS = {
+  'pcat-add': f=>{ const name=(f.elements.n.value||'').trim(); if(!name){ f.elements.n.focus(); return; }
+    if(state.pcats.some(c=>c.name.toLowerCase()===name.toLowerCase())){ toast('There is a category with that name already'); return; }
+    const used=new Set(state.pcats.map(c=>c.color)), color=Object.keys(QCOL).find(k=>!used.has(k))||'bone';
+    state.pcats.push({ id:uid(), name:name.slice(0,40), emoji:firstGrapheme(f.elements.e.value||'')||'', color }); commit(); openPcats(); setTimeout(()=>$('#pcmNew')?.focus(),0); },
   'project-add': f=>{ const n=f.n.value.trim(); if(!n) return; state.projects.push({ id:uid(), name:n, collapsed:false, frozen:false }); commit(); },
   'quest-add': f=>{ const v=f.t.value.trim(); if(!v) return; const {title,est}=parseQuestInput(v); if(!title) return;
     const pid=f.dataset.id; state.quests.push(newQuest(pid,null,title,est)); commit(); document.querySelector(`[data-form="quest-add"][data-id="${pid}"] input`)?.focus(); },
@@ -3086,6 +3164,8 @@ document.addEventListener('change', e=>tracked('edit', ()=>onChange(e)));
 function onChange(e){
   const el=e.target, d=el.dataset;
   if(d.ui){ state.ui[d.ui]=el.value; softCommit(); return; }
+  if(d.pcatf!==undefined){ const c=PCAT(d.id); if(!c) return; const v=el.value.trim();
+    if(d.pcatf==='name'){ if(v) c.name=v.slice(0,40); else el.value=c.name; } else c.emoji=firstGrapheme(v)||''; commit(); return; }
   if(d.passign!==undefined){ const i=+d.passign; A.assign[i]=el.value; A.active=i; renderHarvest(); return; }
   if(d.pmin!==undefined){ const i=+d.pmin, S=segs(), want=Math.max(1,Math.round(+el.value||1))*MIN;
     if(i<S.length-1){ const lo=(A.cuts[i-1]??0)+MIN, hi=(A.cuts[i+1]??A.total)-MIN; A.cuts[i]=clamp(S[i].start+want,lo,hi); }
@@ -3286,15 +3366,56 @@ function reorderNote(id, tid, before){
 const makeCb = () => { const c=document.createElement('span'); c.className='cb'; c.setAttribute('contenteditable','false'); c.setAttribute('data-on','0'); return c; };
 function blockOf(node, ed){ while(node && node!==ed){ if(node.nodeType===1 && /^(DIV|P|LI)$/.test(node.tagName)) return node; node=node.parentNode; } return null; }
 function caretAfterCb(block){ const cb=block.querySelector(':scope>.cb'); const r=document.createRange(); if(cb && cb.nextSibling){ r.setStart(cb.nextSibling.nodeType===3?cb.nextSibling:block, cb.nextSibling.nodeType===3?0:[...block.childNodes].indexOf(cb)+1); } else r.setStart(block, block.childNodes.length); r.collapse(true); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+// a line that is only "<br>" next to real content should not keep the <br> (it showed as an empty first row)
+function dropStrayBr(block){ const cb=block.querySelector(':scope>.cb'), after=cb?cb.nextSibling:block.firstChild; if(after && after.nodeName==='BR' && after.nextSibling) after.remove(); }
+// loose text sitting right inside the editor becomes its own line, so every line is a block we can turn into a checklist line
+function wrapLoose(ed){ let run=[]; const flush=()=>{ if(run.some(n=>n.nodeName!=='BR' && (n.nodeType!==3 || n.textContent.trim()))){ const d=document.createElement('div'); run[0].before(d); run.forEach(n=>d.appendChild(n)); } run=[]; };
+  [...ed.childNodes].forEach(n=>{ if(n.nodeType===1 && /^(DIV|P|UL|OL|LI|BLOCKQUOTE|H[1-6])$/.test(n.tagName)) flush(); else { run.push(n); if(n.nodeName==='BR') flush(); } }); flush(); }
+function setTodo(block, on){
+  if(on){ block.classList.add('todo'); if(!block.querySelector(':scope>.cb')) block.insertBefore(makeCb(), block.firstChild); if(block.childNodes.length===1) block.appendChild(document.createElement('br')); dropStrayBr(block); }
+  else { block.classList.remove('todo'); if(!block.className) block.removeAttribute('class'); block.querySelector(':scope>.cb')?.remove(); if(!block.childNodes.length) block.appendChild(document.createElement('br')); }
+}
 function toggleTodo(ed){
   const s=getSelection(); if(!s.rangeCount || !ed.contains(s.anchorNode)) caretToEnd(ed);
+  // several lines selected: tick-box all of them (or take the boxes off if they all have one)
+  const r0=getSelection().getRangeAt(0);
+  if(!r0.collapsed && blockOf(r0.startContainer, ed)!==blockOf(r0.endContainer, ed)){
+    wrapLoose(ed); const r=getSelection().getRangeAt(0);
+    const blocks=[...ed.querySelectorAll('div,p,li')].filter(b=>r.intersectsNode(b) && !b.querySelector('div,p,li'));
+    if(blocks.length){ const on=!blocks.every(b=>b.classList.contains('todo')); blocks.forEach(b=>setTodo(b,on)); richChanged(ed); return; }
+  }
   let block=blockOf(getSelection().anchorNode, ed);
   if(!block){ document.execCommand('formatBlock', false, 'div'); block=blockOf(getSelection().anchorNode, ed); }
   if(!block){ const d=document.createElement('div'); d.appendChild(document.createElement('br')); ed.appendChild(d); block=d; }
-  if(block.classList.contains('todo')){ block.classList.remove('todo'); if(!block.className) block.removeAttribute('class'); block.querySelector(':scope>.cb')?.remove(); }
-  else { block.classList.add('todo'); if(!block.querySelector(':scope>.cb')){ block.insertBefore(makeCb(), block.firstChild); if(block.childNodes.length===1) block.appendChild(document.createElement('br')); } caretAfterCb(block); }
+  if(block.classList.contains('todo')) setTodo(block,false);
+  else { setTodo(block,true); caretAfterCb(block); }
   richChanged(ed);
 }
+// Backspace / Delete around checklist lines: Chrome cannot step over the box (it is not editable), so we do these by hand
+function caretEdge(block, toEnd){ const s=getSelection(); if(!s.rangeCount || !s.isCollapsed) return false; const r=document.createRange(); r.selectNodeContents(block);
+  const c=s.getRangeAt(0); if(toEnd) r.setStart(c.endContainer, c.endOffset); else r.setEnd(c.startContainer, c.startOffset);
+  const f=r.cloneContents(); f.querySelectorAll('.cb').forEach(x=>x.remove()); return !f.textContent && !f.querySelector('img,a.loc'); }
+function mergeLines(a, b){ // b's content moves to the end of a, caret goes to the join
+  b.querySelector(':scope>.cb')?.remove(); if(a.lastChild?.nodeName==='BR' && a.childNodes.length>1) a.lastChild.remove();
+  const onlyBr=a.childNodes.length===1 && a.firstChild.nodeName==='BR'; if(onlyBr) a.firstChild.remove();
+  const mark=a.lastChild, hasB=[...b.childNodes].some(n=>n.nodeName!=='BR');
+  if(hasB) a.append(...b.childNodes); b.remove(); if(!a.childNodes.length || (a.classList.contains('todo') && a.childNodes.length===1)) a.appendChild(document.createElement('br'));
+  const r=document.createRange(); if(mark && mark.parentNode===a){ if(mark.nodeType===3) r.setStart(mark, mark.length); else r.setStartAfter(mark); } else r.setStart(a, a.classList.contains('todo')?1:0);
+  r.collapse(true); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+function todoKeys(e, ed){
+  if(e.key!=='Backspace' && e.key!=='Delete') return false; if(e.ctrlKey||e.metaKey||e.altKey) return false;
+  const s=getSelection(); if(!s.rangeCount || !s.isCollapsed || !ed.contains(s.anchorNode)) return false;
+  const block=blockOf(s.anchorNode, ed); if(!block || block.tagName==='LI') return false;
+  if(e.key==='Backspace' && caretEdge(block,false)){
+    if(block.classList.contains('todo')){ e.preventDefault(); setTodo(block,false); const r=document.createRange(); r.setStart(block,0); r.collapse(true); s.removeAllRanges(); s.addRange(r); return true; } // first Backspace takes the box off
+    const prev=block.previousElementSibling; if(prev && prev.classList.contains('todo')){ e.preventDefault(); mergeLines(prev, block); return true; }
+  }
+  if(e.key==='Delete' && caretEdge(block,true)){ const next=block.nextElementSibling;
+    if(next && /^(DIV|P)$/.test(next.tagName) && (next.classList.contains('todo') || block.classList.contains('todo'))){ e.preventDefault(); mergeLines(block, next); return true; } }
+  return false;
+}
+document.addEventListener('keydown', e=>{ const ed=e.target.closest?.('.rich'); if(!ed || !ed.isContentEditable) return; if(todoKeys(e, ed)){ fixTodos(ed); richChanged(ed); } }, true);
 function todoAfterEnter(ed){
   const block=blockOf(getSelection().anchorNode, ed); if(!block) return; const prev=block.previousElementSibling;
   if(!prev || !prev.classList.contains('todo')) { if(block.classList.contains('todo') && !block.querySelector(':scope>.cb')){ block.classList.remove('todo'); } return; }
@@ -3303,7 +3424,9 @@ function todoAfterEnter(ed){
   block.classList.add('todo'); const cb=block.querySelector(':scope>.cb'); if(cb && cb!==block.firstChild) cb.remove();
   if(!block.querySelector(':scope>.cb')) block.insertBefore(makeCb(), block.firstChild); block.querySelector(':scope>.cb').setAttribute('data-on','0'); caretAfterCb(block);
 }
-document.addEventListener('click', e=>{ const cb=e.target.closest?.('.rich .cb'); if(!cb) return; e.preventDefault(); cb.setAttribute('data-on', cb.getAttribute('data-on')==='1'?'0':'1'); richChanged(cb.closest('.rich')); }, true);
+document.addEventListener('click', e=>{ const cb=e.target.closest?.('.rich .cb'); if(!cb) return; e.preventDefault(); const ed=cb.closest('.rich');
+  snap(cb.getAttribute('data-on')==='1'?'untick':'tick'); cb.setAttribute('data-on', cb.getAttribute('data-on')==='1'?'0':'1'); richChanged(ed);
+  if(typingBefore?.el===ed) typingBefore={ json:JSON.stringify(state), data:dataJSON(), el:ed }; }, true); // typing after a tick is its own undo step
 
 /* images inside notes: click to select, then remove or open; Delete/Backspace also removes */
 let selImg=null;
@@ -3613,8 +3736,12 @@ function bPointerDown(e){
   closeBoardMenu(); const b=BB(); if(!b) return; const st=$('#bdStage');
   if(e.target.closest('[contenteditable="true"],[contenteditable="plaintext-only"]')) return;
   if(e.target.closest('.bnote-h button')) return;
+  // an idea or note whose editing ended without a blur stayed editable and could not be picked up any more
+  st.querySelectorAll('.bi [contenteditable="true"],.bi [contenteditable="plaintext-only"]').forEach(x=>{ if(x!==document.activeElement && !x.contains(document.activeElement)){ x.contentEditable='false'; x.closest('.bi')?.classList.remove('editing'); } });
+  if(BS.drag) bPointerUp(e); // a drag that never finished must not swallow this click
   st.focus({ preventScroll:true });
-  if(BS.space && now()-(BS.spaceAt||0)>1500){ BS.space=false; st.classList.remove('grab'); }
+  // Space held down repeats its key press every ~30 ms; with no repeat for over a second it is not held any more (its key-up got lost), so a left click selects again
+  if(BS.space && now()-(BS.spaceAt||0)>1100){ BS.space=false; st.classList.remove('grab'); }
   if(e.button===1 || (e.button===0 && BS.space)){ e.preventDefault(); BS.drag={ kind:'pan', sx:e.clientX, sy:e.clientY, vx:b.view.x, vy:b.view.y }; st.setPointerCapture(e.pointerId); st.classList.add('panning'); return; }
   if(e.button!==0) return;
   const p=bToWorld(e.clientX,e.clientY), h=e.target.closest('.bh,.brot,.bcon');
@@ -3642,6 +3769,7 @@ function bPointerDown(e){
 }
 document.addEventListener('pointermove', e=>{
   const d=BS.drag; if(!d) return; const b=BB(); if(!b) return;
+  if(e.pointerType==='mouse' && e.buttons===0){ bPointerUp(e); return; } // the button came up where we could not hear it (outside the window, a system dialog…): finish the drag instead of sticking to the cursor
   if(d.kind==='pan'){ b.view.x=d.vx+(e.clientX-d.sx); b.view.y=d.vy+(e.clientY-d.sy); syncView(); return; }
   const p=bToWorld(e.clientX,e.clientY);
   if(d.kind==='move'){ const dx=p.x-d.start.x, dy=p.y-d.start.y; if(Math.abs(dx)+Math.abs(dy)>0.5) d.moved=true; d.orig.forEach(o=>{ const it=bitem(o.id); it.cx=o.cx+dx; it.cy=o.cy+dy; }); refreshItems(d.orig.map(o=>o.id)); return; }
@@ -3663,7 +3791,9 @@ document.addEventListener('pointermove', e=>{
   if(d.kind==='crop' || d.kind==='cropmove'){ cropDrag(d,p,e); }
   if(d.kind==='link'){ const f=bitem(d.from); if(!f) return; BS.tmpEdge=`M${f.cx} ${f.cy} L${p.x} ${p.y}`; drawEdges(); }
 });
-document.addEventListener('pointerup', e=>{
+document.addEventListener('pointerup', e=>bPointerUp(e));
+document.addEventListener('pointercancel', e=>bPointerUp(e)); // Windows can cancel a drag (touch, pen, a system gesture); without this the drag stayed "on"
+function bPointerUp(e){
   const d=BS.drag; if(!d) return; BS.drag=null; $('#bdStage')?.classList.remove('panning');
   if(d.kind==='link'){ BS.tmpEdge=null; const tEl=document.elementFromPoint(e.clientX,e.clientY)?.closest('.bi'), b=BB(), to=tEl?.dataset.id;
     if(to && to!==d.from){ if(!(b.edges||[]).some(x=>(x.a===d.from&&x.b===to)||(x.a===to&&x.b===d.from))) tracked('connect', ()=>{ (b.edges ||= []).push({ id:uid(), a:d.from, b:to }); }); commit(); }
@@ -3673,7 +3803,7 @@ document.addEventListener('pointerup', e=>{
   if(d.kind==='pan') return;
   if(d.kind==='move' && !d.moved){ undoStack.pop(); updUndo(); return; }
   save(); drawSel();
-});
+}
 function refreshItems(ids){ const w=$('#bdWorld'); ids.forEach(id=>{ const el=w.querySelector(`.bi[data-id="${id}"]`), it=bitem(id); if(el&&it) placeItem(el,it); }); drawEdges(); drawSel(); }
 
 /* ----- crop, Figma style: drag edges to crop, drag inside to slide the image ----- */
@@ -3931,6 +4061,7 @@ function boardKeys(e){
   if(e.key==='Escape' && BS.sel.size){ BS.sel.clear(); drawSel(); return true; }
   return false;
 }
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ BS.space=false; MS.space=false; $('#bdStage')?.classList.remove('grab'); $('#mpStage')?.classList.remove('grab'); } });
 addEventListener('blur', ()=>{ BS.space=false; MS.space=false; BS.drag=null; MS.drag=null; $('#bdStage')?.classList.remove('grab','panning'); $('#mpStage')?.classList.remove('grab','panning'); });
 document.addEventListener('keyup', e=>{ if(e.code==='Space' && BS.space){ BS.space=false; $('#bdStage')?.classList.remove('grab'); } });
 function boardHelp(){
@@ -4429,7 +4560,7 @@ function awayResolve(kind, from, to){
 }
 
 /* ----- looks: contrast and calm motion are pure CSS; interface size is the window's own zoom ----- */
-function applyAccess(){ const ui=state.ui; document.body.classList.toggle('hc', !!ui.contrast); document.body.classList.toggle('calm', !!ui.calm);
+function applyAccess(){ const ui=state.ui; document.body.classList.toggle('hi-contrast', !!ui.contrast); document.body.classList.toggle('calm', !!ui.calm);
   try{ ui.calm ? $('#sceneSvg')?.pauseAnimations() : null; }catch{}
   const z=ui.zoom||100; if(DESK && !BOARDWIN && (z!==100 || applyAccess.zoomed)){ applyAccess.zoomed = z!==100; tinvoke('set_zoom',{ scale:z/100 }).catch(()=>{}); } }
 
@@ -4625,7 +4756,7 @@ document.addEventListener('keydown', e=>{
 }, true);
 // checklist lines: a line that lost its box stops being a checklist line, and the box is always first
 function fixTodos(ed){ ed.querySelectorAll('.todo').forEach(b=>{ const cbs=b.querySelectorAll(':scope>.cb'); if(!cbs.length){ b.classList.remove('todo'); if(!b.className) b.removeAttribute('class'); return; }
-  cbs.forEach((c,i)=>{ if(i) c.remove(); }); if(b.firstChild!==cbs[0]) b.insertBefore(cbs[0], b.firstChild); }); }
+  cbs.forEach((c,i)=>{ if(i) c.remove(); }); if(b.firstChild!==cbs[0]) b.insertBefore(cbs[0], b.firstChild); dropStrayBr(b); }); }
 // note width: drag the right edge to span more or fewer columns
 document.addEventListener('pointerdown', e=>{
   const h=e.target.closest?.('.note-rs'); if(!h) return; e.preventDefault(); const card=h.closest('.note'), grid=card.closest('.notes'), n=state.notes.find(x=>x.id===h.dataset.nrs); if(!n||!grid) return;
@@ -4851,10 +4982,57 @@ function openUpdate(){
   if(!$('#dlg').open) $('#dlg').showModal();
 }
 
+/* ================= Claude (MCP): the app answers Claude through files in the data folder ================= */
+// mcp/taskromancer-mcp.mjs is a small MCP server Claude starts with Node. It reads data.json by itself;
+// for changes it drops a request into <data>\mcp\inbox, we carry it out here (one undo step each) and answer in <data>\mcp\outbox.
+let mcpDir=null, mcpBusy=false, mcpSeen=new Set();
+async function mcpPaths(){ if(!mcpDir){ const b=await tinvoke('board_dir'); const data=b.replace(/[\\/]boards[\\/]?$/,''); mcpDir={ data, root:data+'\\mcp', script:data+'\\taskromancer-mcp.mjs', roaming:data.replace(/[\\/][^\\/]+$/,'') }; } return mcpDir; }
+const writeText = (path, text) => tinvoke('write_bytes', new TextEncoder().encode(text), { headers:{ path:encodeURIComponent(path) } });
+// keep a fresh copy of the server script next to the data, so Claude always starts the version that matches this app
+async function mcpInstallScript(){ const P=await mcpPaths(); const src=await (await fetch('mcp/taskromancer-mcp.mjs')).text(); await writeText(P.script, src); state.ui.mcpInstalled=true; save(); return P.script; }
+function mcpFindQuest(a){ const r=String(a.quest||'').trim(), rl=r.toLowerCase(); const p=a.project?mcpFindProject(a.project):null;
+  const pool=state.quests.filter(q=>!p || q.projectId===p.id); return Q(r) || pool.find(q=>q.title.toLowerCase()===rl) || pool.find(q=>q.title.toLowerCase().includes(rl)) || null; }
+function mcpFindProject(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(); return P(r) || state.projects.find(p=>p.name.toLowerCase()===rl) || state.projects.find(p=>p.name.toLowerCase().includes(rl)) || null; }
+const MCP_OPS = {
+  add_quest: a=>{ let p=mcpFindProject(a.project); const title=String(a.title||'').trim().slice(0,140); if(!title) throw 'The quest needs a title';
+    if(!p){ if(!a.create_project) throw `No project “${a.project}”. Pass create_project: true to make it.`; p={ id:uid(), name:String(a.project).trim().slice(0,80), collapsed:false, frozen:false, pcat:'' }; state.projects.push(p); }
+    const q=newQuest(p.id,null,title,a.estimate?parseDur(a.estimate):null); state.quests.push(q); return { id:q.id, quest:q.title, project:p.name }; },
+  add_note: a=>{ const t=String(a.text||'').trim(); if(!t) throw 'The note is empty';
+    const html=t.split(/\r?\n/).map(l=>{ const m=l.match(/^\[( |x)\]\s*(.*)$/i); return m ? `<div class="todo"><span class="cb" contenteditable="false" data-on="${m[1].toLowerCase()==='x'?1:0}"></span>${esc(m[2])||'<br>'}</div>` : `<div>${esc(l)||'<br>'}</div>`; }).join('');
+    const cat=a.category ? state.cats.find(c=>c.name.toLowerCase()===String(a.category).toLowerCase()) : null; const min=state.notes.reduce((x,n)=>Math.min(x,n.order),0);
+    const n={ id:uid(), html, text:htmlToText(html), cat:cat?.id||'', pinned:false, order:min-1, createdAt:now(), updatedAt:now() }; state.notes.push(n); return { id:n.id }; },
+  log_time: a=>{ const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`; const min=parseDur(a.duration); if(!min || min<=0) throw `Could not read the duration “${a.duration}”, use e.g. 45m or 1h20m`;
+    const d=a.day && /^\d{4}-\d{2}-\d{2}$/.test(a.day) ? a.day : today(); let st=null; if(a.start && /^\d{1,2}:\d{2}$/.test(a.start)){ const [h,m]=a.start.split(':').map(Number); st=startOfIso(d)+h*36e5+m*6e4; }
+    addTime(q.id, d, min*MIN, st, st?st+min*MIN:null, 'manual'); return { quest:q.title, day:d, added:fmtHM(min*MIN) }; },
+  complete_quest: a=>{ const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`; q.done = a.done!==false; return { quest:q.title, done:q.done }; },
+  set_project_category: a=>{ const p=mcpFindProject(a.project); if(!p) throw `No project “${a.project}”`; const nm=String(a.category||'').trim();
+    if(!nm){ p.pcat=''; return { project:p.name, category:null }; }
+    let c=state.pcats.find(x=>x.name.toLowerCase()===nm.toLowerCase()); if(!c){ const used=new Set(state.pcats.map(x=>x.color)); c={ id:uid(), name:nm.slice(0,40), emoji:'', color:Object.keys(QCOL).find(k=>!used.has(k))||'bone' }; state.pcats.push(c); }
+    p.pcat=c.id; return { project:p.name, category:c.name }; },
+};
+async function mcpPoll(){
+  if(!DESK || BOARDWIN || mcpBusy || state.ui.mcp!=='write') return; mcpBusy=true;
+  try{ const P=await mcpPaths(); const list=await tinvoke('list_dir',{ path:P.root+'\\inbox' }).catch(()=>null); if(!list) return;
+    for(const [name,dir] of list){ if(dir || !/^[a-z0-9]+\.json$/i.test(name) || mcpSeen.has(name)) continue; mcpSeen.add(name);
+      let req, res; try{ req=JSON.parse((await tinvoke('read_text',{ path:P.root+'\\inbox\\'+name }))[0]); }catch{ continue; }
+      if(now()-(req.at||0) > 60e3) continue; // stale: Claude gave up waiting long ago
+      try{ const fn=MCP_OPS[req.op]; if(!fn) throw 'Unknown request'; let r; tracked(`Claude: ${req.op.replace(/_/g,' ')}`, ()=>{ r=fn(req.args||{}); }); commit(); res={ ok:true, result:r }; toast(`Claude: ${req.op.replace(/_/g,' ')} done`, true); }
+      catch(e){ res={ ok:false, error:String(e?.message||e) }; }
+      await writeText(P.root+'\\outbox\\'+name, JSON.stringify(res)).catch(()=>{}); }
+  } finally { mcpBusy=false; }
+}
+function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
+  return `<h3 class="dh">Claude access</h3>
+    <p class="hint">Claude (the Claude Desktop app or Claude Code) can read your time, quests and notes through a small connector, to write reports or answer “what did I do this week?”. With “Read and change” it can also add quests, notes and time; each change is one step you can undo.</p>
+    <div class="toolbar" style="margin:8px 0"><div class="seg" role="group" aria-label="Claude access">${[['off','Off'],['read','Read only'],['write','Read and change']].map(([k,l])=>`<button data-act="mcp-mode" data-id="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div></div>
+    <div class="dlg-row"><button class="btn sm" data-act="mcp-desktop">Connect to Claude Desktop</button><button class="btn sm" data-act="mcp-code">Copy the command for Claude Code</button></div>
+    <p class="hint" style="margin-top:6px">Needs Node.js on this computer (nodejs.org). After connecting, restart Claude.${P?` Connector file: <code style="word-break:break-all">${esc(P.script)}</code>`:''}</p>`; }
+
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.2.2';
+const APP_VER='2.3.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
+if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
 const fileName = p => String(p||'').split(/[\\/]/).pop();
 let deskLoaded=false, deskT=null, closeRemember=false, curImg=null, lastMini='';
@@ -4897,7 +5075,7 @@ function openCloseDialog(){
 }
 function desktopSettings(){
   if(!DESK) return ''; const ui=state.ui, ca=ui.closeAction||'ask';
-  return `<h3 class="dh">Desktop</h3>
+  return `${mcpSettings()}<h3 class="dh">Desktop</h3>
     <div class="cloud"><span>Copies in a cloud folder</span>${ui.cloudDir?`<b title="${esc(ui.cloudDir)}">${esc(fileName(ui.cloudDir))}</b><label>keep the last <input class="field" type="number" min="1" max="999" data-cloud-keep value="${ui.cloudKeep||30}"> copies</label><button class="btn sm" data-act="cloud-now">Copy now</button><button class="btn sm" data-act="cloud-dir">Change</button><button class="ib" data-act="cloud-off" aria-label="Stop cloud copies" title="Stop making copies there">${IC.x}</button>`:`<button class="btn sm" data-act="cloud-dir">Pick a folder…</button><span class="sub">a Google Drive, Dropbox or OneDrive folder: a copy goes there once a day and when you quit</span>`}</div>
     <div class="sflags"><button class="sflag" data-act="desk-autostart" aria-pressed="${!!ui.autostart}"><span class="box ${ui.autostart?'on':''}">${PX.check}</span>Start Taskromancer when Windows starts</button></div>
     <div class="toolbar" style="margin:10px 0">When you close the window<div class="seg" role="group" aria-label="When you close the window">${[['ask','Ask'],['tray','Minimize to tray'],['quit','Quit']].map(([k,l])=>`<button data-act="close-action" data-id="${k}" aria-pressed="${ca===k}">${l}</button>`).join('')}</div></div>

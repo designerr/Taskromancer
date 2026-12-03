@@ -1,6 +1,13 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.2.2**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.3.0**.
+
+## 2.3.0 (Dec 3, first Claude Code session)
+- **Notes checklists**: Backspace at the start of a checklist line takes the box off (second Backspace joins it to the line above); Delete at the end of a line joins the next one; Ctrl+Shift+9 over several selected lines ticks-boxes them all (or removes the boxes); ticking a box is its own undo step; no stray empty first row.
+- **Boards**: a drag that lost its mouse-up (pointercancel, button released outside the window) ends instead of sticking to the cursor; a stale Space (key-up lost) clears after 1.1 s; ideas/notes left editable without a blur become draggable again.
+- **High contrast bug found**: the body class `hc` clashed with the habit cell class `.hc` (38 px tall grid, mono font), which squeezed the whole page into the centre. Renamed to `hi-contrast`. Do not reuse short class names on `body`.
+- **Project categories** (`state.pcats`, `project.pcat`): Work / Personal / Misc by default; add, rename, recolour, reorder, remove in "Edit categories…" (project ⋯ options or the Time tab). Day report groups by category with subtotals and a summary strip; text/CSV exports include them (CSV: new last column "Category"). Week/Month/Year/All get a category filter and a "By category" list. Everything is computed from the projects on every render, so past reports follow changes at once.
+- **Claude access (MCP)**: `src/mcp/taskromancer-mcp.mjs`, a zero-dependency Node MCP server. Reads `data.json` directly; changes go through files: it writes `<data>\mcp\inbox\<id>.json`, the app polls every 1.5 s (`mcpPoll`, only with Settings → Claude access → "Read and change"), runs the op in `tracked` (one undo step) and answers in `mcp\outbox`. Settings → Claude access: Off / Read only (default) / Read and change, "Connect to Claude Desktop" (adds `mcpServers.taskromancer` to `%APPDATA%\Claude\claude_desktop_config.json`), "Copy the command for Claude Code". The app copies the script next to `data.json` on install and on every start after that. No Rust changes were needed (uses `board_dir`, `list_dir`, `read_text`, `write_bytes`). Needs Node.js on the PC. The Microsoft Store build of Claude Desktop keeps its config elsewhere; not handled yet.
 
 ## Where it came from
 - Started as a concept made with ChatGPT (see `docs/reference/concept-1-structure.txt` and `concept-2-rpg.txt`) and two pictures: a hand-drawn mockup (timer left, project → task list right) and a "Time Calculator" reference (`docs/reference/`).
@@ -27,9 +34,9 @@ Everything was built in one long claude.ai conversation, in Ukrainian. This file
 - Releases: small, one area at a time.
 
 ## Open list (next steps)
-1. **Board selection bug (reported Nov 27, unconfirmed after fix):** on desktop, left click could not select or drag anything on a board. Could not reproduce in a browser. 2.2.2 added: forget a "stuck" Space after window blur or >1.5 s without key repeat; stop forcing window zoom at 100%. Ask whether it still happens, the Windows display scale, whether the selection frame and right click work.
-2. **High contrast "did something awful with scale/placement"** (Nov 25). Likely the same zoom call as above (fixed in 2.2.2 by not touching zoom at 100%). Confirm.
-3. **MCP server for Claude** (next planned release): a small local server in the app (localhost only, secret key) + an MCP server Claude Desktop / Claude Code starts; tools like "what did I do this week", add quest / note, log time, roll a formula; read-only vs allow-changes switch in Settings; one-click install into Claude Desktop config if possible. Then test logging Jira worklogs through Claude.
+1. **Board selection bug (reported Nov 27; more fixes in 2.3.0, confirm):** on desktop, left click could not select or drag anything on a board. Could not reproduce in a browser. 2.2.2 added: forget a "stuck" Space after window blur or >1.5 s without key repeat; stop forcing window zoom at 100%. Ask whether it still happens, the Windows display scale, whether the selection frame and right click work.
+2. **High contrast layout** (Nov 25): fixed in 2.3.0, real cause was a CSS class clash (see 2.3.0). Likely the same zoom call as above (fixed in 2.2.2 by not touching zoom at 100%). Confirm.
+3. **MCP server for Claude**: first version in 2.3.0 (see above). Next: test Jira worklogs through Claude + Atlassian connector. Original plan: a small local server in the app (localhost only, secret key) + an MCP server Claude Desktop / Claude Code starts; tools like "what did I do this week", add quest / note, log time, roll a formula; read-only vs allow-changes switch in Settings; one-click install into Claude Desktop config if possible. Then test logging Jira worklogs through Claude.
 4. In-app Jira sync — only if still wanted after 3.
 5. Smaller ideas not done yet: templates for projects/quests, tags and @mentions in notes, settings search, cleanup of unused board image files, custom unit sprites (PNG with 2 frames, like the tile manager), signed installer (no blue SmartScreen warning).
 
