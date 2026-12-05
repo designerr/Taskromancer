@@ -1,6 +1,18 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.3.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.4.0**.
+
+## 2.4.0 (Dec 5): Treasury, release 1 of `docs/BUDGET-PLAN.md`
+- New tab **Treasury** (`state.tr`, section `/* ================= treasury: budget (release 1) ================= */` before settings). Sub-tabs Goals / Debts / Wishlist / Stats are shown but disabled until release 2–3.
+- Data: `budgets`, `sections`, `cats`, `wallets`, `tx` (kind `exp` / `inc` / `xfer` / `fx` / `adj`), `months['budgetId|YYYY-MM']` (`over` one-month targets, `rollIn`, `carry`, `closed`, `rollOut`), `rates[day]` cache, `last` (wallet/currency per budget). Money is integer minor units. Each tx keeps its original amount + currency; a converted tx stores `rate:{v,d,src}` (`src:'manual'` when typed). `normTr()` fills defaults; old saves get an empty treasury.
+- Rates: National Bank of Ukraine API (has UAH), Frankfurter (ECB) as fallback; on desktop through the existing Rust `fetch_image` (no Rust changes). Offline: nearest known day marked `approx`, replaced when the real day arrives; failures retried after 60 s.
+- Quick entry `4500 lunch`, `12€ taxi`, `$9.99 app`, `1 200,50 грн food` (`parseMoney`) → chip in the Purse; no currency = wallet's currency. Drag chip → category row; drag category → chip adds a split part; split amounts / slider in the details panel. Ctrl+K “spend 300 coffee”.
+- Details panel (right): expense (amount, currency, date, wallet, rate, split, comment 💬, tags, who paid, receipt photos via paste / drop / pick stored like board images, rich note `data-rich="tx:id"`), income (“don’t count for the tithe”), category (fixed / % of income / this month only, roll-over, its expenses this month), section, wallet (balance, counts, latest movements).
+- Wallets: user-made, transfer, exchange (rate from the two typed amounts), count cash → `adj` “Unknown (cash count)” entry + `recon` record.
+- Month strip: income − planned = free, spent, left, projected (income − Σ max(target, spent)), per day / week. Zero-based option shows “assign N more”. Per-currency mode (`b.mode='per'`, targets in `cat.perCur`).
+- Close month: carry = left − rolled-over amounts → next month’s `carry`; roll-over categories add their unspent part to next month’s target; “Reopen month” takes it back. Export CSV (one row per split part, BOM for Excel) / JSON, month or all.
+- Full view like Boards / Atlas: ⛶ button in the Treasury toolbar or Ctrl+Shift+F, Esc returns (same `setFullView`, `canvas-full` class).
+- Starts with Bills / Everyday / Giving (Tithe auto 10 %, Charity), all targets 0, wallets Card and Cash.
 
 ## 2.3.0 (Dec 3, first Claude Code session)
 - **Notes checklists**: Backspace at the start of a checklist line takes the box off (second Backspace joins it to the line above); Delete at the end of a line joins the next one; Ctrl+Shift+9 over several selected lines ticks-boxes them all (or removes the boxes); ticking a box is its own undo step; no stray empty first row.
@@ -38,7 +50,8 @@ Everything was built in one long claude.ai conversation, in Ukrainian. This file
 2. **High contrast layout** (Nov 25): fixed in 2.3.0, real cause was a CSS class clash (see 2.3.0). Likely the same zoom call as above (fixed in 2.2.2 by not touching zoom at 100%). Confirm.
 3. **MCP server for Claude**: first version in 2.3.0 (see above). Next: test Jira worklogs through Claude + Atlassian connector. Original plan: a small local server in the app (localhost only, secret key) + an MCP server Claude Desktop / Claude Code starts; tools like "what did I do this week", add quest / note, log time, roll a formula; read-only vs allow-changes switch in Settings; one-click install into Claude Desktop config if possible. Then test logging Jira worklogs through Claude.
 4. In-app Jira sync — only if still wanted after 3.
-5. Smaller ideas not done yet: templates for projects/quests, tags and @mentions in notes, settings search, cleanup of unused board image files, custom unit sprites (PNG with 2 frames, like the tile manager), signed installer (no blue SmartScreen warning).
+5. **Treasury**: owner tests release 1 (2.4.0), then release 2 (goals, debts, wishlist, recurring payments, events by tags) and release 3 (stats, sync with his wife, achievements) from `docs/BUDGET-PLAN.md`.
+6. Smaller ideas not done yet: templates for projects/quests, tags and @mentions in notes, settings search, cleanup of unused board image files, custom unit sprites (PNG with 2 frames, like the tile manager), signed installer (no blue SmartScreen warning).
 
 ## Things learned the hard way
 - Shortcuts must use the physical key (`keyOf(e)`), the owner often has the Ukrainian layout on.
