@@ -1096,6 +1096,8 @@ select.field option,select.catsel option{background:var(--card);color:var(--text
 body.canvas-full .tr{padding:8px 10px 40px}
 .tr{display:grid;gap:12px}
 .tr-top{flex-wrap:wrap;gap:8px}
+.tr-mnav{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tr .sx-head{grid-template-columns:minmax(120px,220px) minmax(0,1fr) 90px 70px}.tr .sx-head small{white-space:nowrap}
 .tr-bsel{max-width:170px}
 .tr-top .seg button{padding-left:9px;padding-right:9px}
 .tr-strip{display:grid;gap:4px;padding:10px 14px;background:var(--well);border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);font-size:14px}
@@ -1175,9 +1177,16 @@ body.canvas-full .tr{padding:8px 10px 40px}
 .tr-part{display:grid;grid-template-columns:10px minmax(0,1fr) 90px auto;gap:6px;align-items:center}
 .tr-part.add{grid-template-columns:1fr}
 .tr-part .sw{width:10px;height:22px}
-.tr-strip2{display:flex;height:8px;background:var(--well);margin:2px 0 4px}
-.tr-strip2 i{display:block;height:100%}
-.tr-range{width:100%}
+.tr-bar.own i{background:var(--bc)}.tr-bar.own.over i{background:var(--bc);box-shadow:inset -5px 0 0 var(--over)}
+.tr-sbar{position:relative;height:50px;margin:12px 0 24px;border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);background:var(--sink);user-select:none;touch-action:none}
+.tr-sg{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;padding:0 6px;overflow:hidden;white-space:nowrap;color:var(--abyss);min-width:0}
+.tr-sg b{font:700 14px/1.1 var(--f-num)}.tr-sg small{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.tr-sg.un{background:repeating-linear-gradient(135deg,var(--well) 0 6px,var(--stone2) 6px 12px);color:var(--muted)}
+.tr-hd{position:absolute;top:-7px;bottom:-7px;width:18px;margin-left:-9px;cursor:ew-resize;z-index:2;display:flex;justify-content:center;outline:none}
+.tr-hd::before{content:'';width:4px;height:100%;background:var(--bone);box-shadow:0 0 0 2px var(--abyss)}
+.tr-hd:hover::before,.tr-hd.drag::before,.tr-hd:focus-visible::before{background:var(--arcane)}
+.tr-hd .tip{position:absolute;bottom:-21px;font:500 12px var(--f-num);color:var(--bone);white-space:nowrap;display:none;background:var(--abyss);padding:0 4px}
+.tr-hd:hover .tip,.tr-hd.drag .tip,.tr-hd:focus-visible .tip{display:block}
 .tr-photos{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border:1px dashed transparent}
 .tr-photos.drop-hi{border-color:var(--soul)}
 .tr-ph{position:relative}
@@ -1248,6 +1257,14 @@ body.canvas-full .tr{padding:8px 10px 40px}
 .tr-hist{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:80px;align-items:end}
 .tr-hist span{display:grid;grid-template-rows:1fr auto;height:100%;align-items:end;text-align:center}
 .tr-hist i{display:block;background:var(--arcane);min-height:0}.tr-hist small{font-size:10.5px;color:var(--dim)}
+.tr-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 4px;font-size:12px;color:var(--muted)}.tr-legend span{display:flex;align-items:center;gap:5px}.tr-legend i{width:10px;height:10px;display:block}.tr-legend i.pl{height:0;border-top:2px dashed var(--bone)}
+.schart .tr-planline{stroke:var(--bone);stroke-width:2;stroke-dasharray:5 3;opacity:.85}
+.tr-sxbar{position:relative}.tr-sxbar em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--bone)}
+.tr-topcats{display:grid;gap:2px;margin-bottom:12px}
+.tr-tc{display:grid;grid-template-columns:minmax(120px,1.4fr) minmax(60px,1fr) 80px 80px 70px;gap:8px;align-items:center;padding:6px 10px;text-align:left;color:var(--text);border-bottom:1px solid var(--stone3)}.tr-tc:hover{background:var(--stone2)}
+.tr-tc small.good{color:var(--ok)}.tr-tc small.neg{color:var(--over)}
+.tr-shared{font-size:15px}
+.tr-share p{margin:6px 0}
 @container (max-width:1180px){ .tr-body.tr-body2{grid-template-columns:minmax(0,1fr) minmax(250px,300px);grid-template-areas:'mid right';grid-template-rows:auto} .tr-2col{grid-template-columns:1fr} }
 @container (max-width:700px){ .tr-body.tr-body2{grid-template-columns:1fr;grid-template-areas:'right' 'mid'} }
 @container (max-width:1180px){ .tr-body{grid-template-columns:minmax(250px,310px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:'right mid' 'left mid'} .tr-right{position:static;max-height:none} .tr-right:has(.tr-hint){display:none} }
@@ -3739,7 +3756,7 @@ function normTr(t){ const d=trDefaults(); t = t && typeof t==='object' ? Object.
   t.tx.forEach(x=>{ if(!Array.isArray(x.parts)) x.parts=[]; if(!Array.isArray(x.photos)) x.photos=[]; if(!Array.isArray(x.tags)) x.tags=[]; x.amt=Math.round(+x.amt||0); });
   t.goals.forEach(g=>{ g.target=Math.round(+g.target||0); g.monthly=Math.round(+g.monthly||0); g.cur ||= 'UAH'; g.date ||= ''; });
   t.debts.forEach(d=>{ if(!Array.isArray(d.pays)) d.pays=[]; d.amt=Math.round(+d.amt||0); d.dir = d.dir==='owed'?'owed':'owe'; d.kind = d.kind==='item'?'item':'money'; d.cur ||= 'UAH'; d.d ||= today(); });
-  t.wish.forEach(w=>{ w.price=Math.round(+w.price||0); w.prio=+w.prio||2; w.cur ||= 'UAH'; w.at ||= now(); });
+  t.wish.forEach(w=>{ w.price=Math.round(+w.price||0); if(!w.p5){ w.prio=[0,1,3,5][Math.round(+w.prio)||2]||3; w.p5=true; } w.prio=clamp(Math.round(+w.prio)||3,1,5); w.cur ||= 'UAH'; w.at ||= now(); });
   t.recur.forEach(r=>{ r.amt=Math.round(+r.amt||0); r.day=clamp(Math.round(+r.day||1),1,31); r.remind=Object.assign({ on:false, days:2, time:'10:00' }, r.remind||{}); if(!r.skip || typeof r.skip!=='object') r.skip={}; if(r.active===undefined) r.active=true; r.cur ||= 'UAH'; });
   t.events.forEach(e=>{ e.budget=Math.round(+e.budget||0); e.tag ||= 'event'; });
   return t; }
@@ -3861,26 +3878,27 @@ function viewTreasury(){
   const u=TRU(), b=trB();
   if(!b) return `<div class="empty tr-empty"><b>${T.coffers||'Treasury'}: your budget</b>Plan each month by categories, put spending into them in a couple of clicks, keep wallets and cash in check, close the month and carry the rest over.
     <form class="inline" data-form="tr-budget-add" style="max-width:520px;margin:16px auto 0"><input class="field" name="n" value="Personal" required autocomplete="off" aria-label="Budget name"><select class="field" name="c" aria-label="Main currency">${CURS.map(c=>`<option ${c==='UAH'?'selected':''}>${c}</option>`).join('')}</select><button class="btn soul">${IC.plus}Start my budget</button></form>
-    <p class="hint" style="margin-top:10px">It starts with a few sections and categories (all editable), a card and a cash wallet, and the tithe on (switch it off in the budget settings if you don’t need it).</p></div>`;
+    <p class="hint" style="margin-top:10px">It starts with a few sections and categories (all editable), a card and a cash wallet, and the tithe on (switch it off in the budget settings if you don’t need it).</p>${DESK?`<p style="margin-top:14px"><button class="btn" data-act="tr-join">Join a budget someone shares with you…</button></p>`:''}</div>`;
   if(u.b!==b.id) u.b=b.id;
   const m=trMonth();
   TR().tx.forEach(x=>{ if(x.b===b.id && inMonth(x,m) && x.cur!==b.cur && (!x.rate || x.rate.approx) && x.rate?.src!=='manual') setTxRate(x); });
   const C=monthCalc(b,m), rec=peekMonthRec(b,m);
-  const subs=[['budget','Budget'],['goals','Goals'],['debts','Debts'],['wish','Wishlist'],['events','Events'],['stats','Stats']], sub=subs.some(x=>x[0]===u.sub && x[0]!=='stats') ? u.sub : 'budget';
+  const subs=[['budget','Budget'],['goals','Goals'],['debts','Debts'],['wish','Wishlist'],['events','Events'],['stats','Stats']], sub=subs.some(x=>x[0]===u.sub) ? u.sub : 'budget';
   const soon=TR().debts.filter(d=>d.b===b.id && debtSoon(d)).length;
   const body = sub==='budget' ? `<div class="tr-body">
       <aside class="tr-left">${trPurse(b,m,C)}${trWallets(b)}${trIncome(b,m,C)}${trRecurList(b)}</aside>
       <section class="tr-mid">${trSections(b,m,C)}</section>
       <aside class="tr-right">${trDetails(b,m,C)}</aside></div>`
-    : `<div class="tr-body tr-body2"><section class="tr-mid">${sub==='goals'?viewGoals(b):sub==='debts'?viewDebts(b):sub==='wish'?viewWish(b,C):viewEvents(b)}</section><aside class="tr-right">${trDetails(b,m,C)}</aside></div>`;
+    : `<div class="tr-body tr-body2"><section class="tr-mid">${sub==='stats'?viewTrStats(b):sub==='goals'?viewGoals(b):sub==='debts'?viewDebts(b):sub==='wish'?viewWish(b,C):viewEvents(b)}</section><aside class="tr-right">${trDetails(b,m,C)}</aside></div>`;
+  trAchSoon();
   return `<div class="tr">
     <div class="toolbar tr-top">
-      <div class="seg" role="tablist" aria-label="Treasury">${subs.filter(x=>x[0]!=='stats').map(([k,l])=>`<button data-act="tr-sub" data-id="${k}" aria-pressed="${k===sub}">${l}${k==='debts'&&soon?` <span class="tr-dot">${soon}</span>`:''}</button>`).join('')}</div>
-      <select class="field tr-bsel" data-trbudget aria-label="Budget">${TR().budgets.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc((x.emoji?x.emoji+' ':'')+x.name)}</option>`).join('')}<option value="__new">+ New budget…</option></select>
+      <div class="seg" role="tablist" aria-label="Treasury">${subs.map(([k,l])=>`<button data-act="tr-sub" data-id="${k}" aria-pressed="${k===sub}">${l}${k==='debts'&&soon?` <span class="tr-dot">${soon}</span>`:''}</button>`).join('')}</div>
+      <select class="field tr-bsel" data-trbudget aria-label="Budget">${TR().budgets.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc((x.emoji?x.emoji+' ':'')+x.name)}</option>`).join('')}<option value="__new">+ New budget…</option>${DESK?'<option value="__join">+ Join a shared budget…</option>':''}</select>${trShared(b)?`<button class="ib tr-shared" data-act="tr-settings" title="Shared${trPeerNames()?' with '+esc(trPeerNames()):''}${TRS().last?', last sync '+new Date(TRS().last).toLocaleTimeString('en-GB',{ hour:'2-digit', minute:'2-digit' }):''}" aria-label="Shared budget">💞</button>`:''}
       <span style="flex:1"></span>
-      ${sub==='budget'?`<button class="ib" data-act="tr-month" data-id="-1" aria-label="Previous month">${IC.left}</button><span class="dayname">${monthLabel(m)}${rec.closed?' · closed':''}</span><button class="ib" data-act="tr-month" data-id="1" aria-label="Next month">${IC.right}</button>
+      ${sub==='budget'?`<span class="tr-mnav"><button class="ib" data-act="tr-month" data-id="-1" aria-label="Previous month">${IC.left}</button><span class="dayname">${monthLabel(m)}${rec.closed?' · closed':''}</span><button class="ib" data-act="tr-month" data-id="1" aria-label="Next month">${IC.right}</button>
       ${m!==today().slice(0,7)?`<button class="btn sm" data-act="tr-month" data-id="0">Now</button>`:''}
-      <button class="btn sm" data-act="tr-close-month">${rec.closed?'Reopen':'Close month'}</button>`:''}
+      <button class="btn sm" data-act="tr-close-month">${rec.closed?'Reopen':'Close month'}</button></span>`:''}
       <button class="btn sm" data-act="tr-export">Export</button>
       <button class="ib" data-act="tr-settings" title="Budget settings" aria-label="Budget settings">${IC.gear}</button>
       <button class="ib" data-act="full-view" title="Full view (Ctrl+Shift+F), Esc returns" aria-label="Full view">⛶</button>
@@ -3939,12 +3957,12 @@ function trSections(b,m,C){
 function trCatRow(b,m,C,c,cols){
   const sel=TRU().sel?.id===c.id, emo=c.emoji?esc(c.emoji)+' ':'', nm=`${emo}${esc(c.name)}${c.roll?' <small title="Unspent money rolls over">↻</small>':''}${c.tithe?' <small title="Tithe">'+b.tithe.pct+'%</small>':''}`;
   if(b.mode==='per'){ return `<div class="tr-row per ${sel?'sel':''}" data-cat="${c.id}" draggable="true" data-drag="k:${c.id}" data-act="tr-sel" data-id="cat" data-sub="${c.id}"><span class="tr-cn">${nm}</span>
-    <span class="tr-percur">${b.curs.map(cur=>{ const X=monthCalcCur(b,m,cur), sp=X.spentBy[c.id]||0, tg=X.T[c.id]||0; return `<span class="tr-pc"><small>${cur}</small><span class="tr-bar ${barCls(sp,tg)}"><i style="width:${tg?Math.min(100,sp/tg*100):sp?100:0}%"></i></span><b>${fmtNum(sp)}</b><small>/ ${fmtNum(tg)}</small></span>`; }).join('')}</span></div>`; }
+    <span class="tr-percur">${b.curs.map(cur=>{ const X=monthCalcCur(b,m,cur), sp=X.spentBy[c.id]||0, tg=X.T[c.id]||0; return `<span class="tr-pc"><small>${cur}</small><span class="tr-bar ${barCls(sp,tg)}${c.color?' own" style="--bc:'+c.color:''}"><i style="width:${tg?Math.min(100,sp/tg*100):sp?100:0}%"></i></span><b>${fmtNum(sp)}</b><small>/ ${fmtNum(tg)}</small></span>`; }).join('')}</span></div>`; }
   const sp=C.spentBy[c.id]||0, tg=C.T[c.id]||0, left=tg-sp, pace=C.dayN&&C.days ? C.dayN/C.days : 0;
   const colv = cols.map(col=> b.cols==='wallet' ? (C.spentWal[c.id]?.[col.id]||0) : (C.spentCur[c.id]?.[col.id]||0));
-  return `<div class="tr-row ${sel?'sel':''}" data-cat="${c.id}" draggable="true" data-drag="k:${c.id}" data-act="tr-sel" data-id="cat" data-sub="${c.id}" style="--cc:${c.color||'var(--soul)'}">
+  return `<div class="tr-row ${sel?'sel':''}" data-cat="${c.id}" draggable="true" data-drag="k:${c.id}" data-act="tr-sel" data-id="cat" data-sub="${c.id}" style="--cc:${c.color||'transparent'}">
     <span class="tr-cn">${nm}</span>
-    <span class="tr-bar ${barCls(sp,tg)}" title="${tg?Math.round(sp/tg*100)+'% of the target':'no target'}${pace&&tg?`, today you’d be at ${fmtNum(Math.round(tg*pace))}`:''}"><i style="width:${tg?Math.min(100,sp/tg*100):sp?100:0}%"></i>${pace&&tg&&m===today().slice(0,7)?`<em style="left:${pace*100}%"></em>`:''}</span>
+    <span class="tr-bar ${barCls(sp,tg)}${c.color?' own':''}" style="${c.color?'--bc:'+c.color:''}" title="${tg?Math.round(sp/tg*100)+'% of the target':'no target'}${pace&&tg?`, today you’d be at ${fmtNum(Math.round(tg*pace))}`:''}"><i style="width:${tg?Math.min(100,sp/tg*100):sp?100:0}%"></i>${pace&&tg&&m===today().slice(0,7)?`<em style="left:${pace*100}%"></em>`:''}</span>
     <b class="tr-v">${fmtNum(sp)}</b><span class="tr-v dim">${fmtNum(tg)}${C.rec.over[c.id]!=null?'<small title="Set by hand for this month">✎</small>':''}</span><span class="tr-v ${left<0?'neg':''}">${fmtNum(left)}</span>
     ${colv.map((v,i)=>`<span class="tr-v dim" title="${esc(cols[i].label)}">${v?fmtNum(v):''}</span>`).join('')}</div>`;
 }
@@ -3953,12 +3971,13 @@ function trCatRow(b,m,C,c,cols){
 function trDetails(b,m,C){
   const s=TRU().sel, sub=TRU().sub||'budget';
   if(!s) return sub==='budget' ? `<div class="tr-hint"><b>Details</b><p>Click an expense, a category, a wallet or an income to see everything about it here: comments, receipts, notes, the split.</p><p class="hint">Quick entry understands <kbd>4500 lunch</kbd>, <kbd>12€ taxi</kbd>, <kbd>$9.99 app #trip</kbd>. Ctrl+K → “spend …” works from anywhere.</p></div>`
-    : `<div class="tr-hint"><b>Details</b><p>${({ goals:'Click a goal to change its target, date or monthly amount and to see its history.', debts:'Click a debt to edit it and see its repayments.', wish:'Click a wish to edit it, add a picture or a link.', events:'Click an event to see what was spent, by category.' })[sub]||''}</p></div>`;
+    : `<div class="tr-hint"><b>Details</b><p>${({ goals:'Click a goal to change its target, date or monthly amount and to see its history.', debts:'Click a debt to edit it and see its repayments.', wish:'Click a wish to edit it, add a picture or a link.', events:'Click an event to see what was spent, by category.', stats:'Click a day in the chart or the heatmap to see what was spent that day. Click a month bar to open that month.' })[sub]||''}</p></div>`;
   if(s.t==='goal'){ const g=TGOAL(s.id); return g ? trGoalDetail(b,g) : ''; }
   if(s.t==='debt'){ const d=TDEBT(s.id); return d ? trDebtDetail(b,d) : ''; }
   if(s.t==='wish'){ const w=TWISH(s.id); return w ? trWishDetail(b,w) : ''; }
   if(s.t==='recur'){ const r=TREC(s.id); return r ? trRecurDetail(b,r) : ''; }
   if(s.t==='event'){ const e=TEVT(s.id); return e ? trEventDetail(b,e) : ''; }
+  if(s.t==='day') return trDayDetail(b, s.id);
   if(s.t==='tx'){ const x=TX(s.id); if(!x) return ''; return x.kind==='inc' ? trIncDetail(b,x) : x.kind==='exp' ? trExpDetail(b,m,x) : trMoveDetail(b,x); }
   if(s.t==='cat'){ const c=TCAT(s.id); if(!c) return ''; return trCatDetail(b,m,C,c); }
   if(s.t==='sec'){ const sc=TSEC(s.id); if(!sc) return ''; return trSecDetail(b,sc); }
@@ -3986,10 +4005,10 @@ function trExpDetail(b,m,x){
     ${ra&&b.mode==='main'?`<label class="tr-f">Rate: 1 ${x.cur} = ? ${b.cur} <small class="sub">${x.rate?`${x.rate.src==='manual'?'typed by hand':esc(x.rate.src)}, ${fmtDate(x.rate.d)}${x.rate.approx?' (nearest day, will update)':''}`:'no rate yet'}</small><input class="field" data-trx="rate" data-id="${x.id}" value="${x.rate?+x.rate.v.toFixed(4):''}" placeholder="e.g. 41.25" autocomplete="off"></label>
       <p class="hint">= ${inMain(x)!=null?fmtMoney(inMain(x),b.cur):'?'}</p>`:''}
     <div class="tr-f"><span class="lbl">Categories ${P_.rest>0?`<small class="sub">${fmtMoney(P_.rest,x.cur)} not sorted yet</small>`:P_.rest<0?`<small class="neg">${fmtMoney(-P_.rest,x.cur)} too much</small>`:''}</span>
-      ${x.parts.length>1?`<div class="tr-strip2">${x.parts.map((p,i)=>`<i style="width:${x.amt?p.amt/x.amt*100:0}%;background:${TR_COLS[i%TR_COLS.length]}" title="${esc(TCAT(p.cat)?.name||'?')} ${fmtNum(p.amt)}"></i>`).join('')}</div>`:''}
-      ${x.parts.map((p,i)=>`<div class="tr-part"><span class="sw" style="background:${TR_COLS[i%TR_COLS.length]}"></span><select class="field" data-trp="${x.id}|${i}|cat">${catOpts(b,p.cat)}</select><input class="field tr-amt" data-trp="${x.id}|${i}|amt" value="${fmtNum(p.amt)}" autocomplete="off" aria-label="Amount"><button class="ib" data-act="tr-part-del" data-id="${x.id}" data-sub="${i}" aria-label="Remove part">${IC.x}</button></div>`).join('')}
+      ${x.parts.length>1 || (x.parts.length===1 && P_.rest>0) ? trSplitBar(x) : ''}
+      ${x.parts.map((p,i)=>`<div class="tr-part"><span class="sw" style="background:${trPartCol(x,i)}"></span><select class="field" data-trp="${x.id}|${i}|cat">${catOpts(b,p.cat)}</select><input class="field tr-amt" data-trp="${x.id}|${i}|amt" value="${fmtNum(p.amt)}" autocomplete="off" aria-label="Amount"><button class="ib" data-act="tr-part-del" data-id="${x.id}" data-sub="${i}" aria-label="Remove part">${IC.x}</button></div>`).join('')}
       <div class="tr-part add"><select class="field" data-trpnew="${x.id}"><option value="">${x.parts.length?'+ Split: add a category…':'Put into a category…'}</option>${catOpts(b,'')}</select></div>
-      ${x.parts.length>1?`<input type="range" class="tr-range" min="0" max="${x.amt}" step="1" value="${x.parts[0].amt}" data-trsplit="${x.id}" aria-label="Move the split between the first two categories">`:''}</div>
+      ${x.parts.length>1?`<div class="tr-part add"><button class="btn sm" data-act="tr-split-even" data-id="${x.id}">Split evenly</button></div>`:''}</div>
     ${trCommon(b,x)}
     <div class="tr-foot"><button class="btn sm danger" data-act="tr-tx-del" data-id="${x.id}">${IC.trash}Delete expense</button></div></div>`;
 }
@@ -4023,7 +4042,7 @@ function trCatDetail(b,m,C,c){
     <div class="sflags"><button class="sflag" data-act="tr-roll" data-id="${c.id}" aria-pressed="${c.roll}"><span class="box ${c.roll?'on':''}">${PX.check}</span>Roll unspent money over to next month (gifts, car repair…)</button></div>
     ${c.roll&&rec.rollIn[c.id]?`<p class="hint">${fmtMoney(rec.rollIn[c.id],b.cur)} rolled in from last month.</p>`:''}
     <div class="tr-grid2"><label class="tr-f">Section<select class="field" data-trc="sec" data-id="${c.id}">${TR().sections.filter(s=>s.b===b.id).map(s=>`<option value="${s.id}" ${s.id===c.sec?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
-      <div class="tr-f"><span class="lbl">Colour</span><div class="swatches">${TR_COLS.map(k=>`<button data-act="tr-cat-color" data-id="${c.id}" data-sub="${k}" style="background:${k}" aria-pressed="${c.color===k}" aria-label="Colour"></button>`).join('')}</div></div></div>
+      <div class="tr-f"><span class="lbl">Bar colour</span><div class="swatches">${['',...Object.values(QCOL)].map(k=>`<button class="${k?'':'nocol'}" data-act="tr-cat-color" data-id="${c.id}" data-sub="${k}" style="${k?'background:'+k:''}" aria-pressed="${(c.color||'')===k}" title="${k?'Colour':'No colour: green, yellow near the target, red over it'}" aria-label="${k?'Colour':'No colour'}"></button>`).join('')}</div></div></div>
     <h3 class="dh">${monthLabel(m)}: ${list.length} expense${list.length===1?'':'s'}</h3>
     <div class="tr-elist">${list.map(({x,p})=>`<button class="tr-erow" data-act="tr-sel" data-id="tx" data-sub="${x.id}" title="${esc(x.comment||'')}"><small>${fmtDate(x.d)}</small><span>${esc(x.desc||'—')}${x.parts.length>1?' <small>(part)</small>':''}${x.photos.length?' 🧾':''}${x.comment?`<em>💬 ${esc(x.comment)}</em>`:''}</span><b>${fmtMoney(p.amt,x.cur)}</b></button>`).join('') || '<p class="empty-note">Nothing spent here this month.</p>'}</div>
     <div class="tr-foot">${c.tithe?'':`<button class="btn sm danger" data-act="tr-cat-del" data-id="${c.id}">${IC.trash}Delete category</button>`}</div></div>`;
@@ -4060,7 +4079,7 @@ function trStart(name, cur){
 function trAddExpense(b, text, walletId, day){
   const pm=parseMoney(text); if(!pm) return null; const w=TWAL(walletId) || TR().wallets.find(x=>x.b===b.id);
   const tags=[...pm.desc.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]+)/gu)].map(m=>tagOf(m[1])), desc=pm.desc.replace(/(?:^|\s)#[\p{L}\p{N}_-]+/gu,'').trim(), ev=b.evActive&&TEVT(b.evActive); if(ev && !tags.includes(ev.tag)) tags.push(ev.tag);
-  const x={ id:uid(), b:b.id, kind:'exp', d:day||today(), at:now(), amt:pm.amt, cur:pm.cur || w?.cur || TR().last[b.id]?.cur || b.cur, wallet:w?.id||'', desc, parts:[], comment:'', html:'', photos:[], tags:[...new Set(tags)], who:'' };
+  const x={ id:uid(), b:b.id, kind:'exp', d:day||today(), at:now(), amt:pm.amt, cur:pm.cur || w?.cur || TR().last[b.id]?.cur || b.cur, wallet:w?.id||'', desc, parts:[], comment:'', html:'', photos:[], tags:[...new Set(tags)], who:trShared(b)?(TRS().name||''):'' };
   setTxRate(x); TR().tx.push(x); TR().last[b.id]={ wallet:x.wallet, cur:x.cur }; return x;
 }
 function trAssign(xid, catId){ const x=TX(xid), c=TCAT(catId); if(!x||!c) return; const r=partsOf(x).rest; if(r<=0) return; const same=x.parts.find(p=>p.cat===catId); if(same) same.amt+=r; else x.parts.push({ cat:catId, amt:r }); }
@@ -4110,6 +4129,7 @@ function trSettingsDlg(){ const b=trB(); if(!b) return;
     <div class="sflags"><button class="sflag" data-act="tr-tithe" aria-pressed="${b.tithe.on}"><span class="box ${b.tithe.on?'on':''}">${PX.check}</span>Tithe: a category whose target is a share of income</button>
       ${b.tithe.on?`<label class="tr-inl" style="margin-left:28px"><input class="field" data-trb="tithePct" value="${b.tithe.pct}" style="width:64px">% of income (income marked “don’t count for the tithe” is left out)</label>`:''}
       <button class="sflag" data-act="tr-zero" aria-pressed="${b.zero}"><span class="box ${b.zero?'on':''}">${PX.check}</span>Assign every unit of income to a category (zero-based budgeting)</button></div>
+    ${trShareBlock(b)}
     <div class="dlg-foot"><button class="btn sm danger" data-act="tr-budget-del">${IC.trash}Delete this budget</button><span class="sum"></span><button class="btn" data-act="dlg-close">Done</button></div>`); }
 function trCsv(b, all){ const m=trMonth(), q=s=>`"${String(s??'').replace(/"/g,'""')}"`, rows=['Date,Budget,Type,Description,Section,Category,Amount,Currency,Amount in '+b.cur+',Rate,Rate date,Rate source,Wallet,Who paid,Tags,Comment'];
   TR().tx.filter(x=>x.b===b.id && (all || inMonth(x,m))).sort((a,c)=>a.d<c.d?-1:1).forEach(x=>{ const w=TWAL(x.wallet)?.name||'', base=[x.d,b.name,({ exp:'expense', inc:'income', fx:'exchange', xfer:'transfer', adj:'cash count', goal:'savings goal', debt:'debt' })[x.kind]||x.kind,x.desc||''];
@@ -4132,7 +4152,7 @@ Object.assign(A_, {
   'tr-sec-view': (el,id)=>{ TRU().sec=id||''; renderBoard(); },
   'tr-cols': (el,v)=>{ const b=trB(); if(b){ b.cols=v; commit(); } },
   'tr-sec-color': (el,id,c)=>{ const s=TSEC(id); if(s){ s.color=c; commit(); } },
-  'tr-cat-color': (el,id,c)=>{ const k=TCAT(id); if(k){ k.color=c; commit(); } },
+  'tr-cat-color': (el,id,c)=>{ const k=TCAT(id); if(k){ if(c) k.color=c; else delete k.color; commit(); } },
   'tr-wal-color': (el,id,c)=>{ const w=TWAL(id); if(w){ w.color=c; commit(); } },
   'tr-ttype': (el,id,t)=>{ const c=TCAT(id); if(c){ c.tType=t; commit(); } },
   'tr-roll': (el,id)=>{ const c=TCAT(id); if(c){ c.roll=!c.roll; commit(); } },
@@ -4144,6 +4164,7 @@ Object.assign(A_, {
     TR().tx.forEach(x=>{ x.parts=x.parts.filter(p=>p.cat!==id); }); TR().recur.forEach(r=>{ if(r.cat===id) r.cat=''; }); TR().cats=TR().cats.filter(x=>x.id!==id); TRU().sel=null; commit(); toast('Category deleted. Ctrl+Z brings it back', true); },
   'tr-tx-del': (el,id)=>{ const fee=TR().tx.some(x=>x.link===id); if(!arm(el, fee?'Delete, with its fee?':'Delete?')) return; trDeleteTx(id); TRU().sel=null; commit(); toast('Deleted. Ctrl+Z brings it back', true); },
   'tr-part-del': (el,id,i)=>{ const x=TX(id); if(!x) return; x.parts.splice(+i,1); commit(); },
+  'tr-split-even': (el,id)=>{ const x=TX(id); if(x){ trEven(x); commit(); } },
   'tr-photo-pick': (el,id)=>{ trPhotoFor=id; $('#trFile').click(); },
   'tr-photo-del': (el,id,i)=>{ const x=TX(id); if(!x) return; x.photos.splice(+i,1); commit(); },
   'tr-photo-open': (el,id,i)=>{ const x=TX(id); const p=x?.photos[+i]; if(!p) return; $('#dlgBody').innerHTML=`<img class="lightbox" src="${esc(photoUrl(p))}" alt=""><div class="dlg-foot"><span class="sum"></span><button class="btn" data-act="dlg-close">Close</button></div>`; $('#dlg').classList.add('wide'); $('#dlg').showModal(); },
@@ -4161,7 +4182,7 @@ Object.assign(A_, {
   'tr-mode': (el,v)=>{ const b=trB(); b.mode=v; if(!b.curs.includes(b.cur)) b.curs.unshift(b.cur); commit(); trSettingsDlg(); },
   'tr-tithe': ()=>{ const b=trB(); b.tithe.on=!b.tithe.on; if(b.tithe.on && !TR().cats.some(c=>c.b===b.id && c.tithe)){ const s=TR().sections.find(x=>x.b===b.id); if(s) TR().cats.push({ id:uid(), b:b.id, sec:s.id, name:'Tithe', emoji:'🕊', tType:'fixed', target:0, pct:0, perCur:{}, roll:false, order:-1, tithe:true }); } commit(); trSettingsDlg(); },
   'tr-zero': ()=>{ const b=trB(); b.zero=!b.zero; commit(); trSettingsDlg(); },
-  'tr-budget-del': (el)=>{ const b=trB(); if(!arm(el,'Delete the whole budget?')) return; const t=TR(); t.budgets=t.budgets.filter(x=>x.id!==b.id); t.sections=t.sections.filter(x=>x.b!==b.id); t.cats=t.cats.filter(x=>x.b!==b.id); t.wallets=t.wallets.filter(x=>x.b!==b.id); t.tx=t.tx.filter(x=>x.b!==b.id); ['goals','debts','wish','recur','events'].forEach(k=>{ t[k]=t[k].filter(x=>x.b!==b.id); }); TRU().b=''; $('#dlg').close(); commit(); toast('Budget deleted. Ctrl+Z brings it back', true); },
+  'tr-budget-del': (el)=>{ const b=trB(); if(!arm(el,trShared(b)?'Delete it here? (the other computer keeps it)':'Delete the whole budget?')) return; if(trShared(b)){ trSyncForget(b.id); if(!TRS().budgets.length) TRS().dir=''; } const t=TR(); t.budgets=t.budgets.filter(x=>x.id!==b.id); t.sections=t.sections.filter(x=>x.b!==b.id); t.cats=t.cats.filter(x=>x.b!==b.id); t.wallets=t.wallets.filter(x=>x.b!==b.id); t.tx=t.tx.filter(x=>x.b!==b.id); ['goals','debts','wish','recur','events'].forEach(k=>{ t[k]=t[k].filter(x=>x.b!==b.id); }); TRU().b=''; $('#dlg').close(); commit(); toast('Budget deleted. Ctrl+Z brings it back', true); },
 });
 Object.assign(FORMS, {
   'tr-budget-add': f=>{ trStart((f.elements.n.value||'').trim()||'Budget', f.elements.c.value||'UAH'); $('#dlg').open && $('#dlg').close(); commit(); },
@@ -4187,7 +4208,7 @@ let trPhotoFor=null;
 // field edits inside the treasury (called from onChange, which makes them one undo step)
 function trChange(el){ const d=el.dataset;
   if(trChange2(el)) return true;
-  if(d.trbudget!==undefined){ if(el.value==='__new'){ trDlg(`<h2>New budget</h2><p class="hint" style="margin-top:6px">A separate budget with its own sections, categories and wallets (for example “Family”).</p><form class="inline" data-form="tr-budget-add"><input class="field" name="n" placeholder="Family" required autocomplete="off"><select class="field" name="c">${CURS.map(c=>`<option ${c===(trB()?.cur||'UAH')?'selected':''}>${c}</option>`).join('')}</select><button class="btn soul">Create</button></form>`); el.value=trB()?.id; return true; } TRU().b=el.value; TRU().sel=null; commit(); return true; }
+  if(d.trbudget!==undefined){ if(el.value==='__join'){ el.value=trB()?.id; trJoinDlg(); return true; } if(el.value==='__new'){ trDlg(`<h2>New budget</h2><p class="hint" style="margin-top:6px">A separate budget with its own sections, categories and wallets (for example “Family”).</p><form class="inline" data-form="tr-budget-add"><input class="field" name="n" placeholder="Family" required autocomplete="off"><select class="field" name="c">${CURS.map(c=>`<option ${c===(trB()?.cur||'UAH')?'selected':''}>${c}</option>`).join('')}</select><button class="btn soul">Create</button></form>`); el.value=trB()?.id; return true; } TRU().b=el.value; TRU().sel=null; commit(); return true; }
   if(d.trx!==undefined){ const x=TX(d.id); if(!x) return true; const f=d.trx, v=el.value;
     if(f==='amt'){ const a=amtIn(v); if(a==null||a<=0){ el.value=fmtNum(x.amt); return true; } const old=x.amt; x.amt=a; if(x.parts.length===1 && x.parts[0].amt===old) x.parts[0].amt=a; }
     else if(f==='cur'){ x.cur=v; x.rate=null; setTxRate(x); }
@@ -4198,8 +4219,7 @@ function trChange(el){ const d=el.dataset;
     else x[f]=v;
     commit(); return true; }
   if(d.trp!==undefined){ const [id,i,f]=d.trp.split('|'), x=TX(id), p=x?.parts[+i]; if(!p) return true; if(f==='cat') p.cat=el.value; else { const a=amtIn(el.value); if(a!=null && a>=0) p.amt=a; } commit(); return true; }
-  if(d.trpnew!==undefined){ const x=TX(d.trpnew); if(!x||!el.value) return true; const r=partsOf(x).rest; x.parts.push({ cat:el.value, amt:Math.max(0,r) }); if(r<=0 && x.parts.length>1){ const half=Math.floor(x.parts[0].amt/2); x.parts[0].amt-=half; x.parts[x.parts.length-1].amt=half; } commit(); return true; }
-  if(d.trsplit!==undefined){ const x=TX(d.trsplit); if(!x||x.parts.length<2) return true; const tot=x.parts[0].amt+x.parts[1].amt, a=clamp(+el.value,0,tot); x.parts[0].amt=a; x.parts[1].amt=tot-a; commit(); return true; }
+  if(d.trpnew!==undefined){ const x=TX(d.trpnew); if(!x||!el.value) return true; if(x.parts.some(p=>p.cat===el.value)){ toast('This category is already in the split'); commit(); return true; } const r=partsOf(x).rest; x.parts.push({ cat:el.value, amt:Math.max(0,r) }); if(r<=0 && x.parts.length>1) trEven(x); commit(); return true; }
   if(d.trc!==undefined){ const c=TCAT(d.id); if(!c) return true; const f=d.trc, v=el.value;
     if(f==='name'){ if(v.trim()) c.name=v.trim().slice(0,40); } else if(f==='emoji') c.emoji=firstGrapheme(v); else if(f==='target'){ const a=amtIn(v); c.target=a&&a>0?a:0; }
     else if(f==='pct'){ c.pct=Math.max(0,Math.min(100,parseFloat(String(v).replace(',','.'))||0)); } else if(f==='sec') c.sec=v; else if(f.startsWith('perCur:')){ const a=amtIn(v); c.perCur[f.slice(7)]=a&&a>0?a:0; }
@@ -4256,7 +4276,35 @@ function feeCat(b){ let c=TR().cats.find(x=>x.b===b.id && x.fee); if(c) return c
   c={ id:uid(), b:b.id, sec:s?.id||'', name:'Bank fees', emoji:'🏦', tType:'fixed', target:0, pct:0, perCur:{}, roll:false, order:TR().cats.length, fee:true }; TR().cats.push(c); return c; }
 
 /* ----- splitting a chip by dropping several categories on it ----- */
-function trEven(x){ const n=x.parts.length; if(!n) return; const each=Math.floor(x.amt/n/100)*100 || Math.floor(x.amt/n); x.parts.forEach(p=>p.amt=each); x.parts[0].amt+=x.amt-each*n; }
+function trEven(x){ const n=x.parts.length; if(!n) return; const st=trStep(x.amt), each=Math.floor(x.amt/n/st)*st || Math.floor(x.amt/n); x.parts.forEach(p=>p.amt=each); x.parts[0].amt+=x.amt-each*n; }
+/* the split bar: coloured parts with dividers you drag; amounts snap to 5 (Shift: 1, Alt: cents) */
+const trStep = amt => amt>=2000 ? 500 : 100;
+const trPartCol = (x,i) => TCAT(x.parts[i]?.cat)?.color || TR_COLS[i%TR_COLS.length];
+function trSegs(x){ const r=[]; let at=0; x.parts.forEach((p,i)=>{ r.push({ at, amt:p.amt, i }); at+=p.amt; }); const rest=x.amt-at; if(rest>0) r.push({ at, amt:rest, i:-1 }); return r; }
+function trSplitBar(x){ const S=trSegs(x), tot=Math.max(1,x.amt);
+  return `<div class="tr-sbar" data-trsbar="${x.id}">${S.map(g=>{ const c=g.i>=0&&TCAT(x.parts[g.i].cat);
+    return `<div class="tr-sg ${g.i<0?'un':''}" style="left:${g.at/tot*100}%;width:${g.amt/tot*100}%;${g.i>=0?'background:'+trPartCol(x,g.i):''}" title="${g.i<0?'Not sorted yet':esc(c?.name||'?')}: ${fmtMoney(g.amt,x.cur)}"><b>${fmtNum(g.amt)}</b><small>${g.i<0?'not sorted':esc((c?.emoji?c.emoji+' ':'')+(c?.name||'?'))}</small></div>`; }).join('')}
+    ${S.slice(1).map((g,k)=>`<div class="tr-hd" data-k="${k}" tabindex="0" role="slider" aria-label="Divider ${k+1}: moves money between the parts on each side" aria-valuenow="${g.at}" style="left:${g.at/tot*100}%"><span class="tip">${fmtNum(S[k].amt)} | ${fmtNum(g.amt)}</span></div>`).join('')}</div>
+    <p class="hint">Drag a divider: steps of ${fmtNum(trStep(x.amt))} (hold <kbd>Shift</kbd> for 1, <kbd>Alt</kbd> for cents). Arrow keys move a focused divider. Type an exact amount below.</p>`; }
+// make the part left of divider k = a (minor units); the right neighbour takes the difference
+function trMoveDiv(x, k, a){ const S=trSegs(x), L=S[k], R=S[k+1]; if(!L||!R||L.i<0) return false; const pair=L.amt+R.amt; a=clamp(Math.round(a),0,pair);
+  if(a===x.parts[L.i].amt) return false; x.parts[L.i].amt=a; if(R.i>=0) x.parts[R.i].amt=pair-a; return true; }
+function trSbarDom(x){ const bar=document.querySelector(`[data-trsbar="${x.id}"]`); if(!bar) return; const S=trSegs(x), tot=Math.max(1,x.amt);
+  bar.querySelectorAll('.tr-sg').forEach((el,j)=>{ const g=S[j]; if(!g) return; el.style.left=g.at/tot*100+'%'; el.style.width=g.amt/tot*100+'%'; el.querySelector('b').textContent=fmtNum(g.amt); });
+  bar.querySelectorAll('.tr-hd').forEach((el,k)=>{ const g=S[k+1]; if(!g) return; el.style.left=g.at/tot*100+'%'; el.querySelector('.tip').textContent=`${fmtNum(S[k].amt)} | ${fmtNum(g.amt)}`; });
+  document.querySelectorAll(`[data-trp^="${x.id}|"]`).forEach(el=>{ const [,i,f]=el.dataset.trp.split('|'); if(f==='amt' && x.parts[+i] && document.activeElement!==el) el.value=fmtNum(x.parts[+i].amt); }); }
+let trHd=null;
+document.addEventListener('pointerdown', e=>{ const h=e.target.closest?.('.tr-hd'); if(!h) return; const bar=h.closest('[data-trsbar]'), x=bar&&TX(bar.dataset.trsbar); if(!x) return;
+  trHd={ x, k:+h.dataset.k, el:h, bar, before:JSON.stringify(state), moved:false }; h.classList.add('drag'); h.setPointerCapture(e.pointerId); h.focus({ preventScroll:true }); e.preventDefault(); });
+document.addEventListener('pointermove', e=>{ if(!trHd) return; const { x, k, bar }=trHd, r=bar.getBoundingClientRect(), S=trSegs(x); if(!S[k+1]) return;
+  const step = e.altKey ? 1 : e.shiftKey ? 100 : trStep(x.amt), pos=clamp((e.clientX-r.left)/r.width,0,1)*x.amt, pair=S[k].amt+S[k+1].amt;
+  let a=Math.round((pos-S[k].at)/step)*step; if(pos>=S[k].at+pair-step/2) a=pair; // the far end is reachable even when it is not a multiple
+  if(trMoveDiv(x,k,a)){ trHd.moved=true; trSbarDom(x); } });
+document.addEventListener('pointerup', ()=>{ if(!trHd) return; const t=trHd; trHd=null; t.el.classList.remove('drag'); if(t.moved){ pushUndo(t.before,'Split'); commit(); } });
+document.addEventListener('keydown', e=>{ const h=e.target.closest?.('.tr-hd'); if(!h) return; const key=keyOf(e); if(key!=='arrowleft' && key!=='arrowright') return;
+  const x=TX(h.closest('[data-trsbar]').dataset.trsbar); if(!x) return; e.preventDefault(); const k=+h.dataset.k, L=trSegs(x)[k], step=e.altKey?1:e.shiftKey?100:trStep(x.amt);
+  const a = key==='arrowright' ? (Math.floor(L.amt/step)+1)*step : (Math.ceil(L.amt/step)-1)*step;
+  tracked('Split', ()=>{ if(trMoveDiv(x,k,a)) commit(); }); document.querySelector(`[data-trsbar="${x.id}"] .tr-hd[data-k="${k}"]`)?.focus(); });
 function trEndSplit(exceptId){ TR().tx.forEach(x=>{ if(x.splitting && x.id!==exceptId) delete x.splitting; }); }
 
 /* ----- goals: savings jars ----- */
@@ -4308,6 +4356,7 @@ function trGoalDetail(b,g){ const gi=goalInfo(g), txs=goalTx(g).sort((a,c)=>a.d<
     <div class="tr-grid2"><label class="tr-f">Target<input class="field tr-amt" data-trg="target" data-id="${g.id}" value="${fmtNum(g.target)}"></label><label class="tr-f">Currency<select class="field" data-trg="cur" data-id="${g.id}">${curOpts(g.cur)}</select></label></div>
     <div class="tr-grid2"><label class="tr-f">Reach it by<input class="field" type="date" data-trg="date" data-id="${g.id}" value="${g.date||''}"></label><label class="tr-f">Put aside monthly<input class="field tr-amt" data-trg="monthly" data-id="${g.id}" value="${g.monthly?fmtNum(g.monthly):''}" placeholder="${gi.need?fmtNum(gi.need)+' needed':'optional'}"></label></div>
     <p class="hint">${g.date?`To make it by ${fmtDate(g.date)} you need about <b>${fmtMoney(gi.need,g.cur)}</b> a month.`:'Without a date, the monthly amount you type is what goes into the plan.'} The planned amount appears in the Budget tab under “Savings goals”.</p>
+    <div class="sflags"><button class="sflag" data-act="tr-goal-safety" data-id="${g.id}" aria-pressed="${!!g.safety}"><span class="box ${g.safety?'on':''}">${PX.check}</span>This is the emergency fund (achievements count how many months of spending it covers)</button></div>
     <div class="tr-f"><span class="lbl">Colour</span><div class="swatches">${TR_COLS.map(k=>`<button data-act="tr-goal-color" data-id="${g.id}" data-sub="${k}" style="background:${k}" aria-pressed="${g.color===k}" aria-label="Colour"></button>`).join('')}</div></div>
     <label class="tr-f">Note<textarea class="field" rows="2" data-trg="note" data-id="${g.id}">${esc(g.note||'')}</textarea></label>
     <div class="dlg-row"><button class="btn sm soul" data-act="tr-goal-money" data-id="${g.id}" data-sub="1">${IC.plus}Add money</button><button class="btn sm" data-act="tr-goal-money" data-id="${g.id}" data-sub="-1">Take out</button></div>
@@ -4366,7 +4415,7 @@ function trDebtPayDlg(id){ const b=trB(), d=TDEBT(id); if(!d) return; const left
 const RIPE_DAYS = 30;
 const wishAge = w => Math.floor((now()-(w.at||now()))/DAYMS);
 function viewWish(b,C){
-  const all=TR().wish.filter(w=>w.b===b.id), open=all.filter(w=>!w.bought).sort((a,c)=>(c.prio||2)-(a.prio||2)||(a.at||0)-(c.at||0)), got=all.filter(w=>w.bought);
+  const all=TR().wish.filter(w=>w.b===b.id), open=all.filter(w=>!w.bought).sort((a,c)=>(c.prio||3)-(a.prio||3)||(a.at||0)-(c.at||0)), got=all.filter(w=>w.bought);
   let room=Math.max(0, C.free), total=0, unknown=0; const fits=new Set();
   open.forEach(w=>{ const v=conv(w.price,w.cur,b.cur); if(v==null){ unknown++; return; } total+=v; const ripe=!w.cool || wishAge(w)>=RIPE_DAYS; if(ripe && v<=room && v>0){ fits.add(w.id); room-=v; } });
   return `<div class="plate"><h2>Wishlist</h2><span class="right"><span class="sub">${open.length} wish${open.length===1?'':'es'} · ${fmtMoney(total,b.cur)}${unknown?' + some without a rate':''}</span></span></div>
@@ -4379,7 +4428,7 @@ function trWishCard(b,w,fits){ const age=wishAge(w), ripening=w.cool && !w.bough
   return `<div class="tr-wish ${TRU().sel?.id===w.id?'sel':''} ${w.bought?'done':''}" data-act="tr-sel" data-id="wish" data-sub="${w.id}">
     <div class="tr-wimg">${w.img?`<img src="${esc(photoUrl(w.img))}" alt="">`:'<span>🎁</span>'}${fits?'<i class="tr-fit" title="Fits into this month’s free money">✓</i>':''}</div>
     <div class="tr-wbody"><b class="tr-wname">${esc(w.name||'?')}</b><div class="tr-wprice">${w.price?fmtMoney(w.price,w.cur):'<small>no price</small>'}</div>
-      <div class="tr-stars" role="group" aria-label="How much you want it">${[1,2,3].map(n=>`<button data-act="tr-wish-prio" data-id="${w.id}" data-sub="${n}" aria-pressed="${(w.prio||2)>=n}" aria-label="${n} of 3">★</button>`).join('')}</div>
+      <div class="tr-stars" role="group" aria-label="How much you want it">${[1,2,3,4,5].map(n=>`<button data-act="tr-wish-prio" data-id="${w.id}" data-sub="${n}" aria-pressed="${(w.prio||3)>=n}" aria-label="${n} of 5">★</button>`).join('')}</div>
       ${w.bought?`<div class="tr-cl">bought ${fmtDate(w.bought.d)}</div>`:ripening?`<div class="tr-cl">ripens in ${RIPE_DAYS-age} day${RIPE_DAYS-age>1?'s':''}</div><span class="tr-bar"><i style="width:${age/RIPE_DAYS*100}%;background:var(--near)"></i></span>`:w.cool?'<div class="tr-cl good">ripe</div>':''}
       ${w.bought?'':`<div class="tr-cbtn"><button class="btn sm soul" data-act="tr-wish-buy" data-id="${w.id}">Bought…</button>${w.goal&&TGOAL(w.goal)?`<button class="btn sm" data-act="tr-open" data-id="goals" data-sub="goal:${w.goal}">Goal</button>`:`<button class="btn sm" data-act="tr-wish-goal" data-id="${w.id}">Save for it</button>`}${w.link?`<button class="ib" data-act="tr-wish-open" data-id="${w.id}" title="${esc(w.link)}" aria-label="Open the link">${IC.link}</button>`:''}</div>`}</div></div>`; }
 function trWishDetail(b,w){
@@ -4498,6 +4547,7 @@ Object.assign(A_, {
   'tr-split-done': (el,id)=>{ const x=TX(id); if(x){ delete x.splitting; TRU().sel=null; commit(); toast('Split saved', true); } },
   'tr-goal-money': (el,id,sign)=>trGoalMoneyDlg(id, +sign||1),
   'tr-goal-color': (el,id,c)=>{ const g=TGOAL(id); if(g){ g.color=c; commit(); } },
+  'tr-goal-safety': (el,id)=>{ const g=TGOAL(id); if(g){ g.safety=!g.safety; commit(); } },
   'tr-goal-del': (el,id)=>{ const n=goalTx(TGOAL(id)||{}).length; if(!arm(el, n?`Delete? Its ${n} entr${n>1?'ies go':'y goes'} too`:'Delete?')) return; TR().goals=TR().goals.filter(g=>g.id!==id); TR().tx=TR().tx.filter(x=>!(x.kind==='goal'&&x.goal===id)); TR().wish.forEach(w=>{ if(w.goal===id) w.goal=''; }); TRU().sel=null; commit(); toast('Goal deleted. Ctrl+Z brings it back', true); },
   'tr-debt-pay': (el,id)=>trDebtPayDlg(id),
   'tr-debt-close': (el,id)=>{ const d=TDEBT(id); if(!d) return; d.closed=!d.closed; d.closedAt=d.closed?today():''; commit(); if(d.closed) toast(`Settled with ${d.who}`, true); },
@@ -4544,7 +4594,7 @@ Object.assign(FORMS, {
     d.pays.push(p); if(debtLeft(d)<=0){ d.closed=true; d.closedAt=day; } $('#dlg').close(); commit(); toast(d.closed?`Settled with ${d.who} 🎉`:`Saved. ${fmtMoney(debtLeft(d),d.cur)} left`, true); },
   'tr-wish-add': f=>{ const b=trB(), raw=(f.elements.n.value||'').trim(); if(!b||!raw) return; const pm=parseMoney(f.elements.p.value||''), isUrl=/^(https?:\/\/|www\.)\S+$/i.test(raw);
     let name=raw, link=''; if(isUrl){ link=normUrl(raw); try{ name=new URL(link).hostname.replace(/^www\./,''); }catch{} }
-    const w={ id:uid(), b:b.id, name:name.slice(0,120), autoName:isUrl?name:'', price:pm?.amt||0, cur:pm?.cur||b.cur, link, img:'', note:'', prio:2, cool:!!b.wishCool, at:now(), bought:null, goal:'' };
+    const w={ id:uid(), b:b.id, name:name.slice(0,120), autoName:isUrl?name:'', price:pm?.amt||0, cur:pm?.cur||b.cur, link, img:'', note:'', prio:3, p5:true, cool:!!b.wishCool, at:now(), bought:null, goal:'' };
     TR().wish.push(w); commit(); if(link) trWishFetch(w.id, true); },
   'tr-wish-buy-go': f=>{ const b=trB(), w=TWISH(f.dataset.id), a=amtIn(f.elements.a.value); if(!w) return; if(!a||a<=0){ toast('Type the price'); return; } const k=f.elements.k.value;
     const x=trNewTx(b,{ kind:'exp', amt:a, cur:f.elements.c.value||w.cur, wallet:f.elements.w.value||'', d:f.elements.d.value||today(), desc:w.name, parts:k?[{ cat:k, amt:a }]:[], wish:w.id, who:'' });
@@ -4558,7 +4608,7 @@ Object.assign(FORMS, {
 });
 // field edits of release 2 (goals, debts, wishes, regular payments, events)
 const TR2F = { trg:TGOAL, trd:TDEBT, trwi:TWISH, trr:TREC, tre:TEVT };
-function trChange2(el){ const d=el.dataset, key=Object.keys(TR2F).find(k=>d[k]!==undefined); if(!key) return false;
+function trChange2(el){ if(el.dataset.trsyncname!==undefined){ TRS().name=el.value.trim().slice(0,40); save(); return true; } const d=el.dataset, key=Object.keys(TR2F).find(k=>d[k]!==undefined); if(!key) return false;
   const o=TR2F[key](d.id); if(!o) return true; const f=d[key], v=el.value;
   if(['target','monthly','amt','price','budget'].includes(f)){ const a=amtIn(v); o[f]=a&&a>0?a:0; }
   else if(['date','due','from','to','d'].includes(f)) o[f]=v||(f==='d'?o.d:'');
@@ -6053,7 +6103,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.5.0';
+const APP_VER='2.6.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -6064,7 +6114,7 @@ function deskSave(immediate){
   const run=()=>tinvoke('save_state',{ json:JSON.stringify(state), day:isoDay(), hour:isoDay()+'-'+pad(new Date().getHours()) }).then(()=>setSync('Saved to disk')).catch(e=>setSync('Could not save: '+e));
   if(immediate) return run(); deskT=setTimeout(run,700); return Promise.resolve();
 }
-async function deskQuit(){ clearTimeout(deskT); try{ await deskSave(true); }catch{} try{ await cloudBackup('quiet'); }catch{} tinvoke('quit_app'); }
+async function deskQuit(){ clearTimeout(deskT); try{ await trSyncNow({ quiet:true }); }catch{} try{ await deskSave(true); }catch{} try{ await cloudBackup('quiet'); }catch{} tinvoke('quit_app'); }
 const deskNotify = (title, body) => { if(DESK) tinvoke('notify',{ title, body }).catch(()=>{}); };
 async function deskInit(){
   document.body.classList.add('desk');
@@ -6163,6 +6213,224 @@ const DESK_ACTIONS = {
   'img-open': ()=>{ if(curImg) tinvoke('open_path',{ path:curImg.path }).catch(e=>toast('Could not open the image: '+e)); },
   'img-close': ()=>{ curImg=null; renderBoard(); }
 };
+
+/* ================= treasury: release 3 (stats, sharing a budget through a cloud folder, achievements) ================= */
+const kfmt = v => { const n=Math.abs(v)/100, s=v<0?'−':''; return s+(n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(Math.round(n))); };
+const TRST = () => TRU().st ||= { r:'month', off:0, sec:'' };
+function trStatPeriod(b){ const st=TRST(), r=['week','month','year','all'].includes(st.r)?st.r:'month', off=st.off||0, td=today();
+  if(r==='week'){ const s0=addDays(mondayOf(td),7*off); return { r, off, from:s0, to:addDays(s0,6), label:`${fmtDate(s0)} – ${fmtDate(addDays(s0,6))}` }; }
+  if(r==='month'){ const m=shiftMonth(td.slice(0,7),off); return { r, off, from:m+'-01', to:`${m}-${pad(monthDays(m))}`, label:monthLabel(m) }; }
+  if(r==='year'){ const y=new Date().getFullYear()+off; return { r, off, from:`${y}-01-01`, to:`${y}-12-31`, label:String(y) }; }
+  const first=TR().tx.filter(x=>x.b===b.id).map(x=>x.d).sort()[0]||td; return { r, off:0, from:first.slice(0,7)+'-01', to:td, label:'All time' }; }
+const trStatCur = b => b.mode==='per' ? (b.curs.includes(TRST().cur) ? TRST().cur : b.cur) : b.cur;
+// one row per category part (and the unsorted rest), in the stats currency
+function trSpendRows(b, from, to){ const cur=trStatCur(b), rows=[];
+  TR().tx.forEach(x=>{ if(x.b!==b.id || x.kind!=='exp' || x.d<from || x.d>to) return; let k=1;
+    if(b.mode==='per'){ if(x.cur!==cur) return; } else { const v=inMain(x); if(v==null || !x.amt) return; k=v/x.amt; }
+    x.parts.forEach(p=>rows.push({ d:x.d, cat:p.cat, amt:Math.round(p.amt*k), who:x.who||'', x }));
+    const r=partsOf(x).rest; if(r>0) rows.push({ d:x.d, cat:'', amt:Math.round(r*k), who:x.who||'', x }); });
+  return rows; }
+function trSumKind(b, from, to, kind){ const cur=trStatCur(b); return TR().tx.filter(x=>x.b===b.id && x.kind===kind && x.d>=from && x.d<=to).reduce((a,x)=>{ const v = b.mode==='per' ? (x.cur===cur?x.amt:0) : inMain(x); return a+(v||0); },0); }
+// the plan (category targets) for the days of a period; a month cut in half counts half its targets
+const trFirstDay = b => TR().tx.filter(x=>x.b===b.id).reduce((a,x)=>!a||x.d<a?x.d:a,'') || today();
+function trPlanFor(b, from, to){ const cur=trStatCur(b), byCat={}; let total=0; const f0=trFirstDay(b).slice(0,7)+'-01'; if(from<f0) from=f0; if(from>to) return { total, byCat }; let m=from.slice(0,7); const end=to.slice(0,7), td=today();
+  while(m<=end && m<=td.slice(0,7)){ const md=monthDays(m), a=from>m+'-01'?from:m+'-01', z=to<`${m}-${pad(md)}`?to:`${m}-${pad(md)}`, frac=(daysBetween(a,z)+1)/md;
+    const C = b.mode==='per' ? monthCalcCur(b,m,cur) : monthCalc(b,m); Object.entries(C.T).forEach(([c,v])=>{ const pv=Math.round(v*frac); byCat[c]=(byCat[c]||0)+pv; total+=pv; }); m=shiftMonth(m,1); }
+  return { total, byCat }; }
+function trStatChart(b, P, rows, plan){
+  const secs=TR().sections.filter(s=>s.b===b.id), secOf=c=>TCAT(c)?.sec||'', bs=buckets(P), W=720, H=210, padL=40, padB=22, padT=18, cw=(W-padL)/Math.max(1,bs.length);
+  const keys=[...secs.map(s=>s.id),''], col=k=>k?(TSEC(k)?.color||'#7aa2ff'):'#5c6273', name=k=>k?(TSEC(k)?.name||'?'):'Not sorted';
+  const vals=bs.map(bk=>keys.map(k=>rows.filter(r=>r.d>=bk.from && r.d<=bk.to && (r.cat?secOf(r.cat):'')===k).reduce((a,r)=>a+r.amt,0)));
+  const monthPlan = bk => bk.key.length===7 ? trPlanFor(b,bk.from,bk.to).total : 0;
+  const plans = P.r==='year'||P.r==='all' ? bs.map(monthPlan) : [], daily = P.r==='month' && plan.total ? plan.total/bs.length : 0;
+  const tot=vals.map(v=>v.reduce((a,x)=>a+x,0)), max=Math.max(100, ...tot, ...plans, daily), stepRaw=max/4, mag=Math.pow(10,Math.floor(Math.log10(stepRaw))), step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=stepRaw)||stepRaw;
+  const Y = v => H-padB-(v/max)*(H-padB-padT);
+  let g=''; for(let v=0; v<=max+1; v+=step){ g+=`<line x1="${padL}" x2="${W}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="sc-grid"/><text x="${padL-6}" y="${(Y(v)+3).toFixed(1)}" class="sc-ax" text-anchor="end">${kfmt(v)}</text>`; }
+  let bars=''; bs.forEach((bk,i)=>{ let y=H-padB; const x=padL+i*cw+cw*0.15, w=cw*0.7;
+    vals[i].forEach((v,k)=>{ if(!v) return; const h=v/max*(H-padB-padT); y-=h; bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${col(keys[k])}"><title>${esc(bk.label)}: ${esc(name(keys[k]))} ${fmtNum(v)}</title></rect>`; });
+    if(plans[i]) bars+=`<line x1="${(x-2).toFixed(1)}" x2="${(x+w+2).toFixed(1)}" y1="${Y(plans[i]).toFixed(1)}" y2="${Y(plans[i]).toFixed(1)}" class="tr-planline"><title>Plan ${fmtNum(plans[i])}</title></line>`;
+    if(tot[i] && bs.length<=16) bars+=`<text x="${(x+w/2).toFixed(1)}" y="${(y-3).toFixed(1)}" class="sc-v" text-anchor="middle">${kfmt(tot[i])}</text>`;
+    if(bs.length<=16 || i%Math.ceil(bs.length/16)===0) bars+=`<text x="${(x+w/2).toFixed(1)}" y="${H-6}" class="sc-ax" text-anchor="middle">${esc(bk.label)}</text>`;
+    bars+=`<rect x="${(padL+i*cw).toFixed(1)}" y="${padT}" width="${cw.toFixed(1)}" height="${H-padB-padT}" fill="transparent" class="sc-hit" data-act="${bk.key.length===7?'tr-stat-month':'tr-stat-day'}" data-id="${bk.key}"><title>${esc(bk.label)}: ${fmtNum(tot[i])}${plans[i]?` of ${fmtNum(plans[i])} planned`:''}</title></rect>`; });
+  if(daily) bars+=`<line x1="${padL}" x2="${W}" y1="${Y(daily).toFixed(1)}" y2="${Y(daily).toFixed(1)}" class="tr-planline"><title>Plan per day ≈ ${fmtNum(daily)}</title></line>`;
+  return `<svg class="schart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Spending per ${bs[0]?.key.length===7?'month':'day'} by section">${g}${bars}</svg>
+    <div class="tr-legend">${keys.filter((k,i)=>vals.some(v=>v[i])).map(k=>`<span><i style="background:${col(k)}"></i>${esc(name(k))}</span>`).join('')}${plans.some(Boolean)||daily?'<span><i class="pl"></i>plan</span>':''}</div>`; }
+function trHeatmap(b){ const end=today(), start=addDays(mondayOf(end),-52*7), dt={}; trSpendRows(b,start,end).forEach(r=>{ dt[r.d]=(dt[r.d]||0)+r.amt; });
+  const vals=Object.values(dt).filter(v=>v>0).sort((a,c)=>a-c), q=f=>vals[Math.floor((vals.length-1)*f)]||0, th=[q(.25),q(.5),q(.75),q(.92)];
+  const cells=[], months=[]; let mx='';
+  for(let w=0; w<53; w++){ for(let k=0;k<7;k++){ const d=addDays(start,w*7+k); if(d>end) continue; const v=dt[d]||0, lv=v<=0?0:v<=th[0]?1:v<=th[1]?2:v<=th[2]?3:v<=th[3]?4:5;
+      cells.push(`<rect x="${26+w*13}" y="${16+k*13}" width="11" height="11" class="hm l${lv}" data-act="tr-stat-day" data-id="${d}"><title>${fmtDate(d)}: ${v?fmtMoney(v,trStatCur(b)):'nothing spent'}</title></rect>`); }
+    const first=addDays(start,w*7); if(first.slice(5,7)!==mx){ mx=first.slice(5,7); months.push(`<text x="${26+w*13}" y="10" class="sc-ax">${new Date(startOfIso(first)).toLocaleDateString('en-GB',{ month:'short' })}</text>`); } }
+  const wd=['Mon','','Wed','','Fri','',''].map((t,k)=>t?`<text x="0" y="${25+k*13}" class="sc-ax">${t}</text>`:'').join('');
+  return `<svg class="hmap" viewBox="0 0 ${26+53*13} ${16+7*13}" role="img" aria-label="Spending per day over the last year">${months.join('')}${wd}${cells.join('')}</svg>`; }
+function viewTrStats(b){
+  const st=TRST(), P=trStatPeriod(b), cur=trStatCur(b), M=v=>fmtMoney(v,cur), rows=trSpendRows(b,P.from,P.to), plan=trPlanFor(b,P.from,P.to);
+  const prevP = P.r==='all' ? null : (()=>{ const o=st.off; st.off=(o||0)-1; const x=trStatPeriod(b); st.off=o; return x; })();
+  const prev = prevP ? trSpendRows(b,prevP.from,prevP.to) : [], spent=rows.reduce((a,r)=>a+r.amt,0), pSpent=prev.reduce((a,r)=>a+r.amt,0);
+  const income=trSumKind(b,P.from,P.to,'inc'), saved=trSumKind(b,P.from,P.to,'goal'), td=today(), f0=trFirstDay(b), daysGone=Math.max(1, daysBetween(P.from>f0?P.from:f0, td<P.to?td:P.to)+1);
+  const byCat={}, pByCat={}; rows.forEach(r=>{ byCat[r.cat]=(byCat[r.cat]||0)+r.amt; }); prev.forEach(r=>{ pByCat[r.cat]=(pByCat[r.cat]||0)+r.amt; });
+  const secs=TR().sections.filter(s=>s.b===b.id), catsIn=sid=>TR().cats.filter(c=>c.b===b.id && c.sec===sid);
+  const secRows=secs.map(s=>{ const cs=catsIn(s.id).map(c=>c.id); return { s, spent:cs.reduce((a,c)=>a+(byCat[c]||0),0), plan:cs.reduce((a,c)=>a+(plan.byCat[c]||0),0) }; }).filter(r=>r.spent||r.plan);
+  const fsec = st.sec && TSEC(st.sec) ? st.sec : '';
+  const catRows=TR().cats.filter(c=>c.b===b.id && (!fsec || c.sec===fsec)).map(c=>({ c, spent:byCat[c.id]||0, plan:plan.byCat[c.id]||0, prev:pByCat[c.id]||0 })).filter(r=>r.spent||(fsec&&r.plan)).sort((a,c)=>c.spent-a.spent).slice(0, fsec?99:8);
+  const delta = (a,p) => !p ? (a?'<small class="sub">new</small>':'') : `<small class="${a>p?'neg':'good'}" title="${prevP?esc(prevP.label):''}: ${fmtNum(p)}">${a>p?'▲':'▼'} ${Math.abs(Math.round((a-p)/p*100))}%</small>`;
+  const who={}; rows.forEach(r=>{ if(r.who) who[r.who]=(who[r.who]||0)+r.amt; }); const whoRows=Object.entries(who).sort((a,c)=>c[1]-a[1]);
+  const maxSec=Math.max(1,...secRows.map(r=>Math.max(r.spent,r.plan)));
+  return `<div class="plate"><h2>Stats</h2><span class="right">
+      ${P.r!=='all'?`<button class="ib" data-act="tr-stat-off" data-id="-1" aria-label="Earlier">${IC.left}</button><span class="dayname">${esc(P.label)}</span><button class="ib" data-act="tr-stat-off" data-id="1" aria-label="Later" ${(st.off||0)>=0?'disabled':''}>${IC.right}</button>`:`<span class="dayname">${P.label}</span>`}</span></div>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Range">${[['week','Week'],['month','Month'],['year','Year'],['all','All']].map(([k,l])=>`<button data-act="tr-stat-range" data-id="${k}" aria-pressed="${P.r===k}">${l}</button>`).join('')}</div>
+      ${b.mode==='per'&&b.curs.length>1?`<div class="seg" role="group" aria-label="Currency">${b.curs.map(c=>`<button data-act="tr-stat-cur" data-id="${c}" aria-pressed="${c===cur}">${c}</button>`).join('')}</div>`:''}</div>
+    <div class="scards">
+      <div class="scard"><b>${M(spent)}</b><span>spent${plan.total?`, plan ${M(plan.total)}`:''}</span></div>
+      <div class="scard"><b>${M(income)}</b><span>income</span></div>
+      <div class="scard"><b>${M(saved)}</b><span>put aside for goals</span></div>
+      <div class="scard"><b>${M(Math.round(spent/daysGone))}</b><span>per day</span></div>
+      <div class="scard"><b>${prevP&&pSpent?`${spent>pSpent?'+':'−'}${Math.abs(Math.round((spent-pSpent)/pSpent*100))}%`:'—'}</b><span>${prevP?`than ${esc(prevP.label)} (${M(pSpent)})`:'compared with before'}</span></div></div>
+    ${spent ? trStatChart(b,P,rows,plan) : `<div class="empty"><b>Nothing spent in this period</b>Pick another range or move back with the arrows.</div>`}
+    ${secRows.length?`<h3 class="dh">By section <small class="sub">spent / plan</small></h3><div class="sxproj">${secRows.map(r=>`<div class="sx-row"><button class="sx-head" data-act="tr-stat-sec" data-id="${fsec===r.s.id?'':r.s.id}" aria-pressed="${fsec===r.s.id}" title="${fsec===r.s.id?'Show the top categories of all sections':'Show every category of this section'}">
+        <span class="sx-name"><i style="background:${r.s.color||'#7aa2ff'}"></i>${esc((r.s.emoji?r.s.emoji+' ':'')+r.s.name)}</span><span class="sx-bar tr-sxbar"><span style="width:${(r.spent/maxSec*100).toFixed(1)}%;background:${r.s.color||'#7aa2ff'}"></span>${r.plan?`<em style="left:${(r.plan/maxSec*100).toFixed(1)}%" title="plan"></em>`:''}</span>
+        <b>${fmtNum(r.spent)}</b><small>${r.plan?`/ ${fmtNum(r.plan)}`:''}</small></button></div>`).join('')}${byCat['']?`<div class="sx-row"><div class="sx-head" style="cursor:default"><span class="sx-name"><i style="background:#5c6273"></i>Not sorted yet</span><span></span><b>${fmtNum(byCat[''])}</b><small></small></div></div>`:''}</div>`:''}
+    ${catRows.length?`<h3 class="dh">${fsec?`${esc(TSEC(fsec).name)}: every category`:'Top categories'} <small class="sub">spent · plan · ${prevP?'vs '+esc(prevP.label):''}</small></h3>
+      <div class="tr-topcats">${catRows.map(r=>`<button class="tr-tc" data-act="tr-open" data-id="budget" data-sub="cat:${r.c.id}" title="Open the category"><span class="tr-cn">${esc((r.c.emoji?r.c.emoji+' ':'')+r.c.name)}</span>
+        <span class="tr-bar ${barCls(r.spent,r.plan)}${r.c.color?' own':''}" style="${r.c.color?'--bc:'+r.c.color:''}"><i style="width:${r.plan?Math.min(100,r.spent/r.plan*100):r.spent?100:0}%"></i></span>
+        <b class="tr-v">${fmtNum(r.spent)}</b><span class="tr-v dim">${r.plan?fmtNum(r.plan):''}</span><span class="tr-v">${delta(r.spent,r.prev)}</span></button>`).join('')}</div>`:''}
+    ${whoRows.length>1?`<h3 class="dh">Who paid</h3><div class="sxproj">${whoRows.map(([n,v],i)=>`<div class="sx-row"><div class="sx-head" style="cursor:default"><span class="sx-name"><i style="background:${TR_COLS[i%TR_COLS.length]}"></i>${esc(n)}</span><span class="sx-bar"><span style="width:${(v/whoRows[0][1]*100).toFixed(1)}%;background:${TR_COLS[i%TR_COLS.length]}"></span></span><b>${fmtNum(v)}</b><small>${Math.round(v/spent*100)}%</small></div></div>`).join('')}</div>`:''}
+    <h3 class="dh">Spending days, last 12 months</h3>${trHeatmap(b)}`; }
+function trDayDetail(b, d){ const rows=trSpendRows(b,d,d), cur=trStatCur(b), tot=rows.reduce((a,r)=>a+r.amt,0), xs=[...new Set(rows.map(r=>r.x))];
+  return `<div class="tr-det"><div class="tr-dh"><b>${fmtDate(d)}</b>${trCloseX}</div><p class="tr-bal">${fmtMoney(tot,cur)}</p>
+    <div class="tr-elist">${xs.map(x=>`<button class="tr-erow" data-act="tr-open" data-id="budget" data-sub="tx:${x.id}" title="${esc(x.comment||'')}"><small>${esc(x.parts.map(p=>TCAT(p.cat)?.name).filter(Boolean).join(', ')||'not sorted')}</small><span>${esc(x.desc||'—')}${x.who?` <small>(${esc(x.who)})</small>`:''}${x.comment?`<em>💬 ${esc(x.comment)}</em>`:''}</span><b>${fmtMoney(x.amt,x.cur)}</b></button>`).join('') || '<p class="empty-note">Nothing spent that day.</p>'}</div></div>`; }
+
+/* ----- sharing a budget: each computer writes only its own file into a shared cloud folder and reads the others' -----
+   Every record of a shared budget (the budget, sections, categories, wallets, entries, goals, debts, wishes, regular payments,
+   events, month records) carries a version: when it was last changed and on which computer. The newest version wins,
+   deletions are kept as tombstones, ids are random, so the same thing never appears twice. */
+const SYNC_KINDS=['sections','cats','wallets','tx','goals','debts','wish','recur','events'];
+const SYNC_RE=/^taskromancer-sync-([a-z0-9]+)\.json$/i, SYNC_FILES='taskromancer-sync-files';
+const TRS = () => state.ui.trSync ||= { dir:'', name:'', budgets:[], left:[], known:{}, peers:{}, last:0 };
+const trDevice = () => { let d=''; try{ d=localStorage.getItem('taskromancer-device')||''; }catch{} if(!d){ d=TRS().device||uid(); try{ localStorage.setItem('taskromancer-device',d); }catch{} } TRS().device=d; return d; };
+const trShared = b => !!b && TRS().budgets.includes(b.id) && !!TRS().dir;
+const trHash = s => { let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); } return (h>>>0).toString(36)+'.'+s.length.toString(36); };
+const SYNC_PEER = {}; // file name -> { mt, data }, kept in memory only
+let syncBusy=false, syncTimer=null;
+function trSyncRecs(B){ const t=TR(), out={};
+  t.budgets.forEach(b=>{ if(B.includes(b.id)) out['budgets:'+b.id]={ r:b, b:b.id }; });
+  B.forEach(bid=>{ t.sections.filter(s=>s.b===bid).forEach((s,i)=>{ s.order=i; }); });
+  SYNC_KINDS.forEach(k=>t[k].forEach(r=>{ if(B.includes(r.b)) out[k+':'+r.id]={ r, b:r.b }; }));
+  Object.entries(t.months).forEach(([key,r])=>{ const bid=key.split('|')[0]; if(B.includes(bid)) out['months:'+key]={ r, b:bid }; });
+  return out; }
+function trSyncPut(key, d){ const t=TR(), i=key.indexOf(':'), kind=key.slice(0,i), id=key.slice(i+1);
+  if(kind==='months'){ if(d) t.months[id]=d; else delete t.months[id]; return; }
+  const arr = kind==='budgets' ? t.budgets : t[kind]; if(!Array.isArray(arr)) return; const at=arr.findIndex(r=>r.id===id);
+  if(!d){ if(at>=0) arr.splice(at,1); return; } if(at>=0) arr[at]=d; else arr.push(d); }
+const trSyncNewer = (a, k) => !k || a.v>k.v || (a.v===k.v && String(a.by)>String(k.by));
+// look at local records: anything new, changed or gone since the last look gets a fresh version from this computer
+function trSyncScan(){ const S=TRS(), dev=trDevice(), recs=trSyncRecs(S.budgets), t0=Date.now(); let changed=false;
+  for(const [key,{ r, b }] of Object.entries(recs)){ const h=trHash(JSON.stringify(r)), k=S.known[key]; if(!k || k.h!==h || k.del){ S.known[key]={ h, v:Math.max(t0,(k?.v||0)+1), by:dev, b }; changed=true; } }
+  for(const [key,k] of Object.entries(S.known)){ if(!recs[key] && !k.del && S.budgets.includes(k.b)){ S.known[key]={ h:'', v:Math.max(t0,(k.v||0)+1), by:dev, b:k.b, del:true }; changed=true; } }
+  return changed; }
+// take every record where another computer has a newer version
+function trSyncMerge(){ const S=TRS(), dev=trDevice(); let n=0; const got=[];
+  for(const [fn,{ data }] of Object.entries(SYNC_PEER)){ if(!data || data.device===dev) continue;
+    for(const [key,a] of Object.entries(data.recs||{})){ if(!S.budgets.includes(a.b)) continue; const k=S.known[key]; if(!trSyncNewer(a,k)) continue;
+      trSyncPut(key, a.del ? null : JSON.parse(JSON.stringify(a.d))); S.known[key]={ h:'', v:a.v, by:a.by, b:a.b, del:!!a.del }; got.push(key); n++; } }
+  if(n){ state.tr=normTr(state.tr);
+    S.budgets.forEach(bid=>{ const t=TR(), mine=t.sections.filter(s=>s.b===bid), slots=t.sections.map((s,i)=>s.b===bid?i:-1).filter(i=>i>=0); mine.sort((a,c)=>(a.order||0)-(c.order||0)).forEach((s,j)=>{ t.sections[slots[j]]=s; }); });
+    const recs=trSyncRecs(S.budgets); got.forEach(key=>{ const k=S.known[key]; k.h = recs[key] ? trHash(JSON.stringify(recs[key].r)) : ''; }); }
+  return n; }
+// after undo / redo: records last written by someone else go back to their version (undo is for your own changes)
+function trSyncReapply(){ const S=TRS(); if(!S.dir || !S.budgets.length) return; const dev=trDevice(), recs=trSyncRecs(S.budgets); let n=0;
+  for(const [key,k] of Object.entries(S.known)){ if(k.by===dev) continue; const cur=recs[key], h=cur?trHash(JSON.stringify(cur.r)):''; if(h===k.h || (k.del && !cur)) continue;
+    const src=Object.values(SYNC_PEER).map(p=>p.data?.recs?.[key]).find(a=>a && a.v===k.v && a.by===k.by); if(!src) continue;
+    trSyncPut(key, src.del ? null : JSON.parse(JSON.stringify(src.d))); n++; }
+  if(n){ state.tr=normTr(state.tr); const r2=trSyncRecs(S.budgets); Object.entries(S.known).forEach(([key,k])=>{ if(k.by!==dev && r2[key]) k.h=trHash(JSON.stringify(r2[key].r)); }); } }
+async function trSyncRead(force){ const S=TRS(), dev=trDevice(); let names=[]; try{ names=(await tinvoke('list_dir',{ path:S.dir })).filter(([n,d])=>!d && SYNC_RE.test(n)).map(([n])=>n); }catch{ return { ok:false, names:[] }; }
+  for(const fn of names){ if(fn.toLowerCase()===`taskromancer-sync-${dev}.json`) continue; const path=S.dir+'\\'+fn; let mt=0; try{ mt=await tinvoke('file_mtime',{ path }); }catch{}
+    if(!force && SYNC_PEER[fn] && SYNC_PEER[fn].mt===mt) continue;
+    try{ const [txt]=await tinvoke('read_text',{ path }); const data=JSON.parse(txt); if(data && data.kind==='budget-sync' && data.recs){ SYNC_PEER[fn]={ mt, data }; S.peers[data.device]={ name:data.name||'', at:data.at||0 }; } }catch{} }
+  return { ok:true, names }; }
+function trSyncFile(){ const S=TRS(), dev=trDevice(), recs=trSyncRecs(S.budgets), out={};
+  for(const [key,k] of Object.entries(S.known)){ if(!S.budgets.includes(k.b)) continue; out[key] = k.del ? { v:k.v, by:k.by, b:k.b, del:true } : recs[key] ? { v:k.v, by:k.by, b:k.b, d:recs[key].r } : null; if(!out[key]) delete out[key]; }
+  return { app:'Taskromancer', kind:'budget-sync', version:1, device:dev, name:S.name||'', at:Date.now(), budgets:S.budgets, names:Object.fromEntries(S.budgets.map(id=>[id,TR().budgets.find(b=>b.id===id)?.name||''])), recs:out }; }
+// receipts and wish pictures travel through a sub-folder next to the files
+function trSyncImgs(){ const S=TRS(), set=new Set(); TR().tx.forEach(x=>{ if(S.budgets.includes(x.b)) x.photos.forEach(p=>set.add(p)); }); TR().wish.forEach(w=>{ if(S.budgets.includes(w.b) && w.img) set.add(w.img); });
+  return [...set].filter(p=>p && !/^data:|^https?:|[\\/]/.test(p)); }
+async function trSyncImages(){ const S=TRS(); const imgs=trSyncImgs(); if(!imgs.length) return; if(!boardDir) boardDir=await tinvoke('board_dir').catch(()=>null); if(!boardDir) return;
+  const fdir=S.dir+'\\'+SYNC_FILES; let there=new Set(); try{ there=new Set((await tinvoke('list_dir',{ path:fdir })).map(([n])=>n)); }catch{}
+  const local=await tinvoke('paths_exist',{ paths:imgs.map(p=>boardDir+'\\'+p) }).catch(()=>imgs.map(()=>true)); let pulled=0;
+  for(let i=0;i<imgs.length;i++){ const p=imgs[i];
+    try{ if(local[i] && !there.has(p)){ const buf=await tinvoke('read_image',{ path:boardDir+'\\'+p }); await tinvoke('write_bytes', new Uint8Array(buf), { headers:{ path:encodeURIComponent(fdir+'\\'+p) } }); }
+      else if(!local[i] && there.has(p)){ const buf=await tinvoke('read_image',{ path:fdir+'\\'+p }); await tinvoke('write_bytes', new Uint8Array(buf), { headers:{ path:encodeURIComponent(boardDir+'\\'+p) } }); pulled++; } }catch{} }
+  if(pulled && state.ui.tab==='treasury') renderBoard(); }
+async function trSyncNow(opts={}){ const S=TRS(); if(!DESK || !S.dir || !S.budgets.length || syncBusy) return null; syncBusy=true;
+  try{ const r=await trSyncRead(opts.force); if(!r.ok){ S.err='The shared folder can’t be reached'; return null; } S.err='';
+    const local=trSyncScan(), got=trSyncMerge(), mine=r.names.some(n=>n.toLowerCase()===`taskromancer-sync-${trDevice()}.json`);
+    if(local || got || !mine || opts.write){ await tinvoke('write_bytes', new TextEncoder().encode(JSON.stringify(trSyncFile())), { headers:{ path:encodeURIComponent(S.dir+'\\taskromancer-sync-'+trDevice()+'.json') } }); }
+    S.last=Date.now(); if(Object.keys(S.peers).some(d=>d!==trDevice())) state.stats.trShared=1;
+    if(got){ save(); renderBoard?.(); if(!opts.quiet) toast(`${got} change${got>1?'s':''} from ${trPeerNames()||'the shared budget'}`); } else save();
+    trSyncImages().catch(()=>{}); checkAch(); return got; }
+  catch(e){ S.err=String(e?.message||e); return null; } finally { syncBusy=false; } }
+const trPeerNames = () => { const S=TRS(), me=trDevice(); return [...new Set(Object.entries(S.peers).filter(([d])=>d!==me).map(([,p])=>p.name).filter(n=>n && n!==S.name))].join(', '); };
+function trSyncForget(bid){ const S=TRS(); S.budgets=S.budgets.filter(x=>x!==bid); if(!S.left.includes(bid)) S.left.push(bid); Object.keys(S.known).forEach(k=>{ if(S.known[k].b===bid) delete S.known[k]; }); }
+function trSyncTick(){ if(!DESK || !TRS().dir || !TRS().budgets.length) return; trSyncNow({ quiet:false }); }
+if(DESK && !BOARDWIN){ setTimeout(()=>trSyncNow({ quiet:true }), 5000); setInterval(trSyncTick, 20000); window.addEventListener('focus', ()=>{ clearTimeout(syncTimer); syncTimer=setTimeout(trSyncTick, 800); }); }
+{ const _rf=restoreFrom; restoreFrom=function(json){ _rf(json); try{ trSyncReapply(); }catch{} }; }
+function trShareBlock(b){ const S=TRS(), on=trShared(b), peers=trPeerNames();
+  if(!DESK) return `<div class="tr-f"><span class="lbl">Share with family</span><p class="hint">Sharing a budget works in the desktop app.</p></div>`;
+  return `<div class="tr-f tr-share"><span class="lbl">Share with family</span>
+    <label class="tr-inl">Your name<input class="field" data-trsyncname value="${esc(S.name||'')}" placeholder="e.g. Max" style="width:160px" autocomplete="off"><small class="sub">shown as “who paid” on what you add</small></label>
+    ${on?`<p>Shared through <b title="${esc(S.dir)}">${esc(fileName(S.dir))}</b>. ${peers?`With <b>${esc(peers)}</b>.`:'Nobody else has joined yet: on the other computer choose <b>Join a shared budget…</b> in the budget list and pick the same folder.'}
+        ${S.last?`<br><small class="sub">Last sync ${new Date(S.last).toLocaleTimeString('en-GB',{ hour:'2-digit', minute:'2-digit' })}${S.err?` · <span class="neg">${esc(S.err)}</span>`:''}</small>`:''}</p>
+      <div class="dlg-row"><button class="btn sm" data-act="tr-sync-now">Sync now</button><button class="btn sm" data-act="tr-sync-stop">Stop sharing on this computer</button></div>`
+    :`<p class="hint">You both pick the same Google Drive, Dropbox or OneDrive folder. Each computer writes only its own file there and reads the other’s, every minute or so, so nothing gets overwritten. The newest change to each thing wins, receipts and wish pictures are copied too, and your other budgets stay on this computer.</p>
+      <div class="dlg-row"><button class="btn sm soul" data-act="tr-sync-share">${S.dir&&S.budgets.length?`Share it through ${esc(fileName(S.dir))}`:'Share this budget…'}</button></div>`}</div>`; }
+async function trJoinDlg(){ const dir=await tinvoke('pick_folder').catch(()=>null); if(!dir) return; const S=TRS(), d=normP(dir);
+  if(S.dir && S.budgets.length && normP(S.dir)!==d){ toast(`You already share through ${fileName(S.dir)}. Stop that first in the budget settings`); return; }
+  let found={}; try{ const names=(await tinvoke('list_dir',{ path:d })).filter(([n,isd])=>!isd && SYNC_RE.test(n)).map(([n])=>n);
+    for(const fn of names){ try{ const [txt]=await tinvoke('read_text',{ path:d+'\\'+fn }); const data=JSON.parse(txt); if(data?.kind!=='budget-sync' || data.device===trDevice()) continue; Object.assign(found, data.names||{}); (data.budgets||[]).forEach(id=>{ found[id] ||= 'Shared budget'; }); }catch{} } }catch{}
+  const ids=Object.keys(found).filter(id=>!S.budgets.includes(id)); if(!ids.length){ toast('No shared budget in this folder yet. Share one from the other computer first'); return; }
+  trDlg(`<h2>Join a shared budget</h2><p class="hint" style="margin-top:6px">Found in <b>${esc(fileName(d))}</b>: ${ids.map(id=>`<b>${esc(found[id])}</b>`).join(', ')}. It will appear in your budget list and stay in step with the other computer.</p>
+    <form class="inline" data-form="tr-sync-join" data-id="${esc(d)}" data-sub="${ids.join(',')}"><input class="field" name="n" value="${esc(S.name||'')}" placeholder="Your name, e.g. Olena" required autocomplete="off"><button class="btn soul">Join</button></form>`); }
+Object.assign(A_, {
+  'tr-stat-range': (el,r)=>{ const st=TRST(); st.r=r; st.off=0; renderBoard(); save(); },
+  'tr-stat-off': (el,n)=>{ const st=TRST(); st.off=Math.min(0,(st.off||0)+(+n)); renderBoard(); save(); },
+  'tr-stat-sec': (el,id)=>{ TRST().sec=id||''; renderBoard(); },
+  'tr-stat-cur': (el,c)=>{ TRST().cur=c; renderBoard(); },
+  'tr-stat-day': (el,d)=>{ TRU().sel={ t:'day', id:d }; renderBoard(); },
+  'tr-stat-month': (el,m)=>{ const st=TRST(), td=today().slice(0,7); st.r='month'; st.off=Math.min(0,monthsBetween(td,m)); renderBoard(); },
+  'tr-sync-share': async ()=>{ const b=trB(), S=TRS(); if(!b) return; if(!(S.name||'').trim()){ toast('Type your name first'); document.querySelector('[data-trsyncname]')?.focus(); return; }
+    if(!S.dir || !S.budgets.length){ const dir=await tinvoke('pick_folder').catch(()=>null); if(!dir) return; S.dir=normP(dir); }
+    if(!S.budgets.includes(b.id)) S.budgets.push(b.id); S.left=S.left.filter(x=>x!==b.id); save(); await trSyncNow({ write:true, force:true });
+    trSettingsDlg(); toast(TRS().err ? 'Could not write into that folder' : `${b.name} is shared. Now join it on the other computer`, !TRS().err); },
+  'tr-sync-now': async ()=>{ const n=await trSyncNow({ force:true, write:true, quiet:true }); if(trB()) trSettingsDlg(); toast(n==null?(TRS().err||'Sync did not run'):n?`${n} change${n>1?'s':''} came in`:'Everything is in step', n!=null); },
+  'tr-sync-stop': (el)=>{ const b=trB(); if(!b || !arm(el,'Stop sharing it here? The budget stays on this computer')) return; trSyncForget(b.id); if(!TRS().budgets.length) TRS().dir=''; save(); trSettingsDlg(); toast('Not shared on this computer any more. Nothing was deleted', true); },
+  'tr-join': ()=>trJoinDlg(),
+});
+Object.assign(FORMS, {
+  'tr-sync-join': async f=>{ const S=TRS(), name=f.elements.n.value.trim(); if(!name) return; S.name=name; S.dir=f.dataset.id; const ids=f.dataset.sub.split(',').filter(Boolean);
+    ids.forEach(id=>{ if(!S.budgets.includes(id)) S.budgets.push(id); }); S.left=S.left.filter(x=>!ids.includes(x)); $('#dlg').close(); save();
+    const n=await trSyncNow({ force:true, write:true, quiet:true }); const b=TR().budgets.find(x=>ids.includes(x.id)); if(b){ TRU().b=b.id; TRU().sel=null; TRU().sub='budget'; }
+    commit(); toast(b ? `Joined ${b.name}${n?`: ${n} things came in`:''}` : 'Joined; the budget will appear after the next sync', true); },
+});
+// achievements of the treasury: they only celebrate, nothing is ever taken away
+function trSafetyMonths(s){ let best=0; (s.tr?.goals||[]).filter(g=>g.safety).forEach(g=>{ const b=s.tr.budgets.find(x=>x.id===g.b); if(!b) return;
+  const td=today().slice(0,7), ms=[1,2,3,4,5,6].map(i=>shiftMonth(td,-i)), vals=ms.map(m=>{ const C=monthCalc(b,m); return Object.values(C.spentBy).reduce((a,v)=>a+v,0)+C.unassigned; }).filter(v=>v>0).slice(0,3);
+  if(!vals.length) return; const avg=vals.reduce((a,v)=>a+v,0)/vals.length, saved=conv(goalInfo(g).saved, g.cur, b.cur); if(saved!=null && avg>0) best=Math.max(best, saved/avg); }); return best; }
+const trClosed = s => Object.entries(s.tr?.months||{}).filter(([,r])=>r.closed);
+ACH.splice(ACH.findIndex(a=>a[0]==='secret'), 0,
+  ['tr1','🪙','First coin','Put your first expense into a category', s=>(s.tr?.tx||[]).some(x=>x.kind==='exp' && x.parts.length)],
+  ['trclose1','📜','Ledger kept','Close your first month in the Treasury', s=>trClosed(s).length>=1],
+  ['trplan','⚖️','Within the plan','Close a month spending no more than you planned', s=>trClosed(s).some(([k])=>{ const [bid,m]=k.split('|'), b=s.tr.budgets.find(x=>x.id===bid); if(!b || b.mode!=='main') return false; const C=monthCalc(b,m); const sp=Object.values(C.spentBy).reduce((a,v)=>a+v,0)+C.unassigned, pl=Object.values(C.T).reduce((a,v)=>a+v,0); return pl>0 && sp<=pl; })],
+  ['trclose6','🗓️','Steady hand','Close 6 months, gaps are fine', s=>trClosed(s).length>=6],
+  ['trclose12','🏛️','A year of ledgers','Close 12 months', s=>trClosed(s).length>=12],
+  ['trgoal','🏺','Jar is full','Reach a savings goal', s=>(s.tr?.goals||[]).some(g=>g.target>0 && goalInfo(g).saved>=g.target)],
+  ['trsafe1','🛟','Safety net','Your emergency fund covers a month of spending', s=>trSafetyMonths(s)>=1],
+  ['trsafe3','🛡️','Three calm months','Your emergency fund covers 3 months of spending', s=>trSafetyMonths(s)>=3],
+  ['trsafe6','🏰','Fortress','Your emergency fund covers 6 months of spending', s=>trSafetyMonths(s)>=6],
+  ['trcount','🔍','Every coin in place','Count the cash and find it matches', s=>(s.tr?.wallets||[]).some(w=>w.recon.some(r=>!r.diff))],
+  ['trdebt','🤝','Square','Settle a debt', s=>(s.tr?.debts||[]).some(d=>d.closed)],
+  ['trwish','🍇','Ripe fruit','Buy a wish after letting it ripen for 30 days', s=>(s.tr?.wish||[]).some(w=>w.cool && w.bought && daysBetween(isoDay(new Date(w.at)), w.bought.d)>=RIPE_DAYS)],
+  ['trshare','💞','Shared purse','Share a budget with someone', s=>!!s.stats.trShared]);
+let trAchT=null; const trAchSoon = () => { clearTimeout(trAchT); trAchT=setTimeout(()=>checkAch(), 1500); };
 
 /* ================= tick ================= */
 let lastClock='', lastS='', ticks=0;
