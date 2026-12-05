@@ -1096,7 +1096,8 @@ select.field option,select.catsel option{background:var(--card);color:var(--text
 body.canvas-full .tr{padding:8px 10px 40px}
 .tr{display:grid;gap:12px}
 .tr-top{flex-wrap:wrap;gap:8px}
-.tr-bsel{max-width:220px}
+.tr-bsel{max-width:170px}
+.tr-top .seg button{padding-left:9px;padding-right:9px}
 .tr-strip{display:grid;gap:4px;padding:10px 14px;background:var(--well);border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);font-size:14px}
 .tr-strip b{font-family:var(--f-num);font-weight:600;color:var(--bone)}
 .tr-strip .neg,.tr .neg{color:var(--over)!important}
@@ -1195,6 +1196,60 @@ body.canvas-full .tr{padding:8px 10px 40px}
 .tr-dform>p,.tr-dform .dlg-foot{grid-column:1/-1}
 .tr-ul{margin:4px 0 8px 18px;padding:0;display:grid;gap:4px;font-size:14px}
 .tr-empty{max-width:720px;margin:20px auto}
+/* treasury release 2 */
+.tr-body.tr-body2{grid-template-columns:minmax(0,1fr) minmax(270px,340px);grid-template-areas:'mid right';grid-template-rows:auto}
+.tr-body2 .tr-right:has(.tr-hint){display:grid}
+.tr-dot{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;margin-left:3px;font-size:10.5px;background:var(--near);color:var(--abyss);border-radius:8px}
+.tr-soon{color:var(--near)}
+.tr-soon .linkish{color:var(--near)}
+.tr-newrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tr-newrow .field{flex:1 1 120px;min-width:0}
+.tr-newrow .field[name=n],.tr-newrow .field[name=what]{flex:3 1 200px}
+.tr-newrow input[type=date]{flex:0 1 150px}
+.tr-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.tr-cards.one{grid-template-columns:1fr}
+.tr-card{display:grid;gap:6px;align-content:start;padding:12px;background:var(--card);border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);border-top:4px solid var(--gc,var(--edge-hi));cursor:pointer}
+.tr-card:hover{background:var(--stone2)}
+.tr-card.sel,.tr-wish.sel{outline:2px solid var(--arcane);outline-offset:-1px}
+.tr-card.done,.tr-wish.done{opacity:.65}
+.tr-ch{display:flex;align-items:center;gap:8px}.tr-ch b{font:500 16px/1.2 var(--f-px);color:var(--bone);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tr-st{font-size:11.5px;padding:1px 7px;border:1px solid var(--edge);color:var(--muted);white-space:nowrap}
+.tr-st.warn{color:var(--near);border-color:var(--near)}.tr-st.good{color:var(--ok);border-color:var(--ok)}
+.tr-big{font-size:14px}.tr-big b{font:600 20px/1.1 var(--f-num);color:var(--bone)}.tr-big small{color:var(--muted)}
+.tr-gbar{height:12px}
+.tr-cl{font-size:12.5px;color:var(--muted)}.tr-cl b{color:var(--text);font-family:var(--f-num)}.tr-cl.warn{color:var(--near)}.tr-cl.good{color:var(--ok)}
+.tr-cbtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tr-wchips{display:flex;flex-wrap:wrap;gap:4px}
+.tr-wchip{font-size:11.5px;padding:1px 6px;background:var(--field);border-left:3px solid var(--wc);color:var(--muted)}.tr-wchip b{font-family:var(--f-num);color:var(--text)}
+.tr-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}
+.tr-2col .dh{margin:0 0 8px;font-size:14px;color:var(--bone)}.tr-2col .dh small{font-family:var(--f-num);color:var(--muted);margin-left:6px}
+.tr-newrow.tr-debtform select.field{flex:0 1 130px}
+.tr-wbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-4px 0 10px}
+.tr-wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.tr-wish{display:grid;grid-template-rows:auto 1fr;background:var(--card);border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);cursor:pointer}
+.tr-wimg{position:relative;height:130px;display:grid;place-items:center;background:var(--well);overflow:hidden}
+.tr-wimg img{width:100%;height:100%;object-fit:cover}.tr-wimg span{font-size:40px;opacity:.5}
+.tr-fit{position:absolute;top:6px;right:6px;font-style:normal;font-weight:700;width:22px;height:22px;display:grid;place-items:center;background:var(--ok);color:var(--abyss)}
+.tr-wbody{display:grid;gap:4px;padding:8px 10px 10px;align-content:start}
+.tr-wname{font-weight:500;color:var(--bone);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tr-wprice{font-family:var(--f-num);color:var(--text)}
+.tr-stars{display:flex;gap:2px}.tr-stars button{color:var(--dim);font-size:15px;line-height:1;padding:0 1px}.tr-stars button[aria-pressed="true"]{color:var(--near)}
+.tr-dues{display:grid;gap:4px;padding:8px;border:1px dashed var(--edge);background:var(--well)}
+.tr-dueh{font-size:12px;color:var(--muted)}
+.tr-due{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}
+.tr-due.now .tr-duen small{color:var(--near)}
+.tr-duen{display:grid;text-align:left;color:var(--text);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tr-duen small{font-size:11px;color:var(--dim)}
+.tr-due b{font-family:var(--f-num);font-size:13px}
+.tr-wal.off{opacity:.5}
+.tr-evon{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 8px;background:var(--well);border-left:3px solid var(--near);color:var(--muted)}.tr-evon b{color:var(--near)}
+.tr-tag{font-size:12px;color:var(--near);font-family:var(--f-num)}
+.tr-chip.splitting{border-left-color:var(--arcane);background:var(--stone2)}
+.tr-splitting{padding:8px 10px;border:1px solid var(--arcane);font-size:13px;color:var(--text);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tr-hist{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:80px;align-items:end}
+.tr-hist span{display:grid;grid-template-rows:1fr auto;height:100%;align-items:end;text-align:center}
+.tr-hist i{display:block;background:var(--arcane);min-height:0}.tr-hist small{font-size:10.5px;color:var(--dim)}
+@container (max-width:1180px){ .tr-body.tr-body2{grid-template-columns:minmax(0,1fr) minmax(250px,300px);grid-template-areas:'mid right';grid-template-rows:auto} .tr-2col{grid-template-columns:1fr} }
+@container (max-width:700px){ .tr-body.tr-body2{grid-template-columns:1fr;grid-template-areas:'right' 'mid'} }
 @container (max-width:1180px){ .tr-body{grid-template-columns:minmax(250px,310px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:'right mid' 'left mid'} .tr-right{position:static;max-height:none} .tr-right:has(.tr-hint){display:none} }
 @container (max-width:700px){ .tr-body{grid-template-columns:1fr;grid-template-areas:'right' 'mid' 'left'} }
 </style>
@@ -3671,17 +3726,22 @@ function onDrop(e){
 // state.tr: budgets, sections, categories, wallets, transactions (tx), month records, cached rates.
 // Money is kept as integers in minor units (cents, kopiyky). Every tx keeps its original amount and currency;
 // a converted tx also keeps the rate it was converted at (value, day, source), so history never shifts.
-const CURS = ['UAH','USD','EUR','PLN','GBP','CHF','CZK','CAD','JPY','TRY','GEL','HUF','RON','SEK','NOK','DKK','AUD','CNY'];
-const CUR_SYM = { UAH:'₴', USD:'$', EUR:'€', PLN:'zł', GBP:'£', CHF:'Fr', JPY:'¥', TRY:'₺', GEL:'₾', CNY:'¥' };
+const CURS = ['UAH','USD','EUR','PLN','GBP','ALL','CHF','CZK','CAD','JPY','TRY','GEL','HUF','RON','SEK','NOK','DKK','AUD','CNY','MDL','RSD','BGN','MKD','BAM','ISK','ILS','AED','EGP','THB','INR','KZT','AZN','AMD','MXN','BRL','KRW','SGD','HKD','NZD','ZAR'];
+const CUR_SYM = { UAH:'₴', USD:'$', EUR:'€', PLN:'zł', GBP:'£', ALL:'L', CHF:'Fr', JPY:'¥', TRY:'₺', GEL:'₾', CNY:'¥', ILS:'₪', INR:'₹', KRW:'₩', THB:'฿', KZT:'₸', AZN:'₼', AMD:'֏' };
 const TR_COLS = ['#6ee7a8','#7aa2ff','#ffb36e','#ff8a85','#bba5ff','#66d7c7','#efd36a','#ff9ad5','#d9d4c3'];
-function trDefaults(){ return { v:1, budgets:[], sections:[], cats:[], wallets:[], tx:[], months:{}, rates:{}, last:{} }; }
+function trDefaults(){ return { v:1, budgets:[], sections:[], cats:[], wallets:[], tx:[], months:{}, rates:{}, last:{}, goals:[], debts:[], wish:[], recur:[], events:[] }; }
 function normTr(t){ const d=trDefaults(); t = t && typeof t==='object' ? Object.assign(d, t) : d;
-  ['budgets','sections','cats','wallets','tx'].forEach(k=>{ if(!Array.isArray(t[k])) t[k]=[]; });
+  ['budgets','sections','cats','wallets','tx','goals','debts','wish','recur','events'].forEach(k=>{ if(!Array.isArray(t[k])) t[k]=[]; });
   ['months','rates','last'].forEach(k=>{ if(!t[k] || typeof t[k]!=='object' || Array.isArray(t[k])) t[k]={}; });
   t.budgets.forEach(b=>{ b.cur ||= 'UAH'; b.mode ||= 'main'; if(!Array.isArray(b.curs) || !b.curs.length) b.curs=[b.cur]; b.cols ||= 'cur'; b.tithe = Object.assign({ on:true, pct:10 }, b.tithe||{}); b.zero=!!b.zero; });
   t.cats.forEach(c=>{ c.tType ||= 'fixed'; c.target=Math.round(+c.target||0); c.pct=+c.pct||0; if(!c.perCur || typeof c.perCur!=='object') c.perCur={}; c.roll=!!c.roll; });
   t.wallets.forEach(w=>{ w.start=Math.round(+w.start||0); if(!Array.isArray(w.recon)) w.recon=[]; });
   t.tx.forEach(x=>{ if(!Array.isArray(x.parts)) x.parts=[]; if(!Array.isArray(x.photos)) x.photos=[]; if(!Array.isArray(x.tags)) x.tags=[]; x.amt=Math.round(+x.amt||0); });
+  t.goals.forEach(g=>{ g.target=Math.round(+g.target||0); g.monthly=Math.round(+g.monthly||0); g.cur ||= 'UAH'; g.date ||= ''; });
+  t.debts.forEach(d=>{ if(!Array.isArray(d.pays)) d.pays=[]; d.amt=Math.round(+d.amt||0); d.dir = d.dir==='owed'?'owed':'owe'; d.kind = d.kind==='item'?'item':'money'; d.cur ||= 'UAH'; d.d ||= today(); });
+  t.wish.forEach(w=>{ w.price=Math.round(+w.price||0); w.prio=+w.prio||2; w.cur ||= 'UAH'; w.at ||= now(); });
+  t.recur.forEach(r=>{ r.amt=Math.round(+r.amt||0); r.day=clamp(Math.round(+r.day||1),1,31); r.remind=Object.assign({ on:false, days:2, time:'10:00' }, r.remind||{}); if(!r.skip || typeof r.skip!=='object') r.skip={}; if(r.active===undefined) r.active=true; r.cur ||= 'UAH'; });
+  t.events.forEach(e=>{ e.budget=Math.round(+e.budget||0); e.tag ||= 'event'; });
   return t; }
 const TR = () => state.tr;
 const TRU = () => state.ui.tr ||= { b:'', m:'', sub:'budget', sel:null, sec:'' };
@@ -3700,7 +3760,7 @@ function fmtNum(minor, dec){ const neg=minor<0; minor=Math.abs(Math.round(minor)
   const w=String(whole).replace(/\B(?=(\d{3})+(?!\d))/g,' '); return (neg?'−':'')+w+((c||dec)?'.'+pad(c):''); }
 const fmtMoney = (minor, cur) => `${fmtNum(minor)} ${curSym(cur)}`;
 // "4500 lunch", "12€ taxi", "$12.50 coffee", "1 200,50 грн food", "12 usd taxi"
-const CUR_WORDS = [[/^(₴|грн\.?|uah|гривень|гривні)$/i,'UAH'],[/^(\$|usd|дол\.?|доларів)$/i,'USD'],[/^(€|eur|euro|євро)$/i,'EUR'],[/^(zł|zl|pln)$/i,'PLN'],[/^(£|gbp)$/i,'GBP'],[/^(chf)$/i,'CHF']];
+const CUR_WORDS = [[/^(₴|грн\.?|uah|гривень|гривні)$/i,'UAH'],[/^(\$|usd|дол\.?|доларів)$/i,'USD'],[/^(€|eur|euro|євро)$/i,'EUR'],[/^(zł|zl|pln)$/i,'PLN'],[/^(£|gbp)$/i,'GBP'],[/^(chf)$/i,'CHF'],[/^(lek|lekë|leke|лек|леків|леки)$/i,'ALL']];
 function curWord(w){ for(const [re,c] of CUR_WORDS){ if(re.test(w)) return c; } return /^[A-Z]{3}$/.test(w) && CURS.includes(w) ? w : null; }
 function parseNum(s){ s=String(s).replace(/[\s  ']/g,''); if(!s) return null; const lc=s.lastIndexOf(','), ld=s.lastIndexOf('.');
   if(lc>=0 && ld>=0){ const dec=Math.max(lc,ld); s=s.slice(0,dec).replace(/[.,]/g,'')+'.'+s.slice(dec+1); }
@@ -3717,25 +3777,40 @@ function parseMoney(text){ const t=String(text||'').trim(); if(!t) return null;
 // tr.rates[day] = { base:'UAH'|'EUR', map:{ USD: value of 1 USD in base, … }, src }
 let rateBusy={}, rateFail={};
 async function fetchText(url){ if(DESK){ const r=await tinvoke('fetch_image',{ url }); return new TextDecoder().decode(r instanceof ArrayBuffer ? new Uint8Array(r) : new Uint8Array(r)); } const r=await fetch(url); if(!r.ok) throw r.status; return await r.text(); }
-async function ensureRates(day){
-  if(TR().rates[day] || rateBusy[day] || now()-(rateFail[day]||0)<60e3) return; rateBusy[day]=true;
-  try{ const j=JSON.parse(await fetchText(`https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=${day.replace(/-/g,'')}&json`));
-      if(Array.isArray(j) && j.length){ const map={ UAH:1 }; j.forEach(r=>{ if(r.cc && +r.rate>0) map[r.cc]=+r.rate; }); TR().rates[day]={ base:'UAH', map, src:'NBU' }; } }
-  catch{ try{ const j=JSON.parse(await fetchText(`https://api.frankfurter.dev/v1/${day}?base=EUR`)); if(j?.rates){ const map={ EUR:1 }; Object.entries(j.rates).forEach(([k,v])=>{ if(+v>0) map[k]=1/+v; }); TR().rates[day]={ base:'EUR', map, src:'Frankfurter (ECB)' }; } }catch{} }
-  rateBusy[day]=false; if(!TR().rates[day]) rateFail[day]=now();
-  if(TR().rates[day]){ let fixed=0; TR().tx.forEach(x=>{ const bc=trBudgetOf(x)?.cur; if(x.d===day && bc && x.cur!==bc && x.rate?.src!=='manual' && (!x.rate || x.rate.approx)){ const r=rateFor(x.cur, bc, day, true); if(r){ x.rate=r; fixed++; } } }); save(); if(state.ui.tab==='treasury') renderBoard(); }
+async function ensureRates(day, need){
+  const R=TR().rates; need=[...new Set((need||[]).filter(c=>c && /^[A-Z]{3}$/.test(c)))];
+  let rec=R[day]; const lacking = rec ? need.filter(c=>!rec.map[c] && !(rec.tried2||[]).includes(c)) : need;
+  if((rec && !lacking.length) || rateBusy[day] || now()-(rateFail[day]||0)<60e3) return; rateBusy[day]=true;
+  if(!rec){
+    try{ const j=JSON.parse(await fetchText(`https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=${day.replace(/-/g,'')}&json`));
+      if(Array.isArray(j) && j.length){ const map={ UAH:1 }; j.forEach(r=>{ if(r.cc && +r.rate>0) map[r.cc]=+r.rate; }); R[day]={ base:'UAH', map, src:'NBU' }; } }
+    catch{ try{ const j=JSON.parse(await fetchText(`https://api.frankfurter.dev/v1/${day}?base=EUR`)); if(j?.rates){ const map={ EUR:1 }; Object.entries(j.rates).forEach(([k,v])=>{ if(+v>0) map[k]=1/+v; }); R[day]={ base:'EUR', map, src:'Frankfurter (ECB)' }; } }catch{} }
+    rec=R[day]; }
+  const still = rec ? need.filter(c=>!rec.map[c]) : need;
+  if(still.length){ let j=null; const urls=[`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${day}/v1/currencies/eur.json`, `https://${day}.currency-api.pages.dev/v1/currencies/eur.json`]; if(day>=addDays(today(),-1)) urls.push('https://latest.currency-api.pages.dev/v1/currencies/eur.json');
+    for(const u of urls){ try{ j=JSON.parse(await fetchText(u)); if(j?.eur) break; j=null; }catch{} }
+    if(j?.eur){ const E=j.eur;
+      if(!rec){ const map={}; Object.entries(E).forEach(([k,v])=>{ if(/^[a-z]{3}$/.test(k) && +v>0) map[k.toUpperCase()]=1/+v; }); map.EUR=1; rec=R[day]={ base:'EUR', map, src:'currency-api' }; }
+      else { const baseV=E[rec.base.toLowerCase()]; if(baseV) still.forEach(c=>{ const v=E[c.toLowerCase()]; if(+v>0){ rec.map[c]=baseV/+v; (rec.srcs ||= {})[c]='currency-api'; } }); } }
+    if(rec) rec.tried2=[...new Set([...(rec.tried2||[]), ...still])]; }
+  rateBusy[day]=false; if(!rec) rateFail[day]=now();
+  if(rec){ TR().tx.forEach(x=>{ if(x.d!==day) return; const bc=trBudgetOf(x)?.cur;
+      if(bc && x.cur!==bc && x.rate?.src!=='manual' && (!x.rate || x.rate.approx)){ const r=rateFor(x.cur, bc, day, true); if(r) x.rate=r; }
+      if(x.kind==='goal'){ const g=TGOAL(x.goal); if(g && x.cur!==g.cur && x.grate?.src!=='manual' && (!x.grate || x.grate.approx)){ const r=rateFor(x.cur, g.cur, day, true); if(r) x.grate=r; } } });
+    save(); if(state.ui.tab==='treasury') renderBoard(); }
 }
 function rateIn(rec, from, to){ if(!rec) return null; const a=rec.map[from], b=rec.map[to]; return a && b ? a/b : null; }
 // value of 1 <from> in <to> on a day; exactOnly: only that day's table
 function rateFor(from, to, day, exactOnly){ if(!from || !to || from===to) return null; const R=TR().rates;
-  let v=rateIn(R[day],from,to); if(v) return { v, d:day, src:R[day].src };
+  const srcOf = rec => rec.srcs?.[from] || rec.srcs?.[to] || rec.src;
+  let v=rateIn(R[day],from,to); if(v) return { v, d:day, src:srcOf(R[day]) };
   if(exactOnly) return null;
-  const days=Object.keys(R).sort(); for(let i=days.length-1;i>=0;i--){ if(days[i]<=day || i===0){ const w=rateIn(R[days[i]],from,to); if(w) return { v:w, d:days[i], src:R[days[i]].src, approx:true }; } }
+  const days=Object.keys(R).sort(); for(let i=days.length-1;i>=0;i--){ if(days[i]<=day || i===0){ const w=rateIn(R[days[i]],from,to); if(w) return { v:w, d:days[i], src:srcOf(R[days[i]]), approx:true }; } }
   return null; }
 const trBudgetOf = x => TR().budgets.find(b=>b.id===x.b);
 // a tx amount in the budget's main currency (minor units); null when no rate is known yet
 function inMain(x, amt){ const b=trBudgetOf(x); amt = amt==null ? x.amt : amt; if(!b || x.cur===b.cur) return amt; if(!x.rate?.v) return null; return Math.round(amt*x.rate.v); }
-function setTxRate(x){ const b=trBudgetOf(x); if(!b || x.cur===b.cur){ x.rate=null; return; } if(x.rate?.src==='manual') return; x.rate=rateFor(x.cur,b.cur,x.d); ensureRates(x.d); }
+function setTxRate(x){ const b=trBudgetOf(x); if(!b || x.cur===b.cur){ x.rate=null; return; } if(x.rate?.src==='manual') return; x.rate=rateFor(x.cur,b.cur,x.d); ensureRates(x.d,[x.cur,b.cur]); }
 
 /* ----- month maths ----- */
 const trMonthRec = (b,m) => TR().months[b.id+'|'+m] ||= { over:{}, rollIn:{}, carry:0, closed:false };
@@ -3755,9 +3830,12 @@ function monthCalc(b, m){
   const unassigned=exps.reduce((a,x)=>{ const r=partsOf(x).rest; if(r<=0) return a; const v=inMain(x,r); return a+(v||0); },0);
   const target=c=>{ if(rec.over[c.id]!=null) return rec.over[c.id]; let t = c.tithe ? Math.round(titheBase*(b.tithe.pct||0)/100) : c.tType==='pct' ? Math.round(incomeNew*(c.pct||0)/100) : (c.target||0); return t+(c.roll?(rec.rollIn[c.id]||0):0); };
   const T_={}; let planned=0, projectedOut=0; cats.forEach(c=>{ T_[c.id]=target(c); planned+=T_[c.id]; projectedOut+=Math.max(T_[c.id], spentBy[c.id]||0); });
+  const goals=TR().goals.filter(g=>g.b===b.id && (g.start||'0000').slice(0,7)<=m), gT={}, gS={};
+  goals.forEach(g=>{ let s_=0; txs.filter(x=>x.kind==='goal' && x.goal===g.id).forEach(x=>{ const v=inMain(x); if(v==null) missing++; else s_+=v; });
+    const gi=goalInfo(g,m), pl = gi.status==='reached' ? Math.max(0,s_) : (conv(gi.plan, g.cur, b.cur) ?? 0); gT[g.id]=pl; gS[g.id]=s_; planned+=pl; projectedOut+=Math.max(pl,s_); spentAll+=s_; });
   const spent=spentAll+unassigned, left=income-spent, free=income-planned, projected=income-projectedOut-unassigned;
   const td=today(), cur=td.slice(0,7), days=monthDays(m), dayN = m===cur ? +td.slice(8) : m<cur ? days : 0, daysLeft = m===cur ? days-dayN+1 : m>cur ? days : 0;
-  return { rec, income, incomeNew, titheBase, planned, free, spent, left, projected, unassigned, spentBy, spentCur, spentWal, T:T_, cats, inc, exps, incCur, missing, days, dayN, daysLeft,
+  return { rec, income, incomeNew, titheBase, planned, free, spent, left, projected, unassigned, spentBy, spentCur, spentWal, T:T_, cats, inc, exps, incCur, missing, days, dayN, daysLeft, goals, gT, gS,
     perDay: daysLeft ? Math.floor(left/daysLeft/100)*100 : null, perWeek: daysLeft ? Math.floor(left/daysLeft*7/100)*100 : null };
 }
 // per-currency mode: the same, but each currency on its own, no rates
@@ -3767,13 +3845,15 @@ function monthCalcCur(b, m, cur){
   const cats=TR().cats.filter(c=>c.b===b.id && (c.tithe ? b.tithe.on : true)), spentBy={}; let spent=0;
   txs.filter(x=>x.kind==='exp').forEach(x=>{ x.parts.forEach(p=>{ spentBy[p.cat]=(spentBy[p.cat]||0)+p.amt; spent+=p.amt; }); spent+=Math.max(0,partsOf(x).rest); });
   const T_={}; let planned=0; cats.forEach(c=>{ const o=rec.over[c.id+'|'+cur]; T_[c.id]= o!=null ? o : c.tithe ? Math.round(titheBase*(b.tithe.pct||0)/100) : (c.perCur[cur]||0); planned+=T_[c.id]; });
+  TR().goals.filter(g=>g.b===b.id && g.cur===cur && (g.start||'0000').slice(0,7)<=m).forEach(g=>{ const gi=goalInfo(g,m); planned += gi.status==='reached' ? 0 : gi.plan; });
+  spent += txs.filter(x=>x.kind==='goal').reduce((a,x)=>a+x.amt,0);
   return { income, planned, spent, left:income-spent, free:income-planned, spentBy, T:T_ };
 }
 function walletBalance(w){ let v=w.start||0; TR().tx.forEach(x=>{
     if(x.kind==='inc' && x.wallet===w.id) v+=x.amt;
     else if(x.kind==='exp' && x.wallet===w.id) v-=x.amt;
     else if((x.kind==='xfer'||x.kind==='fx')){ if(x.wallet===w.id) v-=x.amt; if(x.to===w.id) v+=(x.toAmt??x.amt); }
-    else if(x.kind==='adj' && x.wallet===w.id) v+=x.amt; }); return v; }
+    else if((x.kind==='adj'||x.kind==='debt') && x.wallet===w.id) v+=x.amt; }); return v; }
 const barCls = (spent, target) => !target ? (spent ? 'over' : '') : spent>target ? 'over' : spent>=target*0.8 ? 'near' : 'ok';
 
 /* ----- view ----- */
@@ -3786,43 +3866,47 @@ function viewTreasury(){
   const m=trMonth();
   TR().tx.forEach(x=>{ if(x.b===b.id && inMonth(x,m) && x.cur!==b.cur && (!x.rate || x.rate.approx) && x.rate?.src!=='manual') setTxRate(x); });
   const C=monthCalc(b,m), rec=peekMonthRec(b,m);
-  const subs=[['budget','Budget'],['goals','Goals'],['debts','Debts'],['wish','Wishlist'],['stats','Stats']];
+  const subs=[['budget','Budget'],['goals','Goals'],['debts','Debts'],['wish','Wishlist'],['events','Events'],['stats','Stats']], sub=subs.some(x=>x[0]===u.sub && x[0]!=='stats') ? u.sub : 'budget';
+  const soon=TR().debts.filter(d=>d.b===b.id && debtSoon(d)).length;
+  const body = sub==='budget' ? `<div class="tr-body">
+      <aside class="tr-left">${trPurse(b,m,C)}${trWallets(b)}${trIncome(b,m,C)}${trRecurList(b)}</aside>
+      <section class="tr-mid">${trSections(b,m,C)}</section>
+      <aside class="tr-right">${trDetails(b,m,C)}</aside></div>`
+    : `<div class="tr-body tr-body2"><section class="tr-mid">${sub==='goals'?viewGoals(b):sub==='debts'?viewDebts(b):sub==='wish'?viewWish(b,C):viewEvents(b)}</section><aside class="tr-right">${trDetails(b,m,C)}</aside></div>`;
   return `<div class="tr">
     <div class="toolbar tr-top">
-      <div class="seg" role="tablist" aria-label="Treasury">${subs.map(([k,l])=>`<button data-act="tr-sub" data-id="${k}" aria-pressed="${k==='budget'}" ${k==='budget'?'':'disabled title="Comes in the next release"'}>${l}</button>`).join('')}</div>
+      <div class="seg" role="tablist" aria-label="Treasury">${subs.filter(x=>x[0]!=='stats').map(([k,l])=>`<button data-act="tr-sub" data-id="${k}" aria-pressed="${k===sub}">${l}${k==='debts'&&soon?` <span class="tr-dot">${soon}</span>`:''}</button>`).join('')}</div>
       <select class="field tr-bsel" data-trbudget aria-label="Budget">${TR().budgets.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc((x.emoji?x.emoji+' ':'')+x.name)}</option>`).join('')}<option value="__new">+ New budget…</option></select>
       <span style="flex:1"></span>
-      <button class="ib" data-act="tr-month" data-id="-1" aria-label="Previous month">${IC.left}</button><span class="dayname">${monthLabel(m)}${rec.closed?' · closed':''}</span><button class="ib" data-act="tr-month" data-id="1" aria-label="Next month">${IC.right}</button>
-      ${m!==today().slice(0,7)?`<button class="btn sm" data-act="tr-month" data-id="0">This month</button>`:''}
-      <button class="btn sm" data-act="tr-close-month">${rec.closed?'Reopen month':'Close month…'}</button>
-      <button class="btn sm" data-act="tr-export">Export…</button>
+      ${sub==='budget'?`<button class="ib" data-act="tr-month" data-id="-1" aria-label="Previous month">${IC.left}</button><span class="dayname">${monthLabel(m)}${rec.closed?' · closed':''}</span><button class="ib" data-act="tr-month" data-id="1" aria-label="Next month">${IC.right}</button>
+      ${m!==today().slice(0,7)?`<button class="btn sm" data-act="tr-month" data-id="0">Now</button>`:''}
+      <button class="btn sm" data-act="tr-close-month">${rec.closed?'Reopen':'Close month'}</button>`:''}
+      <button class="btn sm" data-act="tr-export">Export</button>
       <button class="ib" data-act="tr-settings" title="Budget settings" aria-label="Budget settings">${IC.gear}</button>
-      <button class="btn sm" data-act="full-view" title="Full view (Ctrl+Shift+F), Esc returns" aria-label="Full view">⛶</button>
+      <button class="ib" data-act="full-view" title="Full view (Ctrl+Shift+F), Esc returns" aria-label="Full view">⛶</button>
     </div>
-    ${trStrip(b,m,C)}
-    <div class="tr-body">
-      <aside class="tr-left">${trPurse(b,m,C)}${trWallets(b)}${trIncome(b,m,C)}</aside>
-      <section class="tr-mid">${trSections(b,m,C)}</section>
-      <aside class="tr-right">${trDetails(b,m,C)}</aside>
-    </div></div>`;
+    ${sub==='budget'?trStrip(b,m,C):trDueLine(b)?`<div class="tr-strip">${trDueLine(b)}</div>`:''}
+    ${body}</div>`;
 }
 function trStrip(b,m,C){
   const M=v=>fmtMoney(v,b.cur);
-  if(b.mode==='per') return `<div class="tr-strip">${b.curs.map(cur=>{ const c=monthCalcCur(b,m,cur); return `<div class="tr-sline"><b class="tr-cur">${cur}</b> Income <b>${fmtMoney(c.income,cur)}</b> − Planned <b>${fmtMoney(c.planned,cur)}</b> = Free <b class="${c.free<0?'neg':''}">${fmtMoney(c.free,cur)}${c.free<0?' ⚠':''}</b> · Spent <b>${fmtMoney(c.spent,cur)}</b> · Left <b class="${c.left<0?'neg':''}">${fmtMoney(c.left,cur)}</b></div>`; }).join('')}</div>`;
+  if(b.mode==='per') return `<div class="tr-strip">${trDueLine(b)}${b.curs.map(cur=>{ const c=monthCalcCur(b,m,cur); return `<div class="tr-sline"><b class="tr-cur">${cur}</b> Income <b>${fmtMoney(c.income,cur)}</b> − Planned <b>${fmtMoney(c.planned,cur)}</b> = Free <b class="${c.free<0?'neg':''}">${fmtMoney(c.free,cur)}${c.free<0?' ⚠':''}</b> · Spent <b>${fmtMoney(c.spent,cur)}</b> · Left <b class="${c.left<0?'neg':''}">${fmtMoney(c.left,cur)}</b></div>`; }).join('')}</div>`;
   return `<div class="tr-strip">
     <div class="tr-sline">Income <b>${M(C.income)}</b> − Planned <b>${M(C.planned)}</b> = Free <b class="${C.free<0?'neg':''}">${M(C.free)}${C.free<0?' ⚠':''}</b>${b.zero&&C.free>0?`<span class="tr-zero">assign ${M(C.free)} more</span>`:''}</div>
     <div class="tr-sline">Spent <b>${M(C.spent)}</b> · Left <b class="${C.left<0?'neg':''}">${M(C.left)}</b>${C.daysLeft?` · Projected end of month <b class="${C.projected<0?'neg':''}">${M(C.projected)}</b>`:''}${C.unassigned?` · <span class="sub">${M(C.unassigned)} still in the purse</span>`:''}</div>
-    ${C.daysLeft?`<div class="tr-sline">You can spend: <b>${M(Math.max(0,C.perDay))}</b>/day · <b>${M(Math.max(0,C.perWeek))}</b>/week</div>`:''}
+    ${C.daysLeft?`<div class="tr-sline">You can spend: <b>${M(Math.max(0,C.perDay))}</b>/day · <b>${M(Math.max(0,C.perWeek))}</b>/week</div>`:''}${trDueLine(b)}
     ${C.missing?`<div class="tr-sline warn">⚠ ${C.missing} amount${C.missing>1?'s':''} in another currency wait for an exchange rate (no internet?). Open one to type the rate by hand.</div>`:''}</div>`;
 }
 function trPurse(b,m,C){
-  const list=TR().tx.filter(x=>x.b===b.id && x.kind==='exp' && partsOf(x).rest>0).sort((a,c)=>(c.at||0)-(a.at||0));
+  const list=TR().tx.filter(x=>x.b===b.id && x.kind==='exp' && (partsOf(x).rest>0 || x.splitting)).sort((a,c)=>(c.at||0)-(a.at||0)), ev=b.evActive && TEVT(b.evActive);
   const wals=TR().wallets.filter(w=>w.b===b.id), last=TR().last[b.id]||{};
   return `<div class="plate"><h2>${T.purse||'Purse'}</h2><span class="right"><span class="sub">${list.length?list.length+' to sort':''}</span></span></div>
     <form class="tr-quick" data-form="tr-quick"><input class="field" name="t" placeholder="4500 lunch · 12€ taxi" autocomplete="off" aria-label="Quick expense"><select class="field" name="w" aria-label="Wallet">${wals.map(w=>`<option value="${w.id}" ${w.id===last.wallet?'selected':''}>${esc((w.emoji?w.emoji+' ':'')+w.name)}${w.cur!==b.cur?' · '+w.cur:''}</option>`).join('')}</select><button class="btn sm soul" title="Add (Enter)">${IC.plus}</button></form>
-    <p class="hint tr-qhint">No currency typed: the wallet’s currency. Drag a chip onto a category, or a category onto a chip to split it.</p>
-    <div class="tr-chips">${list.map(x=>{ const r=partsOf(x).rest; return `<div class="tr-chip ${TRU().sel?.id===x.id?'sel':''}" draggable="true" data-drag="e:${x.id}" data-act="tr-sel" data-id="tx" data-sub="${x.id}" title="${esc(x.comment||'Drag onto a category')}">
-      <b>${fmtMoney(r,x.cur)}</b><span>${esc(x.desc||'—')}${x.comment?' 💬':''}${x.photos.length?' 🧾':''}</span><small>${fmtDate(x.d)}${x.parts.length?' · part':''}</small></div>`; }).join('') || `<p class="empty-note">Nothing waiting. Type an expense above.</p>`}</div>`;
+    <p class="hint tr-qhint">No currency typed: the wallet’s currency; <kbd>#tag</kbd> adds a tag. Drag a chip onto a category, or drop several categories onto a chip to split it.</p>
+    ${ev?`<div class="tr-evon"><span>New expenses get <b>#${esc(ev.tag)}</b></span><span style="flex:1"></span><button class="ib" data-act="tr-ev-active" data-id="${ev.id}" title="Stop tagging" aria-label="Stop tagging">${IC.x}</button></div>`:''}
+    ${trWaiting(b,m)}
+    <div class="tr-chips">${list.map(x=>{ const r=partsOf(x).rest; return `<div class="tr-chip ${TRU().sel?.id===x.id?'sel':''} ${x.splitting?'splitting':''}" draggable="true" data-drag="e:${x.id}" data-act="tr-sel" data-id="tx" data-sub="${x.id}" title="${esc(x.comment||(x.splitting?'Drop more categories here':'Drag onto a category'))}">
+      <b>${fmtMoney(x.splitting?x.amt:r,x.cur)}</b><span>${esc(x.desc||'—')}${x.comment?' 💬':''}${x.photos.length?' 🧾':''}</span><small>${x.splitting?`splitting into ${x.parts.length}: ${x.parts.map(p=>esc(TCAT(p.cat)?.name||'?')).join(', ')}`:fmtDate(x.d)+(x.parts.length?' · part':'')}</small></div>`; }).join('') || `<p class="empty-note">Nothing waiting. Type an expense above.</p>`}</div>`;
 }
 function trWallets(b){
   const ws=TR().wallets.filter(w=>w.b===b.id);
@@ -3850,7 +3934,7 @@ function trSections(b,m,C){
       ${b.mode==='main'&&cats.length?`<div class="tr-row tr-colh"><span></span><span></span><span>Spent</span><span>Target</span><span>Left</span>${cols.map(c=>`<span title="${esc(c.label)}">${esc(c.label.trim().slice(0,8))}</span>`).join('')}</div>`:''}
       ${cats.map(c=>trCatRow(b,m,C,c,cols)).join('')}
       <form class="tr-addcat" data-form="tr-cat-add" data-id="${s.id}"><input class="field" name="n" placeholder="New category… (add a target like “5000” at the end)" autocomplete="off"><button class="btn sm">${IC.plus}</button></form></div>`; }).join('')
-    + `<form class="tr-addsec inline" data-form="tr-sec-add"><input class="field" name="n" placeholder="New section, e.g. Savings" autocomplete="off"><button class="btn sm">${IC.plus}Section</button></form>`;
+    + trGoalRows(b,m,C) + `<form class="tr-addsec inline" data-form="tr-sec-add"><input class="field" name="n" placeholder="New section, e.g. Savings" autocomplete="off"><button class="btn sm">${IC.plus}Section</button></form>`;
 }
 function trCatRow(b,m,C,c,cols){
   const sel=TRU().sel?.id===c.id, emo=c.emoji?esc(c.emoji)+' ':'', nm=`${emo}${esc(c.name)}${c.roll?' <small title="Unspent money rolls over">↻</small>':''}${c.tithe?' <small title="Tithe">'+b.tithe.pct+'%</small>':''}`;
@@ -3867,7 +3951,14 @@ function trCatRow(b,m,C,c,cols){
 
 /* ----- details panel ----- */
 function trDetails(b,m,C){
-  const s=TRU().sel; if(!s) return `<div class="tr-hint"><b>Details</b><p>Click an expense, a category, a wallet or an income to see everything about it here: comments, receipts, notes, the split.</p><p class="hint">Quick entry understands <kbd>4500 lunch</kbd>, <kbd>12€ taxi</kbd>, <kbd>$9.99 app</kbd>. Ctrl+K → “spend …” works from anywhere.</p></div>`;
+  const s=TRU().sel, sub=TRU().sub||'budget';
+  if(!s) return sub==='budget' ? `<div class="tr-hint"><b>Details</b><p>Click an expense, a category, a wallet or an income to see everything about it here: comments, receipts, notes, the split.</p><p class="hint">Quick entry understands <kbd>4500 lunch</kbd>, <kbd>12€ taxi</kbd>, <kbd>$9.99 app #trip</kbd>. Ctrl+K → “spend …” works from anywhere.</p></div>`
+    : `<div class="tr-hint"><b>Details</b><p>${({ goals:'Click a goal to change its target, date or monthly amount and to see its history.', debts:'Click a debt to edit it and see its repayments.', wish:'Click a wish to edit it, add a picture or a link.', events:'Click an event to see what was spent, by category.' })[sub]||''}</p></div>`;
+  if(s.t==='goal'){ const g=TGOAL(s.id); return g ? trGoalDetail(b,g) : ''; }
+  if(s.t==='debt'){ const d=TDEBT(s.id); return d ? trDebtDetail(b,d) : ''; }
+  if(s.t==='wish'){ const w=TWISH(s.id); return w ? trWishDetail(b,w) : ''; }
+  if(s.t==='recur'){ const r=TREC(s.id); return r ? trRecurDetail(b,r) : ''; }
+  if(s.t==='event'){ const e=TEVT(s.id); return e ? trEventDetail(b,e) : ''; }
   if(s.t==='tx'){ const x=TX(s.id); if(!x) return ''; return x.kind==='inc' ? trIncDetail(b,x) : x.kind==='exp' ? trExpDetail(b,m,x) : trMoveDetail(b,x); }
   if(s.t==='cat'){ const c=TCAT(s.id); if(!c) return ''; return trCatDetail(b,m,C,c); }
   if(s.t==='sec'){ const sc=TSEC(s.id); if(!sc) return ''; return trSecDetail(b,sc); }
@@ -3887,6 +3978,8 @@ function trCommon(b,x){ const who=[...new Set(TR().tx.map(t=>t.who).filter(Boole
 function trExpDetail(b,m,x){
   const P_=partsOf(x), ra=x.cur!==b.cur;
   return `<div class="tr-det"><div class="tr-dh"><b>Expense</b><button class="ib" data-act="tr-sel-close" aria-label="Close">${IC.x}</button></div>
+    ${x.splitting?`<div class="tr-splitting">Splitting ${fmtMoney(x.amt,x.cur)}: drop more categories onto the chip in the Purse, adjust the amounts below, then <button class="btn sm soul" data-act="tr-split-done" data-id="${x.id}">Done</button></div>`:''}
+    ${x.recur&&TREC(x.recur)?`<p class="hint">Regular payment: <button class="linkish" data-act="tr-sel" data-id="recur" data-sub="${x.recur}">${nm(TREC(x.recur))}</button></p>`:''}${x.link&&TX(x.link)?`<p class="hint">Fee of a <button class="linkish" data-act="tr-sel" data-id="tx" data-sub="${x.link}">${TX(x.link).kind==='fx'?'exchange':'transfer'}</button></p>`:''}
     <div class="tr-grid2"><label class="tr-f">Amount<input class="field tr-amt" data-trx="amt" data-id="${x.id}" value="${fmtNum(x.amt)}" autocomplete="off"></label><label class="tr-f">Currency<select class="field" data-trx="cur" data-id="${x.id}">${curOpts(x.cur)}</select></label></div>
     <label class="tr-f">What<input class="field" data-trx="desc" data-id="${x.id}" value="${esc(x.desc||'')}" autocomplete="off"></label>
     <div class="tr-grid2"><label class="tr-f">Date<input class="field" type="date" data-trx="d" data-id="${x.id}" value="${x.d}"></label><label class="tr-f">Wallet<select class="field" data-trx="wallet" data-id="${x.id}">${walOpts(b,x.wallet)}</select></label></div>
@@ -3911,9 +4004,12 @@ function trIncDetail(b,x){
     <div class="tr-foot"><button class="btn sm danger" data-act="tr-tx-del" data-id="${x.id}">${IC.trash}Delete income</button></div></div>`;
 }
 function trMoveDetail(b,x){ const f=TWAL(x.wallet), t=TWAL(x.to);
-  const what = x.kind==='adj' ? `Cash count difference in ${esc(f?.name||'?')}` : x.kind==='fx' ? `Exchange ${esc(f?.name||'?')} → ${esc(t?.name||'?')}` : `Transfer ${esc(f?.name||'?')} → ${esc(t?.name||'?')}`;
+  const g=x.kind==='goal'&&TGOAL(x.goal), dt=x.kind==='debt'&&TDEBT(x.debt), fee=TR().tx.find(y=>y.link===x.id);
+  const what = g ? `${x.amt>0?'Put into':'Taken from'} ${nm(g)}` : x.kind==='goal' ? 'Savings (goal deleted)' : x.kind==='debt' ? esc(x.desc||'Debt') : x.kind==='adj' ? `Cash count difference in ${esc(f?.name||'?')}` : x.kind==='fx' ? `Exchange ${esc(f?.name||'?')} → ${esc(t?.name||'?')}` : `Transfer ${esc(f?.name||'?')} → ${esc(t?.name||'?')}`;
   return `<div class="tr-det"><div class="tr-dh"><b>${what}</b><button class="ib" data-act="tr-sel-close" aria-label="Close">${IC.x}</button></div>
-    <p>${fmtDate(x.d)}: <b>${fmtMoney(x.amt,x.cur)}</b>${x.kind==='fx'?` → <b>${fmtMoney(x.toAmt,x.toCur)}</b> (1 ${x.cur} = ${(x.toAmt/x.amt).toFixed(4)} ${x.toCur})`:''}</p>
+    <p>${fmtDate(x.d)}: <b>${fmtMoney(x.amt,x.cur)}</b>${x.kind==='fx'?` → <b>${fmtMoney(x.toAmt,x.toCur)}</b> (1 ${x.cur} = ${(x.toAmt/x.amt).toFixed(4)} ${x.toCur})`:''}${(g||dt)&&f?` · ${nm(f)}`:''}</p>
+    ${fee?`<p class="hint">Fee: <button class="linkish" data-act="tr-sel" data-id="tx" data-sub="${fee.id}">${fmtMoney(fee.amt,fee.cur)}</button> (an expense in ${esc(TCAT(fee.parts[0]?.cat)?.name||'the Purse')})</p>`:''}
+    ${g?`<p><button class="btn sm" data-act="tr-open" data-id="goals" data-sub="goal:${g.id}">Open the goal</button></p>`:''}${dt?`<p><button class="btn sm" data-act="tr-open" data-id="debts" data-sub="debt:${dt.id}">Open the debt</button></p>`:''}
     ${trCommon(b,x)}<div class="tr-foot"><button class="btn sm danger" data-act="tr-tx-del" data-id="${x.id}">${IC.trash}Delete</button></div></div>`; }
 function trCatDetail(b,m,C,c){
   const rec=peekMonthRec(b,m), list=C.exps.flatMap(x=>x.parts.filter(p=>p.cat===c.id).map(p=>({ x, p }))).sort((a,d)=>a.x.d<d.x.d?1:-1);
@@ -3938,16 +4034,16 @@ function trSecDetail(b,s){
     <div class="tr-f"><span class="lbl">Colour</span><div class="swatches">${TR_COLS.map(k=>`<button data-act="tr-sec-color" data-id="${s.id}" data-sub="${k}" style="background:${k}" aria-pressed="${s.color===k}" aria-label="Colour"></button>`).join('')}</div></div>
     <p class="hint">Drag the section header to reorder. Deleting a section moves its categories to the first other section.</p>
     <div class="tr-foot"><button class="btn sm danger" data-act="tr-sec-del" data-id="${s.id}">${IC.trash}Delete section</button></div></div>`; }
-function trWalDetail(b,w){ const txs=TR().tx.filter(x=>x.wallet===w.id||x.to===w.id).sort((a,c)=>(c.d+(c.at||0))>(a.d+(a.at||0))?1:-1).slice(0,30);
+function trWalDetail(b,w){ const txs=TR().tx.filter(x=>x.kind!=='goal' && (x.wallet===w.id||x.to===w.id)).sort((a,c)=>(c.d+(c.at||0))>(a.d+(a.at||0))?1:-1).slice(0,30);
   return `<div class="tr-det"><div class="tr-dh"><b>${esc((w.emoji?w.emoji+' ':'')+w.name)}</b><button class="ib" data-act="tr-sel-close" aria-label="Close">${IC.x}</button></div>
-    <p class="tr-bal">${fmtMoney(walletBalance(w),w.cur)}</p>
+    <p class="tr-bal">${fmtMoney(walletBalance(w),w.cur)}</p>${(()=>{ const held=TR().goals.filter(g=>g.b===b.id).map(g=>({ g, v:goalTx(g).filter(x=>x.wallet===w.id).reduce((a,x)=>a+(x.cur===w.cur?x.amt:0),0) })).filter(o=>o.v>0); return held.length?`<p class="hint">Of it, put aside: ${held.map(o=>`${nm(o.g)} ${fmtMoney(o.v,w.cur)}`).join(' · ')}</p>`:''; })()}
     <div class="tr-grid2"><label class="tr-f">Name<input class="field" data-trw="name" data-id="${w.id}" value="${esc(w.name)}"></label><label class="tr-f">Icon<input class="field" data-trw="emoji" data-id="${w.id}" value="${esc(w.emoji||'')}"></label></div>
     <div class="tr-grid2"><label class="tr-f">Currency<select class="field" data-trw="cur" data-id="${w.id}">${curOpts(w.cur)}</select></label><label class="tr-f">Starting balance<input class="field tr-amt" data-trw="start" data-id="${w.id}" value="${fmtNum(w.start)}"></label></div>
     <div class="tr-f"><span class="lbl">Colour</span><div class="swatches">${TR_COLS.map(k=>`<button data-act="tr-wal-color" data-id="${w.id}" data-sub="${k}" style="background:${k}" aria-pressed="${w.color===k}" aria-label="Colour"></button>`).join('')}</div></div>
     <div class="dlg-row"><button class="btn sm" data-act="tr-count" data-id="${w.id}">Count cash</button><button class="btn sm" data-act="tr-move" data-id="xfer" data-sub="${w.id}">Transfer</button><button class="btn sm" data-act="tr-move" data-id="fx" data-sub="${w.id}">Exchange</button></div>
     <h3 class="dh">Counts</h3>${w.recon.length?`<div class="tr-elist">${w.recon.slice(-6).reverse().map(r=>`<div class="tr-erow"><small>${fmtDate(r.d)}</small><span>counted ${fmtMoney(r.counted,w.cur)}</span><b class="${r.diff<0?'neg':''}">${r.diff?(r.diff>0?'+':'')+fmtNum(r.diff):'✓'}</b></div>`).join('')}</div>`:'<p class="empty-note">Never counted.</p>'}
-    <h3 class="dh">Latest</h3><div class="tr-elist">${txs.map(x=>{ const sign = x.kind==='inc'||x.to===w.id&&x.wallet!==w.id ? '+' : x.kind==='adj' ? (x.amt>=0?'+':'') : '−'; const v = x.to===w.id&&x.wallet!==w.id ? (x.toAmt??x.amt) : Math.abs(x.amt);
-      return `<button class="tr-erow" data-act="tr-sel" data-id="tx" data-sub="${x.id}"><small>${fmtDate(x.d)}</small><span>${esc(x.desc||({ xfer:'Transfer', fx:'Exchange', adj:'Unknown (cash count)', inc:'Income', exp:'Expense' })[x.kind])}</span><b>${sign}${fmtNum(v)}</b></button>`; }).join('') || '<p class="empty-note">No movements yet.</p>'}</div>
+    <h3 class="dh">Latest</h3><div class="tr-elist">${txs.map(x=>{ const sign = x.kind==='inc'||x.to===w.id&&x.wallet!==w.id ? '+' : x.kind==='adj'||x.kind==='debt' ? (x.amt>=0?'+':'−') : '−'; const v = x.to===w.id&&x.wallet!==w.id ? (x.toAmt??x.amt) : Math.abs(x.amt);
+      return `<button class="tr-erow" data-act="tr-sel" data-id="tx" data-sub="${x.id}"><small>${fmtDate(x.d)}</small><span>${esc(x.desc||({ xfer:'Transfer', fx:'Exchange', adj:'Unknown (cash count)', inc:'Income', exp:'Expense', debt:'Debt' })[x.kind])}</span><b>${sign}${fmtNum(v)}</b></button>`; }).join('') || '<p class="empty-note">No movements yet.</p>'}</div>
     <div class="tr-foot"><button class="btn sm danger" data-act="tr-wal-del" data-id="${w.id}">${IC.trash}Delete wallet</button></div></div>`; }
 
 /* ----- creating things ----- */
@@ -3963,7 +4059,8 @@ function trStart(name, cur){
 }
 function trAddExpense(b, text, walletId, day){
   const pm=parseMoney(text); if(!pm) return null; const w=TWAL(walletId) || TR().wallets.find(x=>x.b===b.id);
-  const x={ id:uid(), b:b.id, kind:'exp', d:day||today(), at:now(), amt:pm.amt, cur:pm.cur || w?.cur || TR().last[b.id]?.cur || b.cur, wallet:w?.id||'', desc:pm.desc, parts:[], comment:'', html:'', photos:[], tags:[], who:'' };
+  const tags=[...pm.desc.matchAll(/(?:^|\s)#([\p{L}\p{N}_-]+)/gu)].map(m=>tagOf(m[1])), desc=pm.desc.replace(/(?:^|\s)#[\p{L}\p{N}_-]+/gu,'').trim(), ev=b.evActive&&TEVT(b.evActive); if(ev && !tags.includes(ev.tag)) tags.push(ev.tag);
+  const x={ id:uid(), b:b.id, kind:'exp', d:day||today(), at:now(), amt:pm.amt, cur:pm.cur || w?.cur || TR().last[b.id]?.cur || b.cur, wallet:w?.id||'', desc, parts:[], comment:'', html:'', photos:[], tags:[...new Set(tags)], who:'' };
   setTxRate(x); TR().tx.push(x); TR().last[b.id]={ wallet:x.wallet, cur:x.cur }; return x;
 }
 function trAssign(xid, catId){ const x=TX(xid), c=TCAT(catId); if(!x||!c) return; const r=partsOf(x).rest; if(r<=0) return; const same=x.parts.find(p=>p.cat===catId); if(same) same.amt+=r; else x.parts.push({ cat:catId, amt:r }); }
@@ -3980,7 +4077,9 @@ function trMoveDlg(kind, from){ const b=trB(), ws=TR().wallets.filter(w=>w.b===b
     <form data-form="tr-move-go" data-id="${kind}" class="tr-dform">
       <label class="tr-f">From<select class="field" name="f">${walOpts(b,f)}</select></label><label class="tr-f">Amount<input class="field" name="a" required autocomplete="off" placeholder="1000"></label>
       <label class="tr-f">To<select class="field" name="t">${walOpts(b,t)}</select></label>${kind==='fx'?`<label class="tr-f">Received<input class="field" name="r" required autocomplete="off" placeholder="24.10"></label>`:''}
-      <label class="tr-f">Date<input class="field" type="date" name="d" value="${today()}"></label><label class="tr-f">Comment<input class="field" name="c" autocomplete="off"></label>
+      <label class="tr-f">Fee, if any (in the “From” wallet’s currency)<input class="field" name="fee" autocomplete="off" placeholder="0"></label><label class="tr-f">Date<input class="field" type="date" name="d" value="${today()}"></label>
+      <label class="tr-f" style="grid-column:1/-1">Comment<input class="field" name="c" autocomplete="off"></label>
+      <p class="hint">A fee comes out of the “From” wallet on top of the amount and is saved as an expense in “Bank fees”.</p>
       <div class="dlg-foot"><span class="sum"></span><button type="button" class="btn" data-act="dlg-close">Cancel</button><button class="btn soul">${kind==='fx'?'Exchange':'Transfer'}</button></div></form>`); }
 function trCountDlg(wid){ const b=trB(), ws=TR().wallets.filter(w=>w.b===b.id), w=TWAL(wid)||ws.find(x=>/cash|готів/i.test(x.name))||ws[0]; if(!w) return;
   trDlg(`<h2>Count cash</h2><p class="hint" style="margin-top:6px">Count what is really there. If it differs from what the app expects, the difference is saved as an “Unknown” entry with today’s date, so the balance matches again.</p>
@@ -4013,22 +4112,23 @@ function trSettingsDlg(){ const b=trB(); if(!b) return;
       <button class="sflag" data-act="tr-zero" aria-pressed="${b.zero}"><span class="box ${b.zero?'on':''}">${PX.check}</span>Assign every unit of income to a category (zero-based budgeting)</button></div>
     <div class="dlg-foot"><button class="btn sm danger" data-act="tr-budget-del">${IC.trash}Delete this budget</button><span class="sum"></span><button class="btn" data-act="dlg-close">Done</button></div>`); }
 function trCsv(b, all){ const m=trMonth(), q=s=>`"${String(s??'').replace(/"/g,'""')}"`, rows=['Date,Budget,Type,Description,Section,Category,Amount,Currency,Amount in '+b.cur+',Rate,Rate date,Rate source,Wallet,Who paid,Tags,Comment'];
-  TR().tx.filter(x=>x.b===b.id && (all || inMonth(x,m))).sort((a,c)=>a.d<c.d?-1:1).forEach(x=>{ const w=TWAL(x.wallet)?.name||'', base=[x.d,b.name,x.kind==='exp'?'expense':x.kind==='inc'?'income':x.kind==='fx'?'exchange':x.kind==='xfer'?'transfer':'cash count',x.desc||''];
+  TR().tx.filter(x=>x.b===b.id && (all || inMonth(x,m))).sort((a,c)=>a.d<c.d?-1:1).forEach(x=>{ const w=TWAL(x.wallet)?.name||'', base=[x.d,b.name,({ exp:'expense', inc:'income', fx:'exchange', xfer:'transfer', adj:'cash count', goal:'savings goal', debt:'debt' })[x.kind]||x.kind,x.desc||''];
     const line=(sec,cat,amt)=>{ const v=inMain(x,amt); rows.push([...base.map(q), q(sec), q(cat), (amt/100).toFixed(2), x.cur, v==null?'':(v/100).toFixed(2), x.rate?x.rate.v.toFixed(6):'', x.rate?.d||'', q(x.rate?.src||''), q(w), q(x.who||''), q(x.tags.join(' ')), q(x.comment||'')].join(',')); };
     if(x.kind==='exp'){ x.parts.forEach(p=>{ const c=TCAT(p.cat); line(TSEC(c?.sec)?.name||'', c?.name||'', p.amt); }); const r=partsOf(x).rest; if(r>0) line('','(not sorted)',r); }
+    else if(x.kind==='goal') line('Savings goals', TGOAL(x.goal)?.name||'', x.amt);
     else line('','',x.amt); });
   return rows.join('\n')+'\n'; }
 function trJson(b, all){ const m=trMonth(), t=TR(); return JSON.stringify({ app:'Taskromancer', kind:'treasury', exported:new Date().toISOString(), month:all?null:m,
   budget:b, sections:t.sections.filter(s=>s.b===b.id), categories:t.cats.filter(c=>c.b===b.id), wallets:t.wallets.filter(w=>w.b===b.id),
-  months:Object.fromEntries(Object.entries(t.months).filter(([k])=>k.startsWith(b.id+'|') && (all || k.endsWith('|'+m)))), transactions:t.tx.filter(x=>x.b===b.id && (all || inMonth(x,m))) }, null, 1); }
+  months:Object.fromEntries(Object.entries(t.months).filter(([k])=>k.startsWith(b.id+'|') && (all || k.endsWith('|'+m)))), transactions:t.tx.filter(x=>x.b===b.id && (all || inMonth(x,m))), goals:t.goals.filter(x=>x.b===b.id), debts:t.debts.filter(x=>x.b===b.id), wishlist:t.wish.filter(x=>x.b===b.id), regularPayments:t.recur.filter(x=>x.b===b.id), events:t.events.filter(x=>x.b===b.id) }, null, 1); }
 
 /* ----- actions, forms, field edits ----- */
 const amtIn = v => { const n=parseNum(String(v||'').replace(/[^\d.,\s −-]/g,'')); return n==null ? null : (/^\s*[−-]/.test(v)?-n:n); };
 Object.assign(A_, {
   'tr-sub': ()=>{},
   'tr-month': (el,n)=>{ const u=TRU(); u.m = +n===0 ? today().slice(0,7) : shiftMonth(trMonth(), +n); u.sel=null; commit(); },
-  'tr-sel': (el,t,id)=>{ const u=TRU(); u.sel = u.sel?.id===id ? null : { t, id }; renderBoard(); },
-  'tr-sel-close': ()=>{ TRU().sel=null; renderBoard(); },
+  'tr-sel': (el,t,id)=>{ const u=TRU(); trEndSplit(id); u.sel = u.sel?.id===id ? null : { t, id }; save(); renderBoard(); },
+  'tr-sel-close': ()=>{ trEndSplit(); TRU().sel=null; save(); renderBoard(); },
   'tr-sec-view': (el,id)=>{ TRU().sec=id||''; renderBoard(); },
   'tr-cols': (el,v)=>{ const b=trB(); if(b){ b.cols=v; commit(); } },
   'tr-sec-color': (el,id,c)=>{ const s=TSEC(id); if(s){ s.color=c; commit(); } },
@@ -4041,8 +4141,8 @@ Object.assign(A_, {
     if(n && !other){ toast('Make another section first: its categories need a home'); return; } if(!arm(el, n?`Delete? ${n} categor${n>1?'ies move':'y moves'}`:'Delete?')) return;
     TR().cats.forEach(c=>{ if(c.sec===id) c.sec=other.id; }); TR().sections=TR().sections.filter(x=>x.id!==id); TRU().sel=null; commit(); toast('Section deleted. Ctrl+Z brings it back', true); },
   'tr-cat-del': (el,id)=>{ const c=TCAT(id); if(!c) return; const used=TR().tx.filter(x=>x.parts.some(p=>p.cat===id)).length; if(!arm(el, used?`Delete? ${used} expense${used>1?'s go':' goes'} back to the purse`:'Delete?')) return;
-    TR().tx.forEach(x=>{ x.parts=x.parts.filter(p=>p.cat!==id); }); TR().cats=TR().cats.filter(x=>x.id!==id); TRU().sel=null; commit(); toast('Category deleted. Ctrl+Z brings it back', true); },
-  'tr-tx-del': (el,id)=>{ if(!arm(el,'Delete?')) return; TR().tx=TR().tx.filter(x=>x.id!==id); TRU().sel=null; commit(); toast('Deleted. Ctrl+Z brings it back', true); },
+    TR().tx.forEach(x=>{ x.parts=x.parts.filter(p=>p.cat!==id); }); TR().recur.forEach(r=>{ if(r.cat===id) r.cat=''; }); TR().cats=TR().cats.filter(x=>x.id!==id); TRU().sel=null; commit(); toast('Category deleted. Ctrl+Z brings it back', true); },
+  'tr-tx-del': (el,id)=>{ const fee=TR().tx.some(x=>x.link===id); if(!arm(el, fee?'Delete, with its fee?':'Delete?')) return; trDeleteTx(id); TRU().sel=null; commit(); toast('Deleted. Ctrl+Z brings it back', true); },
   'tr-part-del': (el,id,i)=>{ const x=TX(id); if(!x) return; x.parts.splice(+i,1); commit(); },
   'tr-photo-pick': (el,id)=>{ trPhotoFor=id; $('#trFile').click(); },
   'tr-photo-del': (el,id,i)=>{ const x=TX(id); if(!x) return; x.photos.splice(+i,1); commit(); },
@@ -4061,7 +4161,7 @@ Object.assign(A_, {
   'tr-mode': (el,v)=>{ const b=trB(); b.mode=v; if(!b.curs.includes(b.cur)) b.curs.unshift(b.cur); commit(); trSettingsDlg(); },
   'tr-tithe': ()=>{ const b=trB(); b.tithe.on=!b.tithe.on; if(b.tithe.on && !TR().cats.some(c=>c.b===b.id && c.tithe)){ const s=TR().sections.find(x=>x.b===b.id); if(s) TR().cats.push({ id:uid(), b:b.id, sec:s.id, name:'Tithe', emoji:'🕊', tType:'fixed', target:0, pct:0, perCur:{}, roll:false, order:-1, tithe:true }); } commit(); trSettingsDlg(); },
   'tr-zero': ()=>{ const b=trB(); b.zero=!b.zero; commit(); trSettingsDlg(); },
-  'tr-budget-del': (el)=>{ const b=trB(); if(!arm(el,'Delete the whole budget?')) return; const t=TR(); t.budgets=t.budgets.filter(x=>x.id!==b.id); t.sections=t.sections.filter(x=>x.b!==b.id); t.cats=t.cats.filter(x=>x.b!==b.id); t.wallets=t.wallets.filter(x=>x.b!==b.id); t.tx=t.tx.filter(x=>x.b!==b.id); TRU().b=''; $('#dlg').close(); commit(); toast('Budget deleted. Ctrl+Z brings it back', true); },
+  'tr-budget-del': (el)=>{ const b=trB(); if(!arm(el,'Delete the whole budget?')) return; const t=TR(); t.budgets=t.budgets.filter(x=>x.id!==b.id); t.sections=t.sections.filter(x=>x.b!==b.id); t.cats=t.cats.filter(x=>x.b!==b.id); t.wallets=t.wallets.filter(x=>x.b!==b.id); t.tx=t.tx.filter(x=>x.b!==b.id); ['goals','debts','wish','recur','events'].forEach(k=>{ t[k]=t[k].filter(x=>x.b!==b.id); }); TRU().b=''; $('#dlg').close(); commit(); toast('Budget deleted. Ctrl+Z brings it back', true); },
 });
 Object.assign(FORMS, {
   'tr-budget-add': f=>{ trStart((f.elements.n.value||'').trim()||'Budget', f.elements.c.value||'UAH'); $('#dlg').open && $('#dlg').close(); commit(); },
@@ -4074,7 +4174,10 @@ Object.assign(FORMS, {
   'tr-move-go': f=>{ const b=trB(), kind=f.dataset.id, fw=TWAL(f.elements.f.value), tw=TWAL(f.elements.t.value), a=amtIn(f.elements.a.value);
     if(!fw||!tw||fw===tw){ toast('Pick two different wallets'); return; } if(!a||a<=0){ toast('Type the amount'); return; }
     let toAmt=a; if(kind==='fx'){ toAmt=amtIn(f.elements.r.value); if(!toAmt||toAmt<=0){ toast('Type how much you received'); return; } } else if(fw.cur!==tw.cur){ toast('Different currencies: use Exchange'); return; }
-    TR().tx.push({ id:uid(), b:b.id, kind, d:f.elements.d.value||today(), at:now(), amt:a, cur:fw.cur, wallet:fw.id, to:tw.id, toAmt, toCur:tw.cur, desc:kind==='fx'?`${fw.cur} → ${tw.cur}`:'Transfer', comment:f.elements.c.value||'', parts:[], photos:[], tags:[], html:'' }); $('#dlg').close(); commit(); toast(kind==='fx'?`Exchanged at ${(toAmt/a).toFixed(4)}`:'Transferred', true); },
+    const fee=amtIn(f.elements.fee?.value||''); if(fee!=null && fee<0){ toast('The fee can’t be negative'); return; }
+    const mv={ id:uid(), b:b.id, kind, d:f.elements.d.value||today(), at:now(), amt:a, cur:fw.cur, wallet:fw.id, to:tw.id, toAmt, toCur:tw.cur, desc:kind==='fx'?`${fw.cur} → ${tw.cur}`:'Transfer', comment:f.elements.c.value||'', parts:[], photos:[], tags:[], html:'' }; TR().tx.push(mv);
+    if(fee>0){ const c=feeCat(b), x=trNewTx(b,{ kind:'exp', d:mv.d, amt:fee, cur:fw.cur, wallet:fw.id, desc:`Fee: ${kind==='fx'?'exchange':'transfer'} ${fw.name} → ${tw.name}`, parts:[{ cat:c.id, amt:fee }], link:mv.id, who:'' }); setTxRate(x); TR().tx.push(x); }
+    $('#dlg').close(); commit(); toast((kind==='fx'?`Exchanged at ${(toAmt/a).toFixed(4)}`:'Transferred')+(fee>0?`, fee ${fmtMoney(fee,fw.cur)}`:''), true); },
   'tr-count-go': f=>{ const b=trB(), w=TWAL(f.elements.w.value), a=amtIn(f.elements.a.value); if(!w||a==null){ toast('Type what you counted'); return; }
     const diff=a-walletBalance(w); if(diff) TR().tx.push({ id:uid(), b:b.id, kind:'adj', d:today(), at:now(), amt:diff, cur:w.cur, wallet:w.id, desc:'Unknown (cash count)', comment:'', parts:[], photos:[], tags:[], html:'' });
     w.recon.push({ d:today(), at:now(), counted:a, diff }); if($('#dlg').dataset.mode==='tr' && /Close /.test($('#dlgBody h2')?.textContent||'')) {} commit(); trCloseOrShut(); toast(diff?`Counted. ${fmtMoney(diff,w.cur)} saved as “Unknown”`:'Counted, it matches', true); },
@@ -4083,6 +4186,7 @@ function trCloseOrShut(){ $('#dlg').close(); }
 let trPhotoFor=null;
 // field edits inside the treasury (called from onChange, which makes them one undo step)
 function trChange(el){ const d=el.dataset;
+  if(trChange2(el)) return true;
   if(d.trbudget!==undefined){ if(el.value==='__new'){ trDlg(`<h2>New budget</h2><p class="hint" style="margin-top:6px">A separate budget with its own sections, categories and wallets (for example “Family”).</p><form class="inline" data-form="tr-budget-add"><input class="field" name="n" placeholder="Family" required autocomplete="off"><select class="field" name="c">${CURS.map(c=>`<option ${c===(trB()?.cur||'UAH')?'selected':''}>${c}</option>`).join('')}</select><button class="btn soul">Create</button></form>`); el.value=trB()?.id; return true; } TRU().b=el.value; TRU().sel=null; commit(); return true; }
   if(d.trx!==undefined){ const x=TX(d.id); if(!x) return true; const f=d.trx, v=el.value;
     if(f==='amt'){ const a=amtIn(v); if(a==null||a<=0){ el.value=fmtNum(x.amt); return true; } const old=x.amt; x.amt=a; if(x.parts.length===1 && x.parts[0].amt===old) x.parts[0].amt=a; }
@@ -4117,17 +4221,360 @@ function trDropTarget(kind, id, node){
   return null; }
 function trDrop(t, id, e){
   if(t.type==='tr-give'){ trAssign(id, t.id); commit(); const c=TCAT(t.id); toast(`→ ${c?.name||''}`, true); return true; }
-  if(t.type==='tr-split'){ const x=TX(t.id), c=TCAT(id); if(!x||!c) return true; const r=partsOf(x).rest; if(!x.parts.length){ x.parts.push({ cat:c.id, amt:r }); } else x.parts.push({ cat:c.id, amt:r });
-    TRU().sel={ t:'tx', id:x.id }; commit(); toast(x.parts.length>1?'Split: set the amounts on the right':'Put into '+c.name+'. Drop another category to split', true); return true; }
+  if(t.type==='tr-split'){ const x=TX(t.id), c=TCAT(id); if(!x||!c) return true; if(x.parts.some(p=>p.cat===c.id)){ toast(`${c.name} is already in this split`); return true; }
+    trEndSplit(x.id); if(!x.splitting && x.parts.length && partsOf(x).rest>0){ x.parts.push({ cat:c.id, amt:partsOf(x).rest }); } else { x.parts.push({ cat:c.id, amt:0 }); trEven(x); } x.splitting=true;
+    TRU().sel={ t:'tx', id:x.id }; commit(); toast(x.parts.length>1?`Split between ${x.parts.length}. Drop more, adjust on the right, then Done`:`${c.name}. Drop more categories onto the chip to split, or press Done`, true); return true; }
   if(t.type==='tr-secsort'){ const r=t.el.getBoundingClientRect(), before=e.clientY<r.top+r.height/2, ss=TR().sections, a=TSEC(id); ss.splice(ss.indexOf(a),1); ss.splice(ss.indexOf(TSEC(t.id))+(before?0:1),0,a); commit(); return true; }
   return false; }
 // paste a photo while an expense is open (outside text fields) → receipt
-document.addEventListener('paste', e=>{ if(state.ui.tab!=='treasury') return; const s=TRU().sel; if(!s || s.t!=='tx' || e.target.closest?.('input,textarea,select,.rich')) return;
-  const files=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!files.length) return; e.preventDefault(); e.stopImmediatePropagation(); trAddPhotos(s.id, files); }, true);
+document.addEventListener('paste', e=>{ if(state.ui.tab!=='treasury') return; const s=TRU().sel; if(!s || (s.t!=='tx' && s.t!=='wish') || e.target.closest?.('input,textarea,select,.rich')) return;
+  const files=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!files.length) return; e.preventDefault(); e.stopImmediatePropagation(); s.t==='wish' ? trWishImage(s.id, files) : trAddPhotos(s.id, files); }, true);
 document.addEventListener('dragover', e=>{ if(!dragging && e.target.closest?.('.tr-photos') && e.dataTransfer?.types?.includes('Files')){ e.preventDefault(); e.target.closest('.tr-photos').classList.add('drop-hi'); } });
-document.addEventListener('drop', e=>{ const ph=e.target.closest?.('.tr-photos'); if(!ph || dragging) return; const files=[...(e.dataTransfer?.files||[])]; if(!files.length) return; e.preventDefault(); e.stopImmediatePropagation(); trAddPhotos(ph.dataset.trphotos, files); }, true);
+document.addEventListener('drop', e=>{ const ph=e.target.closest?.('.tr-photos'); if(!ph || dragging) return; const files=[...(e.dataTransfer?.files||[])]; if(!files.length) return; e.preventDefault(); e.stopImmediatePropagation(); const k=ph.dataset.trphotos; k.startsWith('wish:') ? trWishImage(k.slice(5), files) : trAddPhotos(k, files); }, true);
 
-$('#trFile').addEventListener('change', e=>{ const f=[...e.target.files]; e.target.value=''; if(f.length && trPhotoFor) trAddPhotos(trPhotoFor, f); });
+/* ================= treasury: release 2 (goals, debts, wishlist, regular payments, events) ================= */
+const TGOAL = id => TR().goals.find(g=>g.id===id);
+const TDEBT = id => TR().debts.find(d=>d.id===id);
+const TWISH = id => TR().wish.find(w=>w.id===id);
+const TREC = id => TR().recur.find(r=>r.id===id);
+const TEVT = id => TR().events.find(e=>e.id===id);
+const DAYMS = 864e5;
+const isoMs = d => { const [y,m,dd]=String(d).split('-').map(Number); return new Date(y,(m||1)-1,dd||1).getTime(); };
+const daysBetween = (a,b) => Math.round((isoMs(b)-isoMs(a))/DAYMS);
+const monthsBetween = (a,b) => { const [y1,m1]=a.split('-').map(Number), [y2,m2]=b.split('-').map(Number); return (y2-y1)*12+(m2-m1); };
+const nm = o => esc((o.emoji?o.emoji+' ':'')+(o.name||o.who||''));
+const tagOf = s => String(s||'').toLowerCase().trim().replace(/^#/,'').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40);
+// an amount in another currency at the latest known rate: for plans and totals only, never stored
+function conv(amt, from, to, day){ if(!amt || from===to) return amt; const r=rateFor(from,to,day||today()); if(!r){ ensureRates(day||today(),[from,to]); return null; } return Math.round(amt*r.v); }
+const trCloseX = `<button class="ib" data-act="tr-sel-close" aria-label="Close">${IC.x}</button>`;
+const subFlag = (act, id, on, label) => `<button class="sflag" data-act="${act}" data-id="${id}" aria-pressed="${!!on}"><span class="box ${on?'on':''}">${PX.check}</span>${label}</button>`;
+const walOpts0 = (b, sel, none) => `<option value="">${none||'— no wallet —'}</option>`+walOpts(b, sel);
+
+/* ----- the bank fee category (made on first use) ----- */
+function feeCat(b){ let c=TR().cats.find(x=>x.b===b.id && x.fee); if(c) return c;
+  const s=TR().sections.find(x=>x.b===b.id && /bill/i.test(x.name)) || TR().sections.find(x=>x.b===b.id);
+  c={ id:uid(), b:b.id, sec:s?.id||'', name:'Bank fees', emoji:'🏦', tType:'fixed', target:0, pct:0, perCur:{}, roll:false, order:TR().cats.length, fee:true }; TR().cats.push(c); return c; }
+
+/* ----- splitting a chip by dropping several categories on it ----- */
+function trEven(x){ const n=x.parts.length; if(!n) return; const each=Math.floor(x.amt/n/100)*100 || Math.floor(x.amt/n); x.parts.forEach(p=>p.amt=each); x.parts[0].amt+=x.amt-each*n; }
+function trEndSplit(exceptId){ TR().tx.forEach(x=>{ if(x.splitting && x.id!==exceptId) delete x.splitting; }); }
+
+/* ----- goals: savings jars ----- */
+// a contribution is a tx {kind:'goal', goal, amt (+ in, − out), cur, wallet}: the money stays in that wallet, but leaves the month's budget
+const goalTx = g => TR().tx.filter(x=>x.kind==='goal' && x.goal===g.id);
+function inGoal(x, g){ if(x.cur===g.cur) return x.amt; if(!x.grate?.v) return null; return Math.round(x.amt*x.grate.v); }
+function setGoalRate(x){ const g=TGOAL(x.goal); if(!g || x.cur===g.cur){ x.grate=null; return; } if(x.grate?.src==='manual') return; x.grate=rateFor(x.cur,g.cur,x.d); ensureRates(x.d,[x.cur,g.cur]); }
+function goalInfo(g, m){
+  m=m||today().slice(0,7); const td=today(), txs=goalTx(g); let saved=0, before=0, thisMonth=0, missing=0; const byWal={};
+  txs.forEach(x=>{ const v=inGoal(x,g); if(v==null){ missing++; return; } saved+=v; byWal[x.wallet||'']=(byWal[x.wallet||'']||0)+v; if(x.d.slice(0,7)<m) before+=v; if(inMonth(x,m)) thisMonth+=v; });
+  const left=Math.max(0,g.target-saved), monthsLeft = g.date ? Math.max(1, monthsBetween(m, g.date.slice(0,7))+1) : 0;
+  const need = g.date ? Math.max(0, Math.ceil((g.target-before)/monthsLeft/100)*100) : 0, plan = g.monthly || need;
+  let status='';
+  if(g.target && saved>=g.target) status='reached';
+  else if(g.date){ if(td>g.date) status='past the date'; else { const start=g.start||td, total=Math.max(1,daysBetween(start,g.date)), gone=clamp(daysBetween(start,td),0,total), expect=g.target*gone/total; status = saved>expect*1.05+100 ? 'ahead' : saved>=expect*0.95 ? 'on track' : 'behind'; } }
+  const last3=[1,2,3].map(i=>shiftMonth(td.slice(0,7),-i)).map(mm=>txs.filter(x=>inMonth(x,mm)).reduce((a,x)=>a+(inGoal(x,g)||0),0)).reduce((a,v)=>a+v,0)/3;
+  const pace = last3>0 ? last3 : plan; const projected = status!=='reached' && left>0 && pace>0 ? shiftMonth(td.slice(0,7), Math.ceil(left/pace)) : '';
+  return { saved, left, need, plan, status, projected, byWal, missing, thisMonth, pct: g.target ? Math.min(100, Math.max(0,saved)/g.target*100) : 0 };
+}
+const stCls = s => s==='behind'||s==='past the date' ? 'warn' : s==='reached'||s==='ahead' ? 'good' : '';
+function trGoalRows(b,m,C){
+  const gs=C.goals||[]; if(!gs.length) return '';
+  return `<div class="tr-sec" style="--sc:#bba5ff"><div class="tr-sech"><span class="tr-secn">🏺 Savings goals</span>${b.mode==='main'?`<span class="tr-sect">${fmtMoney(gs.reduce((a,g)=>a+(C.gS[g.id]||0),0),b.cur)} <small>of ${fmtMoney(gs.reduce((a,g)=>a+(C.gT[g.id]||0),0),b.cur)}</small></span>`:''}<button class="btn sm" data-act="tr-sub" data-id="goals">Open goals</button></div>
+    ${gs.map(g=>{ const sel=TRU().sel?.id===g.id;
+      if(b.mode==='per'){ const gi=goalInfo(g,m); return `<div class="tr-row ${sel?'sel':''}" data-act="tr-sel" data-id="goal" data-sub="${g.id}" style="--cc:${g.color||'#bba5ff'}"><span class="tr-cn">${nm(g)}</span><span class="tr-bar ${barCls(gi.thisMonth,gi.plan)}"><i style="width:${gi.plan?Math.min(100,gi.thisMonth/gi.plan*100):0}%"></i></span><b class="tr-v">${fmtNum(gi.thisMonth)}</b><span class="tr-v dim">${fmtNum(gi.plan)}</span><span class="tr-v">${g.cur}</span></div>`; }
+      const s=C.gS[g.id]||0, t=C.gT[g.id]||0; return `<div class="tr-row ${sel?'sel':''}" data-act="tr-sel" data-id="goal" data-sub="${g.id}" style="--cc:${g.color||'#bba5ff'}" title="Put money aside for this goal this month">
+        <span class="tr-cn">${nm(g)}</span><span class="tr-bar ${s>=t&&t?'ok':s?'near':''}"><i style="width:${t?Math.min(100,s/t*100):s?100:0}%"></i></span><b class="tr-v">${fmtNum(s)}</b><span class="tr-v dim">${fmtNum(t)}</span><span class="tr-v ${t-s<0?'':''}">${fmtNum(Math.max(0,t-s))}</span></div>`; }).join('')}</div>`;
+}
+function viewGoals(b){
+  const gs=TR().goals.filter(g=>g.b===b.id), wals=TR().wallets.filter(w=>w.b===b.id);
+  gs.forEach(g=>goalTx(g).forEach(x=>{ if(x.cur!==g.cur && (!x.grate || x.grate.approx) && x.grate?.src!=='manual') setGoalRate(x); }));
+  return `<div class="plate"><h2>Goals</h2><span class="right"><span class="sub">money you put aside; each month’s planned share is part of the budget plan</span></span></div>
+    <form class="tr-newrow" data-form="tr-goal-add"><input class="field" name="n" placeholder="Goal name, e.g. Emergency fund" required autocomplete="off"><input class="field tr-amt" name="a" placeholder="Target" autocomplete="off"><select class="field" name="c">${curOpts(b.cur)}</select><input class="field" type="date" name="d" title="Reach it by (optional)"><button class="btn soul">${IC.plus}Goal</button></form>
+    <div class="tr-cards">${gs.map(g=>{ const gi=goalInfo(g), sel=TRU().sel?.id===g.id;
+      return `<div class="tr-card ${sel?'sel':''}" style="--gc:${g.color||'#bba5ff'}" data-act="tr-sel" data-id="goal" data-sub="${g.id}">
+        <div class="tr-ch"><b>${nm(g)}</b>${gi.status?`<span class="tr-st ${stCls(gi.status)}">${gi.status}</span>`:''}</div>
+        <div class="tr-big"><b>${fmtMoney(gi.saved,g.cur)}</b> <small>of ${fmtMoney(g.target,g.cur)}</small></div>
+        <span class="tr-bar ${gi.status==='reached'?'ok':''} tr-gbar"><i style="width:${gi.pct}%;background:var(--gc)"></i></span>
+        <div class="tr-cl">${gi.left?`${fmtMoney(gi.left,g.cur)} to go`:'All collected 🎉'}${g.date?` · by ${fmtDate(g.date)}`:''}</div>
+        ${gi.left?`<div class="tr-cl">Monthly: <b>${fmtMoney(gi.plan,g.cur)}</b>${g.monthly&&gi.need&&gi.need!==g.monthly?` <small>(needed ${fmtMoney(gi.need,g.cur)})</small>`:''}${gi.projected?` · at this pace: ${monthLabel(gi.projected)}`:''}</div>`:''}
+        ${Object.keys(gi.byWal).length?`<div class="tr-wchips">${Object.entries(gi.byWal).filter(([,v])=>v).map(([wid,v])=>{ const w=TWAL(wid); return `<span class="tr-wchip" style="--wc:${w?.color||'#9aa3b8'}">${w?nm(w):'no wallet'} <b>${fmtNum(v)}</b></span>`; }).join('')}</div>`:''}
+        ${gi.missing?`<div class="tr-cl warn">${gi.missing} amount(s) wait for an exchange rate</div>`:''}
+        <div class="tr-cbtn"><button class="btn sm soul" data-act="tr-goal-money" data-id="${g.id}" data-sub="1">${IC.plus}Add money</button><button class="btn sm" data-act="tr-goal-money" data-id="${g.id}" data-sub="-1">Take out</button></div></div>`; }).join('') || `<p class="empty-note">No goals yet. An emergency fund, a new laptop, a trip: give it a target and, if you like, a date. The app works out how much to put aside each month and adds it to the month’s plan.</p>`}</div>
+    ${wals.length?'':'<p class="hint">Tip: make a wallet for the place where the savings really are (a savings card, a jar of cash).</p>'}`;
+}
+function trGoalDetail(b,g){ const gi=goalInfo(g), txs=goalTx(g).sort((a,c)=>a.d<c.d?1:-1);
+  return `<div class="tr-det"><div class="tr-dh"><b>${nm(g)}</b>${trCloseX}</div>
+    <div class="tr-grid2"><label class="tr-f">Name<input class="field" data-trg="name" data-id="${g.id}" value="${esc(g.name)}"></label><label class="tr-f">Icon<input class="field" data-trg="emoji" data-id="${g.id}" value="${esc(g.emoji||'')}"></label></div>
+    <div class="tr-grid2"><label class="tr-f">Target<input class="field tr-amt" data-trg="target" data-id="${g.id}" value="${fmtNum(g.target)}"></label><label class="tr-f">Currency<select class="field" data-trg="cur" data-id="${g.id}">${curOpts(g.cur)}</select></label></div>
+    <div class="tr-grid2"><label class="tr-f">Reach it by<input class="field" type="date" data-trg="date" data-id="${g.id}" value="${g.date||''}"></label><label class="tr-f">Put aside monthly<input class="field tr-amt" data-trg="monthly" data-id="${g.id}" value="${g.monthly?fmtNum(g.monthly):''}" placeholder="${gi.need?fmtNum(gi.need)+' needed':'optional'}"></label></div>
+    <p class="hint">${g.date?`To make it by ${fmtDate(g.date)} you need about <b>${fmtMoney(gi.need,g.cur)}</b> a month.`:'Without a date, the monthly amount you type is what goes into the plan.'} The planned amount appears in the Budget tab under “Savings goals”.</p>
+    <div class="tr-f"><span class="lbl">Colour</span><div class="swatches">${TR_COLS.map(k=>`<button data-act="tr-goal-color" data-id="${g.id}" data-sub="${k}" style="background:${k}" aria-pressed="${g.color===k}" aria-label="Colour"></button>`).join('')}</div></div>
+    <label class="tr-f">Note<textarea class="field" rows="2" data-trg="note" data-id="${g.id}">${esc(g.note||'')}</textarea></label>
+    <div class="dlg-row"><button class="btn sm soul" data-act="tr-goal-money" data-id="${g.id}" data-sub="1">${IC.plus}Add money</button><button class="btn sm" data-act="tr-goal-money" data-id="${g.id}" data-sub="-1">Take out</button></div>
+    <h3 class="dh">History</h3><div class="tr-elist">${txs.map(x=>`<button class="tr-erow" data-act="tr-sel" data-id="tx" data-sub="${x.id}"><small>${fmtDate(x.d)}</small><span>${x.amt>0?'in':'out'}${TWAL(x.wallet)?' · '+nm(TWAL(x.wallet)):''}${x.comment?`<em>💬 ${esc(x.comment)}</em>`:''}</span><b class="${x.amt<0?'neg':''}">${x.amt>0?'+':''}${fmtMoney(x.amt,x.cur)}</b></button>`).join('') || '<p class="empty-note">Nothing put aside yet.</p>'}</div>
+    <div class="tr-foot"><button class="btn sm danger" data-act="tr-goal-del" data-id="${g.id}">${IC.trash}Delete goal</button></div></div>`; }
+function trGoalMoneyDlg(gid, sign){ const b=trB(), g=TGOAL(gid); if(!g) return; const gi=goalInfo(g), def=sign>0 ? Math.max(0, Math.min(gi.left, gi.plan-gi.thisMonth)) : 0;
+  const lastW=goalTx(g).slice(-1)[0]?.wallet || TR().wallets.find(w=>w.b===b.id && w.cur===g.cur)?.id || '';
+  trDlg(`<h2>${sign>0?'Add money to':'Take money from'} ${nm(g)}</h2><p class="hint" style="margin-top:6px">${sign>0?'The money stays in the wallet you pick; it is counted as put aside for this goal and leaves this month’s spending money.':'Taking money out gives it back to this month’s budget.'}</p>
+    <form data-form="tr-goal-money-go" data-id="${g.id}" data-sub="${sign}" class="tr-dform">
+      <label class="tr-f">Amount<input class="field" name="a" required autocomplete="off" value="${def?fmtNum(def):''}" autofocus></label><label class="tr-f">Currency<select class="field" name="c">${curOpts(g.cur)}</select></label>
+      <label class="tr-f">Where the money is<select class="field" name="w">${walOpts0(b,lastW)}</select></label><label class="tr-f">Date<input class="field" type="date" name="d" value="${today()}"></label>
+      <label class="tr-f" style="grid-column:1/-1">Comment<input class="field" name="cm" autocomplete="off"></label>
+      <div class="dlg-foot"><span class="sum"></span><button type="button" class="btn" data-act="dlg-close">Cancel</button><button class="btn soul">${sign>0?'Add':'Take out'}</button></div></form>`); }
+
+/* ----- debts, both ways, money or an item ----- */
+const debtLeft = d => d.kind==='item' ? (d.closed?0:1) : d.amt - d.pays.reduce((a,p)=>a+p.amt,0);
+function dueLabel(due){ if(!due) return ''; const n=daysBetween(today(),due); return n<0 ? `${-n} day${n<-1?'s':''} past the date` : n===0 ? 'due today' : n<=7 ? `due in ${n} day${n>1?'s':''}` : `due ${fmtDate(due)}`; }
+const debtSoon = d => !d.closed && d.remind!==false && d.due && daysBetween(today(),d.due)<=3;
+function trDueLine(b){ const ds=TR().debts.filter(d=>d.b===b.id && debtSoon(d)); if(!ds.length) return '';
+  return `<div class="tr-sline tr-soon">⏰ ${ds.map(d=>`<button class="linkish" data-act="tr-open" data-id="debts" data-sub="debt:${d.id}">${d.dir==='owe'?'You owe':'Owed to you by'} ${esc(d.who)}: ${d.kind==='item'?esc(d.item):fmtMoney(debtLeft(d),d.cur)}, ${dueLabel(d.due)}</button>`).join(' · ')}</div>`; }
+function viewDebts(b){
+  const ds=TR().debts.filter(d=>d.b===b.id), open=ds.filter(d=>!d.closed), shut=ds.filter(d=>d.closed);
+  const sum=dir=>{ const o={}; open.filter(d=>d.dir===dir && d.kind!=='item').forEach(d=>o[d.cur]=(o[d.cur]||0)+debtLeft(d)); return Object.entries(o).map(([c,v])=>fmtMoney(v,c)).join(' · ')||'—'; };
+  const card=d=>{ const left=debtLeft(d), paid=d.kind==='item'?0:d.amt-left, soon=debtSoon(d);
+    return `<div class="tr-card tr-debt ${TRU().sel?.id===d.id?'sel':''} ${d.closed?'done':''}" data-act="tr-sel" data-id="debt" data-sub="${d.id}">
+      <div class="tr-ch"><b>${esc(d.who||'?')}</b>${d.due&&!d.closed?`<span class="tr-st ${soon?'warn':''}">${dueLabel(d.due)}</span>`:''}${d.closed?'<span class="tr-st good">settled</span>':''}</div>
+      ${d.kind==='item'?`<div class="tr-big">📦 ${esc(d.item||'an item')}</div>`:`<div class="tr-big"><b>${fmtMoney(left,d.cur)}</b>${paid?` <small>of ${fmtMoney(d.amt,d.cur)}</small>`:''}</div>${paid?`<span class="tr-bar ok"><i style="width:${d.amt?paid/d.amt*100:0}%"></i></span>`:''}`}
+      <div class="tr-cl">since ${fmtDate(d.d)}${d.note?` · ${esc(d.note)}`:''}</div>
+      ${d.closed?'':`<div class="tr-cbtn">${d.kind==='item'?`<button class="btn sm" data-act="tr-debt-close" data-id="${d.id}">Returned</button>`:`<button class="btn sm soul" data-act="tr-debt-pay" data-id="${d.id}">${d.dir==='owe'?'Pay back…':'Got back…'}</button>`}</div>`}</div>`; };
+  return `<div class="plate"><h2>Debts</h2><span class="right"><span class="sub">money or things, both ways; nothing here touches the month’s budget unless you ask</span></span></div>
+    <form class="tr-newrow tr-debtform" data-form="tr-debt-add"><select class="field" name="dir" aria-label="Direction"><option value="owe">I owe</option><option value="owed">Owed to me</option></select><input class="field" name="who" placeholder="Who" required autocomplete="off"><input class="field" name="what" placeholder="5000 or 120€ or “bass guitar”" required autocomplete="off"><input class="field" type="date" name="due" title="Due date (optional)"><select class="field" name="w" title="If the money moved through a wallet">${walOpts0(b,'','no wallet')}</select><button class="btn soul">${IC.plus}Add</button></form>
+    <div class="tr-2col"><div><h3 class="dh">I owe <small>${sum('owe')}</small></h3><div class="tr-cards one">${open.filter(d=>d.dir==='owe').map(card).join('')||'<p class="empty-note">Nothing. Nice.</p>'}</div></div>
+      <div><h3 class="dh">Owed to me <small>${sum('owed')}</small></h3><div class="tr-cards one">${open.filter(d=>d.dir==='owed').map(card).join('')||'<p class="empty-note">Nobody owes you.</p>'}</div></div></div>
+    ${shut.length?`<button class="btn sm" data-act="tr-toggle" data-id="settled">${TRU().settled?'Hide':'Show'} settled (${shut.length})</button>${TRU().settled?`<div class="tr-cards">${shut.map(card).join('')}</div>`:''}`:''}`;
+}
+function trDebtDetail(b,d){ const left=debtLeft(d);
+  return `<div class="tr-det"><div class="tr-dh"><b>${d.dir==='owe'?'I owe':'Owed to me'}: ${esc(d.who)}</b>${trCloseX}</div>
+    <div class="tr-grid2"><label class="tr-f">Who<input class="field" data-trd="who" data-id="${d.id}" value="${esc(d.who)}"></label><label class="tr-f">Direction<select class="field" data-trd="dir" data-id="${d.id}"><option value="owe" ${d.dir==='owe'?'selected':''}>I owe</option><option value="owed" ${d.dir==='owed'?'selected':''}>Owed to me</option></select></label></div>
+    ${d.kind==='item'?`<label class="tr-f">Item<input class="field" data-trd="item" data-id="${d.id}" value="${esc(d.item||'')}"></label>`:
+    `<div class="tr-grid2"><label class="tr-f">Amount<input class="field tr-amt" data-trd="amt" data-id="${d.id}" value="${fmtNum(d.amt)}"></label><label class="tr-f">Currency<select class="field" data-trd="cur" data-id="${d.id}">${curOpts(d.cur)}</select></label></div><p class="hint">Left: <b>${fmtMoney(left,d.cur)}</b></p>`}
+    <div class="tr-grid2"><label class="tr-f">Since<input class="field" type="date" data-trd="d" data-id="${d.id}" value="${d.d}"></label><label class="tr-f">Due<input class="field" type="date" data-trd="due" data-id="${d.id}" value="${d.due||''}"></label></div>
+    <div class="sflags">${subFlag('tr-debt-remind', d.id, d.remind!==false, 'Quiet reminder at the top of the budget 3 days before the due date')}</div>
+    <label class="tr-f">Note<textarea class="field" rows="2" data-trd="note" data-id="${d.id}">${esc(d.note||'')}</textarea></label>
+    ${d.kind==='item'?'':`<h3 class="dh">Repayments</h3><div class="tr-elist">${d.pays.map(p=>`<div class="tr-erow"><small>${fmtDate(p.d)}</small><span>${p.tx&&TX(p.tx)?esc(TWAL(TX(p.tx).wallet)?.name||'')+(TX(p.tx).kind!=='debt'?' · in the budget':''):'no wallet'}${p.note?`<em>${esc(p.note)}</em>`:''}</span><b>${fmtMoney(p.amt,d.cur)}</b><button class="ib" data-act="tr-pay-del" data-id="${d.id}" data-sub="${p.id}" aria-label="Remove repayment">${IC.x}</button></div>`).join('')||'<p class="empty-note">None yet.</p>'}</div>`}
+    <div class="dlg-row">${d.closed?`<button class="btn sm" data-act="tr-debt-close" data-id="${d.id}">Reopen</button>`:d.kind==='item'?`<button class="btn sm" data-act="tr-debt-close" data-id="${d.id}">Returned</button>`:`<button class="btn sm soul" data-act="tr-debt-pay" data-id="${d.id}">${d.dir==='owe'?'Pay back…':'Got back…'}</button><button class="btn sm" data-act="tr-debt-close" data-id="${d.id}" title="Close it even though something is left (forgiven, written off)">Settle</button>`}</div>
+    <div class="tr-foot"><button class="btn sm danger" data-act="tr-debt-del" data-id="${d.id}">${IC.trash}Delete</button></div></div>`; }
+function trDebtPayDlg(id){ const b=trB(), d=TDEBT(id); if(!d) return; const left=debtLeft(d), w=TWAL(d.lastWallet)||TR().wallets.find(x=>x.b===b.id && x.cur===d.cur);
+  trDlg(`<h2>${d.dir==='owe'?`Pay back ${esc(d.who)}`:`${esc(d.who)} paid back`}</h2>
+    <form data-form="tr-debt-pay-go" data-id="${d.id}" class="tr-dform">
+      <label class="tr-f">Amount (${d.cur})<input class="field" name="a" required autocomplete="off" value="${fmtNum(left)}" autofocus></label><label class="tr-f">Date<input class="field" type="date" name="d" value="${today()}"></label>
+      <label class="tr-f">Wallet<select class="field" name="w">${walOpts0(b,w?.id||'')}</select></label><label class="tr-f">Note<input class="field" name="n" autocomplete="off"></label>
+      <label class="tr-inl" style="grid-column:1/-1"><input type="checkbox" name="cnt"> Count it in this month’s budget too (${d.dir==='owe'?'as an expense in the Purse':'as income, not counted for the tithe'}). Off: it only moves money in the wallet.</label>
+      <div class="dlg-foot"><span class="sum"></span><button type="button" class="btn" data-act="dlg-close">Cancel</button><button class="btn soul">Save</button></div></form>`); }
+
+/* ----- wishlist ----- */
+const RIPE_DAYS = 30;
+const wishAge = w => Math.floor((now()-(w.at||now()))/DAYMS);
+function viewWish(b,C){
+  const all=TR().wish.filter(w=>w.b===b.id), open=all.filter(w=>!w.bought).sort((a,c)=>(c.prio||2)-(a.prio||2)||(a.at||0)-(c.at||0)), got=all.filter(w=>w.bought);
+  let room=Math.max(0, C.free), total=0, unknown=0; const fits=new Set();
+  open.forEach(w=>{ const v=conv(w.price,w.cur,b.cur); if(v==null){ unknown++; return; } total+=v; const ripe=!w.cool || wishAge(w)>=RIPE_DAYS; if(ripe && v<=room && v>0){ fits.add(w.id); room-=v; } });
+  return `<div class="plate"><h2>Wishlist</h2><span class="right"><span class="sub">${open.length} wish${open.length===1?'':'es'} · ${fmtMoney(total,b.cur)}${unknown?' + some without a rate':''}</span></span></div>
+    <form class="tr-newrow" data-form="tr-wish-add"><input class="field" name="n" placeholder="What, or paste a link to it" required autocomplete="off"><input class="field tr-amt" name="p" placeholder="Price, e.g. 120€" autocomplete="off"><button class="btn soul">${IC.plus}Wish</button></form>
+    <div class="tr-wbar"><span class="hint">This month’s free money: <b>${fmtMoney(Math.max(0,C.free),b.cur)}</b>${fits.size?` · fits: ${fits.size} (marked ✓, most wanted first)`:''}</span><span style="flex:1"></span><div class="sflags">${subFlag('tr-wishcool', b.id, b.wishCool, `New wishes ripen for ${RIPE_DAYS} days first`)}</div></div>
+    <div class="tr-wgrid">${open.map(w=>trWishCard(b,w,fits.has(w.id))).join('') || `<p class="empty-note">Nothing yet. Add what you want to buy some day: paste a link and the app takes the name and picture from the page.</p>`}</div>
+    ${got.length?`<button class="btn sm" data-act="tr-toggle" data-id="bought">${TRU().bought?'Hide':'Show'} bought (${got.length})</button>${TRU().bought?`<div class="tr-wgrid">${got.map(w=>trWishCard(b,w,false)).join('')}</div>`:''}`:''}`;
+}
+function trWishCard(b,w,fits){ const age=wishAge(w), ripening=w.cool && !w.bought && age<RIPE_DAYS;
+  return `<div class="tr-wish ${TRU().sel?.id===w.id?'sel':''} ${w.bought?'done':''}" data-act="tr-sel" data-id="wish" data-sub="${w.id}">
+    <div class="tr-wimg">${w.img?`<img src="${esc(photoUrl(w.img))}" alt="">`:'<span>🎁</span>'}${fits?'<i class="tr-fit" title="Fits into this month’s free money">✓</i>':''}</div>
+    <div class="tr-wbody"><b class="tr-wname">${esc(w.name||'?')}</b><div class="tr-wprice">${w.price?fmtMoney(w.price,w.cur):'<small>no price</small>'}</div>
+      <div class="tr-stars" role="group" aria-label="How much you want it">${[1,2,3].map(n=>`<button data-act="tr-wish-prio" data-id="${w.id}" data-sub="${n}" aria-pressed="${(w.prio||2)>=n}" aria-label="${n} of 3">★</button>`).join('')}</div>
+      ${w.bought?`<div class="tr-cl">bought ${fmtDate(w.bought.d)}</div>`:ripening?`<div class="tr-cl">ripens in ${RIPE_DAYS-age} day${RIPE_DAYS-age>1?'s':''}</div><span class="tr-bar"><i style="width:${age/RIPE_DAYS*100}%;background:var(--near)"></i></span>`:w.cool?'<div class="tr-cl good">ripe</div>':''}
+      ${w.bought?'':`<div class="tr-cbtn"><button class="btn sm soul" data-act="tr-wish-buy" data-id="${w.id}">Bought…</button>${w.goal&&TGOAL(w.goal)?`<button class="btn sm" data-act="tr-open" data-id="goals" data-sub="goal:${w.goal}">Goal</button>`:`<button class="btn sm" data-act="tr-wish-goal" data-id="${w.id}">Save for it</button>`}${w.link?`<button class="ib" data-act="tr-wish-open" data-id="${w.id}" title="${esc(w.link)}" aria-label="Open the link">${IC.link}</button>`:''}</div>`}</div></div>`; }
+function trWishDetail(b,w){
+  return `<div class="tr-det"><div class="tr-dh"><b>Wish</b>${trCloseX}</div>
+    <label class="tr-f">Name<input class="field" data-trwi="name" data-id="${w.id}" value="${esc(w.name||'')}"></label>
+    <div class="tr-grid2"><label class="tr-f">Price<input class="field tr-amt" data-trwi="price" data-id="${w.id}" value="${w.price?fmtNum(w.price):''}"></label><label class="tr-f">Currency<select class="field" data-trwi="cur" data-id="${w.id}">${curOpts(w.cur)}</select></label></div>
+    <label class="tr-f">Link<span class="tr-inl"><input class="field" data-trwi="link" data-id="${w.id}" value="${esc(w.link||'')}" placeholder="https://…"><button class="btn sm" data-act="tr-wish-fetch" data-id="${w.id}" title="Take the name and picture from the page" ${w.link?'':'disabled'}>Fetch</button></span></label>
+    <div class="tr-f"><span class="lbl">Picture</span><div class="tr-photos" data-trphotos="wish:${w.id}">${w.img?`<span class="tr-ph"><img src="${esc(photoUrl(w.img))}" alt=""><button class="ib" data-act="tr-wish-img-del" data-id="${w.id}" aria-label="Remove picture">${IC.x}</button></span>`:''}<button class="tr-phadd" data-act="tr-photo-pick" data-id="wish:${w.id}" title="Pick, paste (Ctrl+V) or drop a picture">${IC.plus}<small>paste, drop<br>or pick</small></button></div></div>
+    <label class="tr-f">Note<textarea class="field" rows="3" data-trwi="note" data-id="${w.id}">${esc(w.note||'')}</textarea></label>
+    <div class="sflags">${subFlag('tr-wish-cool', w.id, w.cool, `Let it ripen ${RIPE_DAYS} days before buying${w.cool?` (added ${fmtDate(isoDay(new Date(w.at||now())))})`:''}`)}</div>
+    ${w.bought?`<p class="hint">Bought on ${fmtDate(w.bought.d)}${TX(w.bought.tx)?` for ${fmtMoney(TX(w.bought.tx).amt,TX(w.bought.tx).cur)}`:''}.</p><div class="dlg-row">${TX(w.bought.tx)?`<button class="btn sm" data-act="tr-sel" data-id="tx" data-sub="${w.bought.tx}">Open the expense</button>`:''}<button class="btn sm" data-act="tr-wish-unbuy" data-id="${w.id}">Not bought after all</button></div>`:
+      `<div class="dlg-row"><button class="btn sm soul" data-act="tr-wish-buy" data-id="${w.id}">Bought…</button>${w.goal&&TGOAL(w.goal)?'':`<button class="btn sm" data-act="tr-wish-goal" data-id="${w.id}">Save for it (make a goal)</button>`}</div>`}
+    <div class="tr-foot"><button class="btn sm danger" data-act="tr-wish-del" data-id="${w.id}">${IC.trash}Delete wish</button></div></div>`; }
+function trWishBuyDlg(id){ const b=trB(), w=TWISH(id); if(!w) return; const last=TR().last[b.id]||{};
+  trDlg(`<h2>Bought: ${esc(w.name)}</h2><p class="hint" style="margin-top:6px">Saves it as an expense. Leave the category empty to sort it later from the Purse.</p>
+    <form data-form="tr-wish-buy-go" data-id="${w.id}" class="tr-dform">
+      <label class="tr-f">Paid<input class="field" name="a" required autocomplete="off" value="${w.price?fmtNum(w.price):''}" autofocus></label><label class="tr-f">Currency<select class="field" name="c">${curOpts(w.cur||b.cur)}</select></label>
+      <label class="tr-f">Category<select class="field" name="k"><option value="">— the Purse —</option>${catOpts(b,'')}</select></label><label class="tr-f">Wallet<select class="field" name="w">${walOpts(b,last.wallet)}</select></label>
+      <label class="tr-f">Date<input class="field" type="date" name="d" value="${today()}"></label>
+      <div class="dlg-foot"><span class="sum"></span><button type="button" class="btn" data-act="dlg-close">Cancel</button><button class="btn soul">Save</button></div></form>`); }
+// name and picture from the page behind a link (og:title / og:image), through Rust on desktop
+async function trWishFetch(id, quiet){ const w=TWISH(id); if(!w?.link) return;
+  try{ const html=await fetchText(w.link), meta=(p)=>{ const m=html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${p}["'][^>]*>`,'i')); return m ? (m[0].match(/content=["']([^"']*)["']/i)||[])[1] : ''; };
+    const dec=s=>{ const t=document.createElement('textarea'); t.innerHTML=s||''; return t.value.trim(); };
+    let title=dec(meta('og:title')||meta('twitter:title')||(html.match(/<title[^>]*>([^<]*)/i)||[])[1]), img=dec(meta('og:image')||meta('og:image:secure_url')||meta('twitter:image'));
+    if(img) try{ img=new URL(img, w.link).href; }catch{ img=''; }
+    let ref=''; if(img){ try{ const u8=await fetchImageBytes(img), type=sniffType(u8); if(type) ref=await trStoreImage(new File([u8],'wish',{ type })); }catch{} }
+    if(!title && !ref) throw 0;
+    snap('wish from link'); const x=TWISH(id); if(!x) return; if(title && (!x.name || x.name===x.autoName)) { x.name=title.slice(0,120); x.autoName=x.name; } if(ref) x.img=ref; commit(); if(!quiet || ref) toast(ref?'Name and picture taken from the page':'Name taken from the page', true); }
+  catch{ if(!quiet) toast('Could not read that page. Add the name and picture by hand (paste a picture into the panel).'); } }
+async function trStoreImage(f){ if(DESK){ const ext=(f.type.split('/')[1]||'png').replace('jpeg','jpg').replace(/[^a-z0-9]/g,''); const ref=await tinvoke('save_board_image', new Uint8Array(await f.arrayBuffer()), { headers:{ ext } }); if(!boardDir) boardDir=await tinvoke('board_dir'); return ref; }
+  const small=await compressImage(f,900); return await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(small); }); }
+async function trWishImage(id, files){ const f=[...files].find(f=>f.type.startsWith('image/')); if(!f || !TWISH(id)) return; const ref=await trStoreImage(f); snap('wish picture'); const w=TWISH(id); if(w){ w.img=ref; commit(); toast('Picture added', true); } }
+
+/* ----- regular payments (rent, utilities, subscriptions) ----- */
+const recurDue = (r,m) => `${m}-${pad(Math.min(r.day||1, monthDays(m)))}`;
+const recurPaid = (r,m) => TR().tx.find(x=>x.recur===r.id && inMonth(x,m));
+function recurExpected(r){ if(!r.varying) return r.amt; const p=TR().tx.filter(x=>x.recur===r.id && x.cur===r.cur).sort((a,c)=>a.d<c.d?1:-1).slice(0,3); return p.length ? Math.round(p.reduce((a,x)=>a+x.amt,0)/p.length/100)*100 : r.amt; }
+const recurWaiting = (b,m) => TR().recur.filter(r=>r.b===b.id && r.active && (r.since||'')<=m && !r.skip[m] && !recurPaid(r,m)).sort((a,c)=>(a.day||1)-(c.day||1));
+function recurWhen(r,m){ const due=recurDue(r,m), n=daysBetween(today(),due); return n<0 ? `${-n} day${n<-1?'s':''} ago` : n===0 ? 'today' : n===1 ? 'tomorrow' : fmtDate(due); }
+function trWaiting(b,m){ const ws=recurWaiting(b,m); if(!ws.length) return '';
+  return `<div class="tr-dues"><div class="tr-dueh">Waiting for payment</div>${ws.map(r=>{ const due=recurDue(r,m), n=daysBetween(today(),due), e=recurExpected(r);
+    return `<div class="tr-due ${n<=0?'now':''}"><button class="tr-duen" data-act="tr-sel" data-id="recur" data-sub="${r.id}">${nm(r)}<small>${n<=0?'due ':''}${recurWhen(r,m)}</small></button><b>${e?(r.varying?'~':'')+fmtMoney(e,r.cur):''}</b><button class="btn sm soul" data-act="tr-recur-pay" data-id="${r.id}">Paid</button><button class="ib" data-act="tr-recur-skip" data-id="${r.id}" title="Not this month" aria-label="Skip this month">${IC.x}</button></div>`; }).join('')}</div>`; }
+function trRecurList(b){ const rs=TR().recur.filter(r=>r.b===b.id).sort((a,c)=>(a.day||1)-(c.day||1));
+  return `<div class="plate tr-sub"><h2>Regular payments</h2><span class="right"><button class="ib" data-act="tr-recur-new" title="New regular payment" aria-label="New regular payment">${IC.plus}</button></span></div>
+    <div class="tr-wals">${rs.map(r=>`<div class="tr-wal ${TRU().sel?.id===r.id?'sel':''} ${r.active?'':'off'}" style="--wc:${TCAT(r.cat)?.color||'#9aa3b8'}" data-act="tr-sel" data-id="recur" data-sub="${r.id}"><span class="tr-wn">${nm(r)}</span><b>${r.amt||r.varying?(r.varying?'~':'')+fmtMoney(recurExpected(r),r.cur):''}</b><small>${r.active?`every month on the ${r.day||1}${[,'st','nd','rd'][(r.day%100>10&&r.day%100<14)?0:r.day%10]||'th'}${r.remind?.on?' · 🔔':''}`:'paused'}</small></div>`).join('') || '<p class="empty-note">Rent, utilities, subscriptions: add them once, they wait in the Purse every month.</p>'}</div>`; }
+function trRecurDetail(b,r){ const m6=[5,4,3,2,1,0].map(i=>shiftMonth(today().slice(0,7),-i)), hist=m6.map(mm=>({ mm, x:recurPaid(r,mm) })), max=Math.max(1,...hist.map(h=>h.x?.amt||0)), pays=TR().tx.filter(x=>x.recur===r.id).sort((a,c)=>a.d<c.d?1:-1).slice(0,12);
+  return `<div class="tr-det"><div class="tr-dh"><b>${nm(r)}</b>${trCloseX}</div>
+    <div class="tr-grid2"><label class="tr-f">Name<input class="field" data-trr="name" data-id="${r.id}" value="${esc(r.name)}"></label><label class="tr-f">Icon<input class="field" data-trr="emoji" data-id="${r.id}" value="${esc(r.emoji||'')}"></label></div>
+    <div class="tr-grid2"><label class="tr-f">Amount${r.varying?' (first guess)':''}<input class="field tr-amt" data-trr="amt" data-id="${r.id}" value="${r.amt?fmtNum(r.amt):''}"></label><label class="tr-f">Currency<select class="field" data-trr="cur" data-id="${r.id}">${curOpts(r.cur)}</select></label></div>
+    <div class="sflags">${subFlag('tr-recur-var', r.id, r.varying, 'The amount changes (expect the average of the last 3 payments)')}</div>
+    <div class="tr-grid2"><label class="tr-f">Day of the month<input class="field" type="number" min="1" max="31" data-trr="day" data-id="${r.id}" value="${r.day||1}"></label><label class="tr-f">Category<select class="field" data-trr="cat" data-id="${r.id}"><option value="">— the Purse —</option>${catOpts(b,r.cat)}</select></label></div>
+    <label class="tr-f">Wallet<select class="field" data-trr="wallet" data-id="${r.id}">${walOpts(b,r.wallet)}</select></label>
+    <div class="sflags">${subFlag('tr-recur-remind', r.id, r.remind.on, 'Remind me (a Windows notification)')}</div>
+    ${r.remind.on?`<div class="tr-grid2"><label class="tr-f">Days before<input class="field" type="number" min="0" max="30" data-trr="remDays" data-id="${r.id}" value="${r.remind.days}"></label><label class="tr-f">At<input class="field" type="time" data-trr="remTime" data-id="${r.id}" value="${r.remind.time||'10:00'}"></label></div>`:''}
+    <div class="sflags">${subFlag('tr-recur-active', r.id, r.active, 'Active (untick to pause it)')}</div>
+    <h3 class="dh">Last 6 months</h3><div class="tr-hist">${hist.map(h=>`<span title="${monthLabel(h.mm)}${h.x?': '+fmtMoney(h.x.amt,h.x.cur):r.skip[h.mm]?': skipped':''}"><i style="height:${h.x?Math.max(4,h.x.amt/max*100):0}%"></i><small>${new Date(isoMs(h.mm+'-01')).toLocaleDateString('en-GB',{ month:'short' })}</small></span>`).join('')}</div>
+    <div class="tr-elist">${pays.map(x=>`<button class="tr-erow" data-act="tr-sel" data-id="tx" data-sub="${x.id}"><small>${fmtDate(x.d)}</small><span>${esc(x.desc||'')}</span><b>${fmtMoney(x.amt,x.cur)}</b></button>`).join('')||'<p class="empty-note">Not paid yet.</p>'}</div>
+    ${r.skip[trMonth()]?`<p class="hint">Skipped in ${monthLabel(trMonth())}. <button class="linkish" data-act="tr-recur-unskip" data-id="${r.id}">Bring it back</button></p>`:''}
+    <div class="tr-foot"><button class="btn sm danger" data-act="tr-recur-del" data-id="${r.id}">${IC.trash}Delete</button></div></div>`; }
+function trRecurPayDlg(id){ const b=trB(), r=TREC(id); if(!r) return; const m=trMonth(), cur=today().slice(0,7), day = m===cur ? today() : recurDue(r,m), e=recurExpected(r);
+  trDlg(`<h2>Paid: ${nm(r)}</h2>${r.varying&&e?`<p class="hint" style="margin-top:6px">Expected about ${fmtMoney(e,r.cur)} (average of the last payments). Type what you really paid.</p>`:''}
+    <form data-form="tr-recur-pay-go" data-id="${r.id}" class="tr-dform">
+      <label class="tr-f">Amount<input class="field" name="a" required autocomplete="off" value="${e?fmtNum(e):''}" autofocus></label><label class="tr-f">Currency<select class="field" name="c">${curOpts(r.cur)}</select></label>
+      <label class="tr-f">Wallet<select class="field" name="w">${walOpts(b,r.wallet||TR().last[b.id]?.wallet)}</select></label><label class="tr-f">Date<input class="field" type="date" name="d" value="${day}"></label>
+      <label class="tr-f" style="grid-column:1/-1">Comment<input class="field" name="cm" autocomplete="off"></label>
+      <div class="dlg-foot"><span class="sum"></span><button type="button" class="btn" data-act="dlg-close">Cancel</button><button class="btn soul">Save</button></div></form>`); }
+function trRemindTick(){ if(BOARDWIN || !state?.tr) return; const td=today(), m=td.slice(0,7), t=Date.now(); let changed=false;
+  TR().recur.forEach(r=>{ if(!r.active || !r.remind?.on || r.skip[m] || r.notified===m || (r.since||'')>m || recurPaid(r,m)) return;
+    const due=recurDue(r,m), [hh,mi]=String(r.remind.time||'10:00').split(':').map(Number), at=isoMs(due)-(r.remind.days||0)*DAYMS+((hh||0)*60+(mi||0))*6e4;
+    if(t<at) return; r.notified=m; changed=true; const e=recurExpected(r), n=daysBetween(td,due);
+    const msg=`${r.name}${e?`, ${r.varying?'about ':''}${fmtMoney(e,r.cur)}`:''}: ${n<0?`was due ${fmtDate(due)}`:n===0?'due today':`due ${n===1?'tomorrow':fmtDate(due)}`}`;
+    deskNotify('Payment due', msg); toast('Payment due: '+msg); });
+  if(changed) save(); }
+setInterval(trRemindTick, 60e3); setTimeout(trRemindTick, 8000);
+
+/* ----- events through tags (a trip, a wedding…) ----- */
+function eventTx(ev){ const tag=tagOf(ev.tag); return TR().tx.filter(x=>x.b===ev.b && x.kind==='exp' && x.tags.some(t=>tagOf(t)===tag) && (!ev.from || x.d>=ev.from) && (!ev.to || x.d<=ev.to)); }
+function eventCalc(b, ev){ const txs=eventTx(ev); let spent=0, missing=0; const byCat={};
+  txs.forEach(x=>{ x.parts.forEach(p=>{ const v=inMain(x,p.amt); if(v==null){ missing++; return; } spent+=v; byCat[p.cat]=(byCat[p.cat]||0)+v; }); const r=partsOf(x).rest; if(r>0){ const v=inMain(x,r); if(v==null) missing++; else { spent+=v; byCat['']=(byCat['']||0)+v; } } });
+  return { txs, spent, missing, byCat, left:(ev.budget||0)-spent }; }
+function viewEvents(b){
+  const evs=TR().events.filter(e=>e.b===b.id);
+  return `<div class="plate"><h2>Events</h2><span class="right"><span class="sub">a trip or a celebration across many categories, with its own budget; expenses join it by a tag</span></span></div>
+    <form class="tr-newrow" data-form="tr-ev-add"><input class="field" name="n" placeholder="Event, e.g. Vacation August" required autocomplete="off"><input class="field tr-amt" name="a" placeholder="Budget" autocomplete="off"><input class="field" type="date" name="f" title="From (optional)"><input class="field" type="date" name="t" title="To (optional)"><button class="btn soul">${IC.plus}Event</button></form>
+    <div class="tr-cards">${evs.map(ev=>{ const E=eventCalc(b,ev), on=b.evActive===ev.id;
+      return `<div class="tr-card ${TRU().sel?.id===ev.id?'sel':''}" style="--gc:${ev.color||'#ffb36e'}" data-act="tr-sel" data-id="event" data-sub="${ev.id}">
+        <div class="tr-ch"><b>${nm(ev)}</b><span class="tr-tag">#${esc(ev.tag)}</span></div>
+        <div class="tr-big"><b>${fmtMoney(E.spent,b.cur)}</b>${ev.budget?` <small>of ${fmtMoney(ev.budget,b.cur)}</small>`:''}</div>
+        ${ev.budget?`<span class="tr-bar ${barCls(E.spent,ev.budget)}"><i style="width:${Math.min(100,E.spent/ev.budget*100)}%"></i></span><div class="tr-cl ${E.left<0?'warn':''}">${E.left>=0?fmtMoney(E.left,b.cur)+' left':fmtMoney(-E.left,b.cur)+' over'}</div>`:''}
+        <div class="tr-cl">${E.txs.length} expense${E.txs.length===1?'':'s'}${ev.from||ev.to?` · ${ev.from?fmtDate(ev.from):'…'} – ${ev.to?fmtDate(ev.to):'…'}`:''}</div>
+        <div class="tr-cbtn"><button class="btn sm ${on?'soul':''}" data-act="tr-ev-active" data-id="${ev.id}" title="Every new quick expense gets #${esc(ev.tag)}">${on?'Tagging new expenses ✓':'Tag new expenses'}</button></div></div>`; }).join('') || `<p class="empty-note">No events yet. Make one, then add its tag to expenses (the Tags field, <kbd>#tag</kbd> in quick entry, or “Tag new expenses” while you travel).</p>`}</div>`;
+}
+function trEventDetail(b,ev){ const E=eventCalc(b,ev), cats=Object.entries(E.byCat).sort((a,c)=>c[1]-a[1]);
+  return `<div class="tr-det"><div class="tr-dh"><b>${nm(ev)}</b>${trCloseX}</div>
+    <div class="tr-grid2"><label class="tr-f">Name<input class="field" data-tre="name" data-id="${ev.id}" value="${esc(ev.name)}"></label><label class="tr-f">Icon<input class="field" data-tre="emoji" data-id="${ev.id}" value="${esc(ev.emoji||'')}"></label></div>
+    <div class="tr-grid2"><label class="tr-f">Tag<input class="field" data-tre="tag" data-id="${ev.id}" value="${esc(ev.tag)}"></label><label class="tr-f">Budget (${b.cur})<input class="field tr-amt" data-tre="budget" data-id="${ev.id}" value="${ev.budget?fmtNum(ev.budget):''}"></label></div>
+    <div class="tr-grid2"><label class="tr-f">From<input class="field" type="date" data-tre="from" data-id="${ev.id}" value="${ev.from||''}"></label><label class="tr-f">To<input class="field" type="date" data-tre="to" data-id="${ev.id}" value="${ev.to||''}"></label></div>
+    <h3 class="dh">By category</h3><div class="tr-elist">${cats.map(([cid,v])=>{ const c=TCAT(cid); return `<div class="tr-erow"><span>${c?nm(c):'not sorted yet'}</span><b>${fmtMoney(v,b.cur)}</b></div>`; }).join('')||'<p class="empty-note">Nothing tagged yet.</p>'}</div>
+    <h3 class="dh">Expenses</h3><div class="tr-elist">${E.txs.sort((a,c)=>a.d<c.d?1:-1).map(x=>`<button class="tr-erow" data-act="tr-sel" data-id="tx" data-sub="${x.id}"><small>${fmtDate(x.d)}</small><span>${esc(x.desc||'—')}${x.comment?`<em>💬 ${esc(x.comment)}</em>`:''}</span><b>${fmtMoney(x.amt,x.cur)}</b></button>`).join('')}</div>
+    ${E.missing?`<p class="hint warn">${E.missing} amount(s) wait for an exchange rate.</p>`:''}
+    <div class="tr-foot"><button class="btn sm danger" data-act="tr-ev-del" data-id="${ev.id}">${IC.trash}Delete event</button></div></div>`; }
+
+/* ----- deleting a tx and everything tied to it ----- */
+function trDeleteTx(id){ const t=TR(), ids=new Set([id, ...t.tx.filter(x=>x.link===id).map(x=>x.id)]);
+  t.tx=t.tx.filter(x=>!ids.has(x.id));
+  t.debts.forEach(d=>{ const n=d.pays.length; d.pays=d.pays.filter(p=>!ids.has(p.tx)); if(ids.has(d.tx)) d.tx=''; if(d.pays.length<n && d.kind!=='item' && debtLeft(d)>0) d.closed=false; });
+  t.wish.forEach(w=>{ if(w.bought && ids.has(w.bought.tx)) w.bought=null; }); }
+
+/* ----- actions and forms of release 2 ----- */
+const trNewTx = (b, o) => ({ id:uid(), b:b.id, d:today(), at:now(), parts:[], comment:'', html:'', photos:[], tags:[], ...o });
+Object.assign(A_, {
+  'tr-sub': (el,k)=>{ const u=TRU(); trEndSplit(); u.sub=k; u.sel=null; save(); renderBoard(); },
+  'tr-open': (el,sub,ref)=>{ const u=TRU(), [t,id]=String(ref||'').split(':'); u.sub=sub; u.sel = t ? { t, id } : null; renderBoard(); },
+  'tr-toggle': (el,k)=>{ const u=TRU(); u[k]=!u[k]; renderBoard(); },
+  'tr-split-done': (el,id)=>{ const x=TX(id); if(x){ delete x.splitting; TRU().sel=null; commit(); toast('Split saved', true); } },
+  'tr-goal-money': (el,id,sign)=>trGoalMoneyDlg(id, +sign||1),
+  'tr-goal-color': (el,id,c)=>{ const g=TGOAL(id); if(g){ g.color=c; commit(); } },
+  'tr-goal-del': (el,id)=>{ const n=goalTx(TGOAL(id)||{}).length; if(!arm(el, n?`Delete? Its ${n} entr${n>1?'ies go':'y goes'} too`:'Delete?')) return; TR().goals=TR().goals.filter(g=>g.id!==id); TR().tx=TR().tx.filter(x=>!(x.kind==='goal'&&x.goal===id)); TR().wish.forEach(w=>{ if(w.goal===id) w.goal=''; }); TRU().sel=null; commit(); toast('Goal deleted. Ctrl+Z brings it back', true); },
+  'tr-debt-pay': (el,id)=>trDebtPayDlg(id),
+  'tr-debt-close': (el,id)=>{ const d=TDEBT(id); if(!d) return; d.closed=!d.closed; d.closedAt=d.closed?today():''; commit(); if(d.closed) toast(`Settled with ${d.who}`, true); },
+  'tr-debt-remind': (el,id)=>{ const d=TDEBT(id); if(d){ d.remind = d.remind===false; commit(); } },
+  'tr-debt-del': (el,id)=>{ if(!arm(el,'Delete?')) return; TR().tx=TR().tx.filter(x=>!(x.kind==='debt'&&x.debt===id)); TR().tx.forEach(x=>{ if(x.debt===id) delete x.debt; }); TR().debts=TR().debts.filter(d=>d.id!==id); TRU().sel=null; commit(); toast('Deleted. Ctrl+Z brings it back', true); },
+  'tr-pay-del': (el,id,pid)=>{ const d=TDEBT(id), p=d?.pays.find(x=>x.id===pid); if(!p) return; if(p.tx){ const x=TX(p.tx); if(x?.kind==='debt') TR().tx=TR().tx.filter(t=>t.id!==p.tx); } d.pays=d.pays.filter(x=>x.id!==pid); if(debtLeft(d)>0) d.closed=false; commit(); },
+  'tr-wish-prio': (el,id,n)=>{ const w=TWISH(id); if(w){ w.prio=+n; commit(); } },
+  'tr-wish-cool': (el,id)=>{ const w=TWISH(id); if(w){ w.cool=!w.cool; commit(); } },
+  'tr-wishcool': ()=>{ const b=trB(); b.wishCool=!b.wishCool; commit(); },
+  'tr-wish-open': (el,id)=>{ const w=TWISH(id); if(w?.link) openWeb(w.link); },
+  'tr-wish-fetch': (el,id)=>{ toast('Reading the page…'); trWishFetch(id); },
+  'tr-wish-img-del': (el,id)=>{ const w=TWISH(id); if(w){ w.img=''; commit(); } },
+  'tr-wish-buy': (el,id)=>trWishBuyDlg(id),
+  'tr-wish-unbuy': (el,id)=>{ const w=TWISH(id); if(!w?.bought) return; if(!arm(el,'Remove the expense too?')) return; TR().tx=TR().tx.filter(x=>x.id!==w.bought.tx); w.bought=null; commit(); },
+  'tr-wish-goal': (el,id)=>{ const b=trB(), w=TWISH(id); if(!w) return; const g={ id:uid(), b:b.id, name:w.name.slice(0,60), emoji:'🎁', color:TR_COLS[TR().goals.length%TR_COLS.length], target:w.price||0, cur:w.cur||b.cur, date:'', monthly:0, start:today(), note:w.link||'' }; TR().goals.push(g); w.goal=g.id; const u=TRU(); u.sub='goals'; u.sel={ t:'goal', id:g.id }; commit(); toast('Goal made. Set a date or a monthly amount on the right', true); },
+  'tr-wish-del': (el,id)=>{ if(!arm(el,'Delete?')) return; TR().wish=TR().wish.filter(w=>w.id!==id); TRU().sel=null; commit(); toast('Deleted. Ctrl+Z brings it back', true); },
+  'tr-recur-new': ()=>{ const b=trB(); if(!b) return; const r={ id:uid(), b:b.id, name:'New payment', emoji:'🔁', amt:0, cur:b.cur, varying:false, day:+today().slice(8), cat:'', wallet:TR().last[b.id]?.wallet||'', active:true, remind:{ on:false, days:2, time:'10:00' }, skip:{}, since:today().slice(0,7) }; TR().recur.push(r); TRU().sel={ t:'recur', id:r.id }; commit(); setTimeout(()=>{ const f=document.querySelector(`[data-trr="name"][data-id="${r.id}"]`); f?.focus(); f?.select(); },0); },
+  'tr-recur-pay': (el,id)=>trRecurPayDlg(id),
+  'tr-recur-skip': (el,id)=>{ const r=TREC(id); if(r){ r.skip[trMonth()]=true; commit(); toast(`${r.name}: skipped this month`, true); } },
+  'tr-recur-unskip': (el,id)=>{ const r=TREC(id); if(r){ delete r.skip[trMonth()]; commit(); } },
+  'tr-recur-var': (el,id)=>{ const r=TREC(id); if(r){ r.varying=!r.varying; commit(); } },
+  'tr-recur-remind': (el,id)=>{ const r=TREC(id); if(r){ r.remind.on=!r.remind.on; r.notified=''; commit(); } },
+  'tr-recur-active': (el,id)=>{ const r=TREC(id); if(r){ r.active=!r.active; commit(); } },
+  'tr-recur-del': (el,id)=>{ if(!arm(el,'Delete? Payments made stay')) return; TR().recur=TR().recur.filter(r=>r.id!==id); TR().tx.forEach(x=>{ if(x.recur===id) delete x.recur; }); TRU().sel=null; commit(); },
+  'tr-ev-active': (el,id)=>{ const b=trB(); b.evActive = b.evActive===id ? '' : id; commit(); const ev=TEVT(id); if(b.evActive) toast(`New quick expenses get #${ev?.tag}`); },
+  'tr-ev-del': (el,id)=>{ if(!arm(el,'Delete? Tags on expenses stay')) return; const b=trB(); if(b.evActive===id) b.evActive=''; TR().events=TR().events.filter(e=>e.id!==id); TRU().sel=null; commit(); },
+});
+Object.assign(FORMS, {
+  'tr-goal-add': f=>{ const b=trB(), n=(f.elements.n.value||'').trim(); if(!b||!n) return; const pm=parseMoney(f.elements.a.value);
+    const g={ id:uid(), b:b.id, name:n.slice(0,60), emoji:'🏺', color:TR_COLS[TR().goals.length%TR_COLS.length], target:pm?.amt||0, cur:pm?.cur||f.elements.c.value||b.cur, date:f.elements.d.value||'', monthly:0, start:today(), note:'' };
+    TR().goals.push(g); TRU().sel={ t:'goal', id:g.id }; commit(); },
+  'tr-goal-money-go': f=>{ const b=trB(), g=TGOAL(f.dataset.id), sign=+f.dataset.sub||1, a=amtIn(f.elements.a.value); if(!g) return; if(!a||a<=0){ toast('Type the amount'); return; }
+    const x=trNewTx(b,{ kind:'goal', goal:g.id, amt:sign*a, cur:f.elements.c.value||g.cur, wallet:f.elements.w.value||'', d:f.elements.d.value||today(), desc:sign>0?`→ ${g.name}`:`← ${g.name}`, comment:f.elements.cm.value||'' });
+    setTxRate(x); setGoalRate(x); TR().tx.push(x); $('#dlg').close(); commit(); const gi=goalInfo(g); toast(gi.status==='reached'?`${g.name}: goal reached! 🎉`:`${sign>0?'Added to':'Taken from'} ${g.name}`, true); },
+  'tr-debt-add': f=>{ const b=trB(), who=(f.elements.who.value||'').trim(), what=(f.elements.what.value||'').trim(); if(!b||!who||!what) return; const dir=f.elements.dir.value==='owed'?'owed':'owe', w=TWAL(f.elements.w.value), pm=parseMoney(what);
+    const d={ id:uid(), b:b.id, dir, who:who.slice(0,60), kind:pm?'money':'item', amt:pm?.amt||0, cur:pm?.cur||w?.cur||b.cur, item:pm?'':what.slice(0,80), note:pm?.desc||'', d:today(), due:f.elements.due.value||'', closed:false, pays:[], remind:true, tx:'' };
+    if(pm && w){ const x=trNewTx(b,{ kind:'debt', debt:d.id, amt: dir==='owed' ? -d.amt : d.amt, cur:d.cur, wallet:w.id, desc: dir==='owed' ? `Lent to ${who}` : `Borrowed from ${who}` }); if(d.cur!==w.cur){ toast(`The wallet is in ${w.cur}: the money is not moved`); } else { TR().tx.push(x); d.tx=x.id; d.lastWallet=w.id; } }
+    TR().debts.push(d); commit(); },
+  'tr-debt-pay-go': f=>{ const b=trB(), d=TDEBT(f.dataset.id), a=amtIn(f.elements.a.value); if(!d) return; if(!a||a<=0){ toast('Type the amount'); return; }
+    const w=TWAL(f.elements.w.value), day=f.elements.d.value||today(), p={ id:uid(), d:day, amt:a, note:f.elements.n.value||'', tx:'' };
+    if(w){ const cnt=f.elements.cnt.checked; const x = cnt ? trNewTx(b,{ kind:d.dir==='owe'?'exp':'inc', amt:a, cur:d.cur, wallet:w.id, d:day, desc:d.dir==='owe'?`Debt paid back to ${d.who}`:`Debt paid back by ${d.who}`, debt:d.id, noTithe:true, who:'' })
+        : trNewTx(b,{ kind:'debt', debt:d.id, amt: d.dir==='owe' ? -a : a, cur:d.cur, wallet:w.id, d:day, desc:d.dir==='owe'?`Paid back to ${d.who}`:`Paid back by ${d.who}` });
+      setTxRate(x); TR().tx.push(x); p.tx=x.id; d.lastWallet=w.id; }
+    d.pays.push(p); if(debtLeft(d)<=0){ d.closed=true; d.closedAt=day; } $('#dlg').close(); commit(); toast(d.closed?`Settled with ${d.who} 🎉`:`Saved. ${fmtMoney(debtLeft(d),d.cur)} left`, true); },
+  'tr-wish-add': f=>{ const b=trB(), raw=(f.elements.n.value||'').trim(); if(!b||!raw) return; const pm=parseMoney(f.elements.p.value||''), isUrl=/^(https?:\/\/|www\.)\S+$/i.test(raw);
+    let name=raw, link=''; if(isUrl){ link=normUrl(raw); try{ name=new URL(link).hostname.replace(/^www\./,''); }catch{} }
+    const w={ id:uid(), b:b.id, name:name.slice(0,120), autoName:isUrl?name:'', price:pm?.amt||0, cur:pm?.cur||b.cur, link, img:'', note:'', prio:2, cool:!!b.wishCool, at:now(), bought:null, goal:'' };
+    TR().wish.push(w); commit(); if(link) trWishFetch(w.id, true); },
+  'tr-wish-buy-go': f=>{ const b=trB(), w=TWISH(f.dataset.id), a=amtIn(f.elements.a.value); if(!w) return; if(!a||a<=0){ toast('Type the price'); return; } const k=f.elements.k.value;
+    const x=trNewTx(b,{ kind:'exp', amt:a, cur:f.elements.c.value||w.cur, wallet:f.elements.w.value||'', d:f.elements.d.value||today(), desc:w.name, parts:k?[{ cat:k, amt:a }]:[], wish:w.id, who:'' });
+    setTxRate(x); TR().tx.push(x); w.bought={ d:x.d, tx:x.id }; TR().last[b.id]={ wallet:x.wallet, cur:x.cur }; $('#dlg').close(); commit(); toast(`Enjoy it! ${k?'':'It waits in the Purse to be sorted.'}`, true); },
+  'tr-recur-pay-go': f=>{ const b=trB(), r=TREC(f.dataset.id), a=amtIn(f.elements.a.value); if(!r) return; if(!a||a<=0){ toast('Type the amount'); return; }
+    const x=trNewTx(b,{ kind:'exp', amt:a, cur:f.elements.c.value||r.cur, wallet:f.elements.w.value||'', d:f.elements.d.value||today(), desc:r.name, parts:r.cat&&TCAT(r.cat)?[{ cat:r.cat, amt:a }]:[], recur:r.id, comment:f.elements.cm.value||'', who:'' });
+    setTxRate(x); TR().tx.push(x); $('#dlg').close(); commit(); toast(`${r.name}: paid`, true); },
+  'tr-ev-add': f=>{ const b=trB(), raw=(f.elements.n.value||'').trim(); if(!b||!raw) return; const pm=parseMoney(f.elements.a.value||'');
+    const ev={ id:uid(), b:b.id, name:raw.slice(0,60), emoji:'🧳', color:TR_COLS[(TR().events.length+2)%TR_COLS.length], tag:tagOf(raw)||'event', budget:pm?.amt||0, from:f.elements.f.value||'', to:f.elements.t.value||'' };
+    TR().events.push(ev); TRU().sel={ t:'event', id:ev.id }; commit(); },
+});
+// field edits of release 2 (goals, debts, wishes, regular payments, events)
+const TR2F = { trg:TGOAL, trd:TDEBT, trwi:TWISH, trr:TREC, tre:TEVT };
+function trChange2(el){ const d=el.dataset, key=Object.keys(TR2F).find(k=>d[k]!==undefined); if(!key) return false;
+  const o=TR2F[key](d.id); if(!o) return true; const f=d[key], v=el.value;
+  if(['target','monthly','amt','price','budget'].includes(f)){ const a=amtIn(v); o[f]=a&&a>0?a:0; }
+  else if(['date','due','from','to','d'].includes(f)) o[f]=v||(f==='d'?o.d:'');
+  else if(f==='emoji') o.emoji=firstGrapheme(v);
+  else if(f==='name'||f==='who'||f==='item'){ if(v.trim()) o[f]=v.trim().slice(0,120); else el.value=o[f]||''; }
+  else if(f==='tag'){ const t=tagOf(v); if(t) o.tag=t; }
+  else if(f==='link'){ o.link=v.trim()?normUrl(v):''; }
+  else if(f==='day'){ o.day=clamp(Math.round(+v||1),1,31); o.notified=''; }
+  else if(f==='remDays'){ o.remind.days=clamp(Math.round(+v||0),0,30); o.notified=''; }
+  else if(f==='remTime'){ o.remind.time=v||'10:00'; o.notified=''; }
+  else if(f==='cur'){ o.cur=v; if(key==='trg') goalTx(o).forEach(x=>{ if(x.grate?.src!=='manual'){ x.grate=null; setGoalRate(x); } }); }
+  else if(f==='dir') o.dir = v==='owed' ? 'owed' : 'owe';
+  else o[f]=v;
+  commit(); return true; }
+
+$('#trFile').addEventListener('change', e=>{ const f=[...e.target.files]; e.target.value=''; if(!f.length || !trPhotoFor) return; String(trPhotoFor).startsWith('wish:') ? trWishImage(trPhotoFor.slice(5), f) : trAddPhotos(trPhotoFor, f); });
 
 /* ================= settings / backup ================= */
 function openSettings(){
@@ -5606,7 +6053,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.4.0';
+const APP_VER='2.5.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);

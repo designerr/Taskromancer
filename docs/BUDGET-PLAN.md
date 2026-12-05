@@ -62,12 +62,18 @@ You can spend: 465/day · 3 260/week
 9. **Export**: CSV (one row per split part, opens in Excel / Google Sheets) and JSON; current month or all history.
 10. Everything undoable; old saves keep loading (`normalize()` defaults for the new state).
 
-### Release 2 — Goals, debts, wishlist, recurring
+### Release 2 — Goals, debts, wishlist, recurring (built in 2.5.0)
 - **Goals** (savings jars): target amount in a currency, optional date, planned monthly contribution → monthly need, status (on track / ahead / behind), projected date. Contributions and withdrawals in any currency; progress in the goal's currency. Shows **which wallets hold the money**. The planned contribution appears in the month plan automatically (fixes the double entry).
 - **Debts both ways** (I owe / owed to me), **money or an item**, date, due date, note, **partial repayments** with history, optional "close → create income/expense", quiet reminder near the due date. In the shared budget the "who owes whom" balance between spouses lands here.
 - **Wishlist**: name, price + currency, **link** (fetch title and picture from the page, the app already fetches images for boards), photo, note, priority. Optional **30-day cooling-off** ("ripens" for a month). "Bought" → creates an expense in a chosen category; "Save for it" → turns into a goal. Show the list total and what fits into this month's free money.
 - **Recurring payments** (rent, utilities, subscriptions): appear in the Purse on their day as "waiting for payment"; for varying bills the expected amount = average of the last 3 months with a small history chart; confirm the real amount. **Optional reminder** per payment (days before, time of day; Windows notification).
 - **Events through tags**: e.g. "Vacation August" across categories with its own budget.
+
+### Owner's feedback on release 1 (2.4.0, Dec 5) — done in 2.5.0
+He tested 2.4.0: everything works and saves. Three things to add:
+1. **Albanian lek (ALL), required.** Add it to the currency list (symbol `L`, words `lek`, `lekë`, `леків`). Neither the NBU nor Frankfurter has ALL, so add a third rate source for currencies they lack: the free open currency-api by fawazahmed0, no key, has ALL and UAH with history: `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@YYYY-MM-DD/v1/currencies/eur.json` (fallback `https://YYYY-MM-DD.currency-api.pages.dev/v1/currencies/eur.json`, latest at `latest.currency-api.pages.dev`). Values are "units per 1 EUR", keys in lower case. Store the source name with the rate like the others. Better still: any ISO code typed in the currency field should work if some source has it.
+2. **Splitting by dragging several categories onto a chip is broken.** Now the first category dropped on a chip takes the whole amount, the chip leaves the Purse, and there is nothing left to drop the second one on. Fix: a category dropped on a chip only adds it to the split; the chip stays in the Purse (marked “splitting…”, details panel open) and every next category dropped on it divides the amount equally (then adjust with the sliders / amounts); a “Done” button (or clicking elsewhere) finishes it. Dropping a *chip onto a category* still puts the whole amount there at once. Test with 2 and 3 categories.
+3. **Fee on transfers (and exchanges).** Optional “Fee” field in the transfer / exchange dialog (in the source wallet's currency). The source wallet goes down by amount + fee; the fee is recorded as a real expense (category “Bank fees”, created in Bills on first use, changeable), so it shows in the month and in the wallet history.
 
 ### Release 3 — Stats and sharing
 - **Stats** like the Time tab: day / week / month / year / all, bars by section, plan vs actual, top categories, compared with last month, heatmap of spending days.

@@ -1,6 +1,15 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.4.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.5.0**.
+
+## 2.5.0 (Dec 5): Treasury, release 2 (section `treasury: release 2` right after release 1)
+- **Owner's 3 notes from testing 2.4.0**: Albanian lek (ALL) and ~20 more currencies; a third rate source, the open currency-api (jsDelivr / pages.dev, EUR based), used for any currency the NBU and ECB tables lack (merged into that day's table, `rec.srcs[cur]` names the source; `rec.tried2` stops refetching). Splitting: dropping a category on a chip adds it to the split and keeps the chip in the Purse (`x.splitting`), parts are divided equally, “Done” or selecting something else ends it. Transfer / exchange **fee**: an extra expense tx with `link` = the move's id, in an auto-made “Bank fees” category (`cat.fee`); deleting the move deletes the fee.
+- **Goals** (`tr.goals`): target + currency, optional date, optional monthly amount; monthly need = (target − saved before this month) / months left. Contributions are tx `kind:'goal'` (+ in / − out) with `goal`, `wallet`, `rate` (to the budget currency) and `grate` (to the goal currency). They do not change wallet balances (the money stays in the wallet) but count as spending of the month; the month plan includes each goal's planned share (Budget tab → “Savings goals” rows). Status ahead / on track / behind / reached, projected month from the last 3 months' pace, which wallets hold it.
+- **Debts** (`tr.debts`): I owe / owed to me, money or an item, due date, partial repayments (`pays[]`). Money moving through a wallet is tx `kind:'debt'` (signed, changes the wallet only); a repayment can optionally be counted in the budget (expense in the Purse, or income with `noTithe`). A quiet line at the top 3 days before the due date, a count on the Debts sub-tab.
+- **Wishlist** (`tr.wish`): price, link (reads og:title / og:image through `fetchText` + `fetchImageBytes`), picture (paste / drop / pick, stored like receipts), note, priority ★1–3, optional 30-day ripening (`b.wishCool` default for new ones), “fits into this month's free money” ✓, Bought → expense (`x.wish`), Save for it → goal.
+- **Regular payments** (`tr.recur`): day of month, category, wallet, fixed or varying amount (expected = average of the last 3 payments), wait in the Purse as “Waiting for payment” until paid or skipped (`skip[month]`), history of 6 months, optional Windows reminder N days before at a time (`trRemindTick` every minute, `notified` = month).
+- **Events** (`tr.events`): name, tag, budget, optional dates; expenses join by tag (Tags field, `#tag` in quick entry, or “Tag new expenses” = `b.evActive`). Spent by category.
+- Sub-tabs Budget · Goals · Debts · Wishlist · Events (Stats hidden until release 3). Month controls only on Budget. CSV/JSON export includes the new kinds and lists.
 
 ## 2.4.0 (Dec 5): Treasury, release 1 of `docs/BUDGET-PLAN.md`
 - New tab **Treasury** (`state.tr`, section `/* ================= treasury: budget (release 1) ================= */` before settings). Sub-tabs Goals / Debts / Wishlist / Stats are shown but disabled until release 2–3.
@@ -50,7 +59,7 @@ Everything was built in one long claude.ai conversation, in Ukrainian. This file
 2. **High contrast layout** (Nov 25): fixed in 2.3.0, real cause was a CSS class clash (see 2.3.0). Likely the same zoom call as above (fixed in 2.2.2 by not touching zoom at 100%). Confirm.
 3. **MCP server for Claude**: first version in 2.3.0 (see above). Next: test Jira worklogs through Claude + Atlassian connector. Original plan: a small local server in the app (localhost only, secret key) + an MCP server Claude Desktop / Claude Code starts; tools like "what did I do this week", add quest / note, log time, roll a formula; read-only vs allow-changes switch in Settings; one-click install into Claude Desktop config if possible. Then test logging Jira worklogs through Claude.
 4. In-app Jira sync — only if still wanted after 3.
-5. **Treasury**: owner tests release 1 (2.4.0), then release 2 (goals, debts, wishlist, recurring payments, events by tags) and release 3 (stats, sync with his wife, achievements) from `docs/BUDGET-PLAN.md`.
+5. **Treasury**: release 2 is in 2.5.0 (with his 3 notes from 2.4.0). Next: he tests it, then release 3 (stats, sync with his wife, achievements) from `docs/BUDGET-PLAN.md`.
 6. Smaller ideas not done yet: templates for projects/quests, tags and @mentions in notes, settings search, cleanup of unused board image files, custom unit sprites (PNG with 2 frames, like the tile manager), signed installer (no blue SmartScreen warning).
 
 ## Things learned the hard way
