@@ -1,6 +1,11 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.6.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.6.1**.
+
+## 2.6.1 (Dec 6): phrases
+- Built-in phrase lists of themes added after someone's first run were missing (normalize only seeded lists when there were none). Now every missing built-in list (`q-*`) is added on load unless the owner deleted it (`quotes.removed`; “Restore built-in lists” clears it).
+- “Show phrases from” has **All phrases from every list** (`quotes.active='all'`).
+- Fixed: “Delete list” in Phrases never worked, its action name `q-del` clashed with deleting a quest; now `ql-del`.
 
 ## 2.6.0 (Dec 5): Treasury, release 3 (section `treasury: release 3` just before `tick`) + owner's notes on 2.5.0
 - **Owner's notes on 2.5.0**: category **bar colour** like Campaigns (QCOL swatches + “no colour” = green / yellow / red; `.tr-bar.own` uses `--bc`, over the target adds a red end cap). **Split bar** rebuilt like Harvested time: coloured parts with draggable dividers (`trSplitBar`, `trMoveDiv`), steps of 5 (1 for amounts under 20; Shift = 1, Alt = cents), arrow keys on a focused divider, unsorted rest shown hatched, exact amounts still typed below, “Split evenly” (`trEven` rounds to 5). One undo step per drag. **Wishlist ★1–5** (old 1/2/3 mapped to 1/3/5 once, flag `w.p5`).

@@ -1466,6 +1466,7 @@ function normalize(s){
   o.boards.forEach(b=>{ if(!Array.isArray(b.items)) b.items=[]; b.view ||= { x:0, y:0, z:1 }; });
   if(!o.ui.compact || typeof o.ui.compact!=='object') o.ui.compact={};
   if(!o.quotes || !Array.isArray(o.quotes.lists)) o.quotes={ active:'auto', lists:quoteDefaults() };
+  { const have=new Set(o.quotes.lists.map(l=>l.id)), rm=Array.isArray(o.quotes.removed)?o.quotes.removed:(o.quotes.removed=[]); quoteDefaults().forEach(l=>{ if(!have.has(l.id) && !rm.includes(l.id)) o.quotes.lists.push(l); }); } // lists of themes added later
   { const d=sessDefaults(), x=s.sess||{}; o.sess=Object.assign(d,x); o.sess.cfg=Object.assign(sessDefaults().cfg,x.cfg||{}); o.sess.run=Object.assign(sessDefaults().run,x.run||{});
     if(!Array.isArray(o.sess.presets)) o.sess.presets=[]; if(!Array.isArray(o.sess.log)) o.sess.log=[]; }
   { const d=rndDefaults(); o.rnd=Object.assign(d, s.rnd||{}); ['decks','formulas','history','favs'].forEach(k=>{ if(!Array.isArray(o.rnd[k])) o.rnd[k]=[]; });
@@ -2121,6 +2122,7 @@ function quoteDefaults(){ return [
   ['q-neon','Neon City','neon',['Stay sharp, runner.','Clean code, clean run.','The rain washes yesterday away.','Jack in, focus up.','Every light is someone working late. Don’t be one of them.','Fast lanes, steady hands.']],
   ['q-derby','Derby','derby',['Dents are just experience.','Keep it rolling, champ.','Last one standing wins.','Fuel up, then floor it.','Steer into the hard task.','Crash, fix, race again.']]].map(([id,name,theme,items])=>({ id, name, theme, items:[...items] })); }
 function quotePool(){ const Qs=state.quotes, a=Qs.active;
+  if(a==='all') return Qs.lists.flatMap(l=>l.items);
   if(a && a!=='auto'){ const l=Qs.lists.find(x=>x.id===a); if(l) return l.items; }
   return Qs.lists.filter(l=>l.theme===(state.ui.theme||'necro') || l.id==='q-general').flatMap(l=>l.items); }
 let curQuote='';
@@ -2137,12 +2139,12 @@ setInterval(()=>{ if((state.ui.topLine||'phrase')==='both'){ topShowing = topSho
 function openQuotes(){
   const Qs=state.quotes, ui=state.ui; if(!Qs.lists.find(l=>l.id===ui.qEdit)) ui.qEdit=Qs.lists[0]?.id||null; const L=Qs.lists.find(l=>l.id===ui.qEdit);
   $('#dlgBody').innerHTML=`<h2>Phrases</h2><p class="hint" style="margin-top:6px">The phrase in the top bar changes when you click it. Pick which list it draws from, and edit any list below.</p>
-    <label class="mqf">Show phrases from<select class="field" data-qactive><option value="auto" ${Qs.active==='auto'?'selected':''}>Follow the theme (theme list + General)</option>${Qs.lists.map(l=>`<option value="${l.id}" ${Qs.active===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></label>
+    <label class="mqf">Show phrases from<select class="field" data-qactive><option value="auto" ${Qs.active==='auto'?'selected':''}>Follow the theme (theme list + General)</option><option value="all" ${Qs.active==='all'?'selected':''}>All phrases from every list (${Qs.lists.reduce((a,l)=>a+l.items.length,0)})</option>${Qs.lists.map(l=>`<option value="${l.id}" ${Qs.active===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></label>
     <div class="qm"><div class="qlists">${Qs.lists.map(l=>`<button data-act="q-pick" data-id="${l.id}" aria-pressed="${l.id===ui.qEdit}"><span>${esc(l.name)}</span><small>${l.items.length}</small></button>`).join('')}<button class="qnew" data-act="q-new">${IC.plus}New list</button></div>
     ${L?`<div class="qedit"><input class="field" data-qname="${L.id}" value="${esc(L.name)}" aria-label="List name">
       <textarea class="field" data-qitems="${L.id}" rows="10" aria-label="Phrases, one per line">${esc(L.items.join('\n'))}</textarea>
       <p class="tip" style="margin:0">One phrase per line.</p>
-      <div class="dlg-row"><button class="btn sm" data-act="q-import">Import .txt</button><button class="btn sm" data-act="q-export">Save as .txt</button><button class="btn sm danger" data-act="q-del">${IC.trash}Delete list</button></div></div>`:'<div class="qedit"><p class="hint">No lists yet.</p></div>'}</div>
+      <div class="dlg-row"><button class="btn sm" data-act="q-import">Import .txt</button><button class="btn sm" data-act="q-export">Save as .txt</button><button class="btn sm danger" data-act="ql-del">${IC.trash}Delete list</button></div></div>`:'<div class="qedit"><p class="hint">No lists yet.</p></div>'}</div>
     <div class="dlg-foot"><button class="btn sm" data-act="q-restore" title="Bring back the built-in lists, your own lists stay">Restore built-in lists</button><span class="sum"></span><button class="btn" data-act="dlg-close">Close</button></div>`;
   if(!$('#dlg').open) $('#dlg').showModal();
 }
@@ -2926,10 +2928,10 @@ const A_ = {
   'quote-edit': ()=> openQuotes(),
   'q-pick': (el,id)=>{ state.ui.qEdit=id; openQuotes(); },
   'q-new': ()=>{ const l={ id:uid(), name:'My phrases', theme:null, items:[] }; state.quotes.lists.push(l); state.ui.qEdit=l.id; save(); openQuotes(); document.querySelector(`[data-qname="${l.id}"]`)?.select(); },
-  'q-del': (el)=>{ if(!arm(el,'Delete this list?')) return; snap(); const id=state.ui.qEdit; state.quotes.lists=state.quotes.lists.filter(l=>l.id!==id); if(state.quotes.active===id) state.quotes.active='auto'; state.ui.qEdit=null; save(); pickQuote(); openQuotes(); toast('List deleted', true); },
+  'ql-del': (el)=>{ if(!arm(el,'Delete this list?')) return; snap(); const id=state.ui.qEdit; state.quotes.lists=state.quotes.lists.filter(l=>l.id!==id); if(id.startsWith('q-')){ (state.quotes.removed ||= []).push(id); } if(state.quotes.active===id) state.quotes.active='auto'; state.ui.qEdit=null; save(); pickQuote(); openQuotes(); toast('List deleted', true); },
   'q-import': ()=> $('#qFile').click(),
   'q-export': ()=>{ const l=state.quotes.lists.find(x=>x.id===state.ui.qEdit); if(l) saveFile(`${l.name.replace(/[\\/:*?"<>|]+/g,'_')}.txt`, l.items.join('\n'), 'text/plain'); },
-  'q-restore': ()=>{ snap(); const own=state.quotes.lists.filter(l=>!l.id.startsWith('q-')); state.quotes.lists=[...quoteDefaults(), ...own]; save(); pickQuote(); openQuotes(); toast('Built-in lists restored', true); },
+  'q-restore': ()=>{ snap(); const own=state.quotes.lists.filter(l=>!l.id.startsWith('q-')); state.quotes.lists=[...quoteDefaults(), ...own]; state.quotes.removed=[]; save(); pickQuote(); openQuotes(); toast('Built-in lists restored', true); },
   'tab-vis': (el,k)=>{ const h=state.ui.hiddenTabs; if(h.includes(k)) state.ui.hiddenTabs=h.filter(x=>x!==k); else { if(tabOrder().length<=1) return; h.push(k); } commit(); openSettings(); },
   'rnd-roll': ()=> rollAll(),
   'rnd-random': ()=>{ const r=R(), fs=r.formulas.filter(f=>f.slots.length); sfx('generate_arcade_block');
@@ -6103,7 +6105,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.6.0';
+const APP_VER='2.6.1';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
