@@ -1,6 +1,11 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.6.1**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.7.0**.
+
+## 2.7.0 (Dec 6): emoji picker (section `emoji picker` just before `tick`)
+- `EMOJI_CATS`: 1150 emoji from the Unicode **emoji-test.txt 12.0** (what Windows 10 shows), fully-qualified only, in 8 groups: Smileys, Hands & Body, Animals & Nature, Food & Drink, Activity, Travel & Places, Objects, Symbols. Left out on the owner's request: people, skin tones, flags, religious places and symbols, gender signs, zodiac; also 🖕. `EMO_KEYS` adds everyday search words (☕ = coffee, ❤️ = love, 👍 = yes…), names are English (CLDR).
+- One picker (`emoOpen`, `#emoPick`, fixed position, put inside an open dialog so it is clickable): search, group tabs, recently used (`ui.emoRecent`, 32). Any `input[data-emo]` (every icon field: quests, projects, project categories, Treasury budget/section/category/wallet/goal/regular payment/event, habits, atlas regions, formulas) opens it on click and still accepts typing. **Ctrl+;** (physical key, `e.code==='Semicolon'`, only inside the app and only in a text field) opens it in any input, textarea or rich text (notes, board text) and inserts at the caret; 😀 button in the rich-text toolbar. Esc closes only the picker.
+- Randomizer: “+ Emoji” slot in a formula (`kind:'emo'`, `cat` = group or all, amount = how many), rolls like a deck, bigger tokens.
 
 ## 2.6.1 (Dec 6): phrases
 - Built-in phrase lists of themes added after someone's first run were missing (normalize only seeded lists when there were none). Now every missing built-in list (`q-*`) is added on load unless the owner deleted it (`quotes.removed`; “Restore built-in lists” clears it).
