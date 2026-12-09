@@ -1,6 +1,21 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.7.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.8.0**.
+
+## 2.8.0 (Dec 9): Almanac, release 1 (section `almanac` just before `tick`; plan in `docs/ALMANAC-PLAN.md`) + owner's notes on 2.7.0
+- New tab **Almanac**, data in `state.alm = { events, cats }` (`almDefaults`, `normAlm`, `almNormEv`), view state in `state.ui.alm` (`ALU()`).
+  - Repeats: `almOcc(e, from, to)` returns occurrence start days; it jumps ahead for old repeating events and clamps the 31st / Feb 29. `almSpan` gives multi-day length; `almNext`, `almCount` (days until / since).
+  - `almItems(from, to, who)` merges events with read-only layers: campaign deadlines, open debt due dates, regular payments. Clicking a layer opens it in its own tab (`almGo`).
+  - Views: month grid (double-click a day = new event), list (30 days / 3 months / year), side panel with the day, counters and the editor (`almEditor`, fields `data-alf` → `almChange`, description `richBox('ev:'+id)`).
+  - A new event left untouched is dropped (`almDropEmpty`). Categories dialog: `almCatsDlg`.
+  - Top line: events with `ahead` days show in `#almAhead`, max 2, then +N.
+  - Week strip `#almWeek` at the bottom of the left column: next 7 days from today, max 2 emoji per day + "+N". Clicking an emoji opens the event, clicking the day opens the day.
+  - Settings → Almanac: week start (`ui.weekStart`, also used by the Habits calendar via `weekStartOf`), strip on/off (`ui.almWidget`), strip filter Mine / Partner's / Shared (`ui.almWidgetWho`; layers count as mine).
+- Fixes from the owner's notes on 2.7.0:
+- Dialog backdrop closes only when the press *started* outside too (`dlgDownOut`), so drag-selecting text out of a dialog no longer closes it.
+- Old fixed emoji rows (quest/project `EMO`, category `CAT_EMOJI`, hex icons) now show recent picks first (`emoQuick`) plus a `⋯` button (`emo-more`) that opens the full filtered picker; 🏃 removed from the starter row.
+- Board note cards follow the note's width in Notes (`noteCardSpan`, `it.span`; own resizing kept in proportion), applied on every `syncBoard`.
+- Scene skins (cars, chinchillas, fish, notes, hovercars): `minionsSvg` picks skins from a day-seeded random, same all day, new line-up each day; `tick` rebuilds the scene after midnight (`sceneDay`).
 
 ## 2.7.0 (Dec 6): emoji picker (section `emoji picker` just before `tick`)
 - `EMOJI_CATS`: 1150 emoji from the Unicode **emoji-test.txt 12.0** (what Windows 10 shows), fully-qualified only, in 8 groups: Smileys, Hands & Body, Animals & Nature, Food & Drink, Activity, Travel & Places, Objects, Symbols. Left out on the owner's request: people, skin tones, flags, religious places and symbols, gender signs, zodiac; also 🖕. `EMO_KEYS` adds everyday search words (☕ = coffee, ❤️ = love, 👍 = yes…), names are English (CLDR).
