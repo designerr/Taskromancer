@@ -1,6 +1,6 @@
 [package]
 name = "taskromancer"
-version = "2.8.0"
+version = "2.9.0"
 description = "Taskromancer: time and quest tracker"
 edition = "2021"
 

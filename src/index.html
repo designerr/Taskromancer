@@ -982,6 +982,46 @@ dialog{max-height:88vh;overflow:auto}
 .alw-e button{font-size:15px;padding:0 1px 1px;border-bottom:2px solid var(--ac);line-height:1.25}
 .alw-e i{font-size:10px;color:var(--muted);font-style:normal}.alw-e em{color:var(--dim);font-style:normal}
 .sflag.al-sub{margin-left:22px}
+.al-by{color:var(--muted);font-size:11px}
+.al-ends{margin:-2px 0 0;font-size:12px;color:var(--muted)}
+.al-calv{display:flex;gap:2px;flex-wrap:wrap}
+.al-cv{font-size:12px;padding:3px 8px;border:1px solid var(--edge);border-left:3px solid var(--ac);color:var(--muted);opacity:.55}
+.al-cv[aria-pressed="true"]{opacity:1;color:var(--text)}
+.al-cals{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.al-calr{border-left:3px solid var(--ac);padding:6px 0 6px 10px;display:flex;flex-direction:column;gap:4px}
+.al-calr .sub{margin:0;font-size:12px;color:var(--muted)}
+.alk{display:flex;flex-direction:column;gap:0;user-select:none}
+.alk-head,.alk-all{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));gap:0}
+.alk-dh{padding:4px 6px;text-align:left;border-bottom:1px solid var(--edge);color:var(--muted)}
+.alk-dh b{font-size:16px;color:var(--text);font-family:var(--f-num)}.alk-dh small{text-transform:uppercase;font-size:11px}
+.alk-dh.today b{color:var(--soul)}.alk-dh.sel{background:var(--stone2)}
+.alk-all{border-bottom:2px solid var(--edge)}
+.alk-lbl{font-size:10px;color:var(--muted);text-align:right;padding:4px 6px 0 0}
+.alk-ad{min-height:26px;padding:2px;border-left:1px solid var(--edge);display:flex;flex-direction:column;gap:2px;min-width:0}
+.alk-scroll{height:min(62vh,640px);overflow-y:auto;border-bottom:1px solid var(--edge)}
+.alk-body{position:relative;display:grid;grid-template-columns:46px 1fr}
+.alk-hours{position:relative}
+.alk-hours span{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--muted);font-family:var(--f-num);white-space:nowrap}
+.alk-cols{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:repeating-linear-gradient(to bottom,transparent 0 47px,var(--edge) 47px 48px),repeating-linear-gradient(to bottom,transparent 0 23px,color-mix(in srgb,var(--edge) 45%,transparent) 23px 24px)}
+.alk-col{position:relative;border-left:1px solid var(--edge);cursor:cell}
+.alk-col.today{background:color-mix(in srgb,var(--soul) 5%,transparent)}
+.alk-ev{position:absolute;margin-left:1px;padding:1px 5px;font-size:11.5px;line-height:1.3;background:color-mix(in srgb,var(--ac) 30%,var(--stone));border-left:3px solid var(--ac);color:var(--text);overflow:hidden;cursor:grab;display:flex;flex-direction:column;z-index:1}
+.alk-ev b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alk-ev small{color:var(--muted);font-size:10.5px}
+.alk-ev.on{outline:2px solid var(--ac);z-index:2}
+.alk-rs{position:absolute;left:0;right:0;bottom:0;height:6px;cursor:ns-resize}
+.alk-now{position:absolute;left:0;right:0;height:2px;background:var(--over);z-index:3;pointer-events:none}
+.alk-ghost{position:absolute;width:calc(100% / 7 - 3px);margin-left:1px;background:color-mix(in srgb,var(--soul) 30%,transparent);border:1px dashed var(--soul);font-size:11px;padding:1px 4px;color:var(--text);z-index:4;pointer-events:none;font-family:var(--f-num)}
+.alk .hint{margin-top:6px}
+.aly{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px}
+.aly-t{font-size:14px;font-weight:500;color:var(--text);padding:2px 0;text-align:left}.aly-t:hover{color:var(--soul)}
+.aly-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.aly-w{font-size:10px;color:var(--muted);text-align:center}
+.aly-d{position:relative;font-size:11px;height:24px;color:var(--muted);font-family:var(--f-num);border:1px solid transparent}
+.aly-d:hover{border-color:var(--edge-hi)}
+.aly-d.has{background:color-mix(in srgb,var(--ac) 40%,transparent);color:var(--text)}
+.aly-d.today{border-color:var(--soul);color:var(--soul)}.aly-d.sel{outline:2px solid var(--soul);outline-offset:-1px}
+.aly-d i{position:absolute;right:2px;top:2px;width:4px;height:4px;background:var(--text);border-radius:50%}
+
 @media (max-width:1150px){ .al-main{grid-template-columns:1fr} .al-side{position:static} }
 .emopal button:hover{background:var(--stone3)}
 .emo-more{width:28px;height:28px;font-size:16px;color:var(--muted);border:1px dashed var(--edge)}.emo-more:hover{color:var(--text);border-color:var(--soul)}
@@ -1444,7 +1484,9 @@ function endOfIso(iso){ const [y,m,d]=iso.split('-').map(Number); return new Dat
 function startOfIso(iso){ const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d).getTime(); }
 function fmtClock(ms){ const s=Math.max(0,Math.floor(ms/1000)); return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`; }
 function fmtHM(ms){ const m=Math.floor(Math.max(0,ms)/MIN), h=Math.floor(m/60); return h ? `${h}h ${pad(m%60)}m` : `${m}m`; }
-function fmtTime(ts){ const d=new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmtTime(ts){ const d=new Date(ts); return fmtT(`${pad(d.getHours())}:${pad(d.getMinutes())}`); }
+// "21:30" shown as 21:30, or 9:30 PM when the 12-hour format is chosen in the Game menu
+function fmtT(hhmm){ if(!hhmm || !state?.ui?.h12) return hhmm||''; const [h,m]=hhmm.split(':').map(Number); return `${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`; }
 function fmtDate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); const o={day:'numeric',month:'short'}; if(y!==new Date().getFullYear()) o.year='numeric'; return new Date(y,m-1,d).toLocaleDateString('en-GB',o); }
 function parseDur(s){
   s=String(s||'').trim().toLowerCase(); if(!s) return null; let m;
@@ -2331,7 +2373,7 @@ function renderBoard(){
   $('#board').innerHTML = t==='campaigns' ? viewCampaigns() : t==='time' ? viewTime() : t==='report' ? viewReport() : t==='notes' ? viewNotes() : t==='rnd' ? viewRnd() : t==='lib' ? viewLibrary() : t==='stats' ? viewStats() : t==='habits' ? viewHabits() : t==='treasury' ? viewTreasury() : t==='almanac' ? viewAlmanac() : viewBoard();
   if(t==='treasury' && DESK && !boardDir && TR().tx.some(x=>x.photos.length)) tinvoke('board_dir').then(d=>{ boardDir=d; if(state.ui.tab==='treasury') renderBoard(); }).catch(()=>{});
   document.querySelectorAll('textarea.note-text').forEach(autosize);
-  layoutNotes(); decorateChips();
+  layoutNotes(); decorateChips(); if(t==='almanac') almAfterRender();
 }
 // masonry: every card spans as many 6px grid rows as its height needs, so cards of any size pack without holes
 const masonryRO = typeof ResizeObserver!=='undefined' ? new ResizeObserver(es=>es.forEach(en=>layoutCard(en.target))) : null;
@@ -6186,7 +6228,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.8.0';
+const APP_VER='2.9.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -6581,12 +6623,13 @@ Object.assign(A_, {
 
 /* ================= almanac ================= */
 // calendar of your own events + read-only layers from Campaigns and Treasury; plan in docs/ALMANAC-PLAN.md
-function almDefaults(){ return { events:[], cats:[
+function almDefaults(){ return { events:[], cals:[], cats:[
   { id:'bday', name:'Birthdays', emoji:'🎂', color:QCOL.pink }, { id:'event', name:'Events', emoji:'📅', color:QCOL.blue },
   { id:'art', name:'Art & challenges', emoji:'🎨', color:QCOL.purple }, { id:'work', name:'Work', emoji:'💼', color:QCOL.orange },
   { id:'mem', name:'Memorable dates', emoji:'⭐', color:QCOL.yellow } ] }; }
 function normAlm(a){ const d=almDefaults(); a = a && typeof a==='object' ? a : d;
-  if(!Array.isArray(a.events)) a.events=[]; if(!Array.isArray(a.cats)) a.cats=d.cats;
+  if(!Array.isArray(a.events)) a.events=[]; if(!Array.isArray(a.cats)) a.cats=d.cats; if(!Array.isArray(a.cals)) a.cals=[];
+  a.cals.forEach(c=>{ c.id ||= uid(); c.name=String(c.name||'Calendar'); c.emoji=c.emoji||''; c.color=c.color||QCOL.bone; });
   a.cats.forEach(c=>{ c.id ||= uid(); c.name=String(c.name||'Category'); c.emoji=c.emoji||''; c.color=c.color||QCOL.bone; });
   a.events.forEach(almNormEv); return a; }
 function almNormEv(e){ e.id ||= uid(); e.title=String(e.title??''); e.emoji=e.emoji||''; e.cat=e.cat||'';
@@ -6594,7 +6637,7 @@ function almNormEv(e){ e.id ||= uid(); e.title=String(e.title??''); e.emoji=e.em
   e.dur=Object.assign({ n:1, u:e.time?'h':'d' }, e.dur||{}); e.dur.n=clamp(Math.round(+e.dur.n||1),1,999); if(!['min','h','d','mo'].includes(e.dur.u)) e.dur.u='d';
   e.rep=Object.assign({ k:'none', n:1, until:'' }, e.rep||{}); if(!['none','day','week','month','year'].includes(e.rep.k)) e.rep.k='none'; e.rep.n=clamp(Math.round(+e.rep.n||1),1,99);
   if(!Array.isArray(e.skip)) e.skip=[]; e.html=e.html||''; if(!['none','to','since'].includes(e.count)) e.count='none';
-  e.ahead=Math.max(0,Math.round(+e.ahead||0)); e.who=e.who||'me'; e.at ||= now(); return e; }
+  e.ahead=Math.max(0,Math.round(+e.ahead||0)); e.who=e.who||'me'; e.cal=e.cal||''; e.at ||= now(); return e; }
 
 const ACAT = id => state.alm.cats.find(c=>c.id===id);
 const AEV = id => state.alm.events.find(e=>e.id===id);
@@ -6623,11 +6666,13 @@ function almOcc(e, from, to){ const out=[], r=e.rep, sp0=almSpan(e,e.date);
 const almNext = (e, from=today()) => almOcc(e, from, addDays(from, 366*Math.max(1, e.rep.k==='year'?e.rep.n:e.rep.k==='month'?Math.ceil(e.rep.n/12):1)+31))[0] || '';
 function almCount(e){ const td=today(); if(e.count==='since'){ const n=daysBetween(e.date,td); return n<0?`starts ${almRel(-n)}`:n===0?'today':`${n.toLocaleString('en-GB')} day${n===1?'':'s'} ago`; }
   const d=almNext(e); return d ? almRel(Math.max(0,daysBetween(td,d))) : 'passed'; }
-const almWho = e => e.who==='me' ? 'me' : e.who==='shared' ? 'shared' : 'partner';
+// private / shared and added by me / shared and added by someone else
+const almWho = e => !e.cal ? 'me' : (!e.addedBy || e.addedBy.dev===trDevice()) ? 'shared' : 'partner';
+const almBy = e => e.cal && e.addedBy && e.addedBy.dev!==trDevice() ? (e.addedBy.name||'someone') : '';
 // everything with a date in [from, to]: your events and the layers from other tabs
 function almItems(from, to, who){ const u=ALU(), out=[];
-  for(const e of state.alm.events){ if(who && who[almWho(e)]===false) continue;
-    for(const d of almOcc(e,from,to)) out.push({ k:'ev', e, id:e.id, d, span:almSpan(e,d), title:e.title||'Untitled', emoji:almEmo(e), color:almCol(e), time:e.time }); }
+  for(const e of state.alm.events){ if(who ? who[almWho(e)]===false : u.hide?.[e.cal||'']) continue; const by=almBy(e);
+    for(const d of almOcc(e,from,to)) out.push({ k:'ev', e, id:e.id, d, span:almSpan(e,d), title:e.title||'Untitled', emoji:almEmo(e), color:almCol(e), time:e.time, by }); }
   const L = who && who.me===false ? {} : u.layers; // deadlines, debts and payments are yours
   if(L.goal) state.goals.forEach(g=>{ if(g.deadline && g.deadline>=from && g.deadline<=to) out.push({ k:'goal', id:g.id, d:g.deadline, span:1, title:g.title, emoji:g.icon||'🏁', color:QCOL.blue, time:'' }); });
   if(L.debt) TR().debts.forEach(x=>{ if(!x.closed && x.due && x.due>=from && x.due<=to) out.push({ k:'debt', id:x.id, d:x.due, span:1, title:(x.dir==='owe'?'Pay back ':'Get back from ')+(x.who||'?'), emoji:'🤝', color:QCOL.teal, time:'' }); });
@@ -6637,21 +6682,24 @@ function almItems(from, to, who){ const u=ALU(), out=[];
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.time||'99').localeCompare(b.time||'99')); }
 function almMatch(it){ const u=ALU(); if(u.cat && (it.k!=='ev' || it.e.cat!==u.cat)) return false;
   const q=u.q.trim().toLowerCase(); if(!q) return true; return (it.title+' '+(it.k==='ev'?htmlToText(it.e.html||''):'')).toLowerCase().includes(q); }
-const almTag = it => it.time || (it.k==='goal'?'deadline':it.k==='debt'?'due':it.k==='pay'?(it.done?'paid':'payment'):'all day');
-const almRow = (it, right) => `<button class="al-row ${it.k!=='ev'?'ly':''} ${it.done?'done':''} ${ALU().sel===it.id?'on':''}" style="--ac:${it.color}" data-act="al-open" data-id="${it.k}" data-sub="${it.id}|${it.d}" title="${it.k==='ev'?'Open':'Open it in its own tab'}"><span class="al-re">${it.emoji}</span><span class="al-rt">${esc(it.title)}</span><span class="sub">${right??almTag(it)}</span></button>`;
-const almChip = it => `<button class="al-chip ${it.k!=='ev'?'ly':''} ${it.done?'done':''} ${it.cont?'cont':''} ${ALU().sel===it.id?'on':''}" style="--ac:${it.color}" data-act="al-open" data-id="${it.k}" data-sub="${it.id}|${it.d}" title="${esc(it.title)}">${it.emoji} ${it.time&&!it.cont?`<i>${it.time}</i> `:''}${esc(it.title)}</button>`;
+const almTag = it => fmtT(it.time) || (it.k==='goal'?'deadline':it.k==='debt'?'due':it.k==='pay'?(it.done?'paid':'payment'):'all day');
+const almRow = (it, right) => `<button class="al-row ${it.k!=='ev'?'ly':''} ${it.done?'done':''} ${ALU().sel===it.id?'on':''}" style="--ac:${it.color}" data-act="al-open" data-id="${it.k}" data-sub="${it.id}|${it.d}" title="${it.k==='ev'?'Open':'Open it in its own tab'}"><span class="al-re">${it.emoji}</span><span class="al-rt">${esc(it.title)}${it.by?` <small class="al-by">${esc(it.by)}</small>`:''}</span><span class="sub">${right??almTag(it)}</span></button>`;
+const almChip = it => `<button class="al-chip ${it.k!=='ev'?'ly':''} ${it.done?'done':''} ${it.cont?'cont':''} ${ALU().sel===it.id?'on':''}" style="--ac:${it.color}" data-act="al-open" data-id="${it.k}" data-sub="${it.id}|${it.d}" title="${esc(it.title+(it.by?' · '+it.by:''))}">${it.emoji} ${it.time&&!it.cont?`<i>${fmtT(it.time)}</i> `:''}${esc(it.title)}</button>`;
 
 function viewAlmanac(){ const u=ALU(), sel=u.sel&&AEV(u.sel); if(u.sel && !sel) u.sel=null;
   const [y,mo]=u.m.split('-').map(Number), mName=new Date(y,mo-1,1).toLocaleDateString('en-GB',{ month:'long', year:'numeric' });
   return `<div class="al"><div class="toolbar al-bar">
-    ${u.view==='month'?`<div class="al-mnav"><button class="ib" data-act="al-m" data-id="-1" aria-label="Previous month" title="Previous month">${IC.left}</button><b class="al-mt">${mName}</b><button class="ib" data-act="al-m" data-id="1" aria-label="Next month" title="Next month">${IC.right}</button></div>`:''}
+    ${u.view!=='list'?`<div class="al-mnav"><button class="ib" data-act="al-m" data-id="-1" aria-label="Back" title="Back">${IC.left}</button><b class="al-mt">${u.view==='year'?y:u.view==='week'?almWeekTitle():mName}</b><button class="ib" data-act="al-m" data-id="1" aria-label="Forward" title="Forward">${IC.right}</button></div>`:''}
     <button class="btn sm" data-act="al-today">Today</button>
-    <div class="seg" role="group" aria-label="View">${[['month','Month'],['list','List']].map(([k,l])=>`<button data-act="al-view" data-id="${k}" aria-pressed="${u.view===k}">${l}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="View">${[['week','Week'],['month','Month'],['year','Year'],['list','List']].map(([k,l])=>`<button data-act="al-view" data-id="${k}" aria-pressed="${u.view===k}">${l}</button>`).join('')}</div>
     <input class="field al-q" data-alq placeholder="Search" value="${esc(u.q)}" aria-label="Search events">
     <select class="field al-cf" data-alcat aria-label="Category"><option value="">All categories</option>${state.alm.cats.map(c=>`<option value="${c.id}" ${u.cat===c.id?'selected':''}>${esc((c.emoji?c.emoji+' ':'')+c.name)}</option>`).join('')}</select>
     <span class="al-layers" role="group" aria-label="Show from other tabs">${[['goal','🏁','Campaign deadlines'],['debt','🤝','Debt due dates'],['pay','🔁','Regular payments']].map(([k,em,l])=>`<button class="al-ly" data-act="al-layer" data-id="${k}" aria-pressed="${u.layers[k]}" title="${l}: show or hide" aria-label="${l}">${em}</button>`).join('')}</span>
-    <span class="sp"></span><button class="btn sm" data-act="al-cats">Categories</button><button class="btn soul sm" data-act="al-new">${IC.plus}Event</button></div>
-    <div class="al-main">${u.view==='list'?almList():almMonth()}<aside class="al-side">${sel?almEditor(sel):almDay(u.day)}</aside></div></div>`; }
+    ${state.alm.cals.length?`<span class="al-calv" role="group" aria-label="Calendars">${[{ id:'', name:'Private', emoji:'🔒', color:QCOL.bone }, ...state.alm.cals].map(c=>`<button class="al-cv" style="--ac:${c.color}" data-act="al-calv" data-id="${c.id}" aria-pressed="${!u.hide?.[c.id]}" title="Show or hide ${esc(c.name)}">${c.emoji?c.emoji+' ':''}${esc(c.name)}</button>`).join('')}</span>`:''}
+    <span class="sp"></span><button class="btn sm" data-act="al-calendars">Calendars</button><button class="btn sm" data-act="al-cats">Categories</button><button class="btn soul sm" data-act="al-new">${IC.plus}Event</button></div>
+    <div class="al-main">${almViewHtml()}<aside class="al-side">${sel?almEditor(sel):almDay(u.day)}</aside></div></div>`; }
+const almViewHtml = () => { const v=ALU().view; return v==='list' ? almList() : v==='week' ? almWeek() : v==='year' ? almYear() : almMonth(); };
+function almWeekTitle(){ const ws=weekStartOf(ALU().day), we=addDays(ws,6), f=(d,o)=>new Date(startOfIso(d)).toLocaleDateString('en-GB',o); return ws.slice(0,7)===we.slice(0,7) ? `${+ws.slice(8)}–${f(we,{ day:'numeric', month:'short', year:'numeric' })}` : `${f(ws,{ day:'numeric', month:'short' })} – ${f(we,{ day:'numeric', month:'short', year:'numeric' })}`; }
 function almMonth(){ const u=ALU(), first=u.m+'-01', start=weekStartOf(first), last=`${u.m}-${pad(monthDays(u.m))}`, weeks=Math.ceil((daysBetween(start,last)+1)/7), end=addDays(start,weeks*7-1), td=today();
   const by={}; almItems(start,end).filter(almMatch).forEach(it=>{ for(let k=0;k<it.span;k++){ const d=addDays(it.d,k); if(d>=start && d<=end) (by[d] ||= []).push(k?{ ...it, cont:true }:it); } });
   let cells=''; for(let i=0;i<weeks*7;i++){ const d=addDays(start,i), its=by[d]||[];
@@ -6673,9 +6721,10 @@ function almDay(d){ const its=almItems(d,d).filter(almMatch);
 function almEditor(e){ const u=ALU(), r=e.rep, rk=r.k!=='none', other=rk && u.day!==e.date && almOcc(e,u.day,u.day).includes(u.day), opt=(v,l,cur)=>`<option value="${v}" ${cur===v?'selected':''}>${l}</option>`;
   return `<div class="al-ed">
     <div class="al-eh"><input data-emo class="field emo-in al-emo" data-alf="emoji" data-id="${e.id}" value="${esc(e.emoji)}" placeholder="${esc(almEmo(e))}" aria-label="Emoji" title="Emoji (click to pick)"><input class="field al-title" data-alf="title" data-id="${e.id}" value="${esc(e.title)}" placeholder="What is it?" aria-label="Title"><button class="ib" data-act="al-close" aria-label="Close" title="Close">${IC.x}</button></div>
+    ${state.alm.cals.length?`<label class="tr-f">Calendar<select class="field" data-alf="cal" data-id="${e.id}">${opt('','🔒 Private (only me)',e.cal)}${state.alm.cals.map(c=>opt(c.id,esc((c.emoji?c.emoji+' ':'')+c.name)+(alShared(c.id)?' · shared':''),e.cal)).join('')}</select></label>${almBy(e)?`<p class="sub">Added by ${esc(almBy(e))}</p>`:''}`:''}
     <label class="tr-f">Category<select class="field" data-alf="cat" data-id="${e.id}">${opt('','No category',e.cat)}${state.alm.cats.map(c=>opt(c.id,esc((c.emoji?c.emoji+' ':'')+c.name),e.cat)).join('')}</select></label>
-    <div class="al-g2"><label class="tr-f">${rk?'First date':'Date'}<input class="field" type="date" data-alf="date" data-id="${e.id}" value="${e.date}"></label><label class="tr-f">Time (empty: all day)<input class="field" type="time" data-alf="time" data-id="${e.id}" value="${e.time}"></label></div>
-    <div class="al-g2"><label class="tr-f">Lasts<input class="field" type="number" min="1" max="999" data-alf="durN" data-id="${e.id}" value="${e.dur.n}"></label><label class="tr-f">&nbsp;<select class="field" data-alf="durU" data-id="${e.id}" aria-label="Unit">${[['min','minutes'],['h','hours'],['d','days'],['mo','months']].map(([k,l])=>opt(k,l,e.dur.u)).join('')}</select></label></div>
+    <div class="al-g2"><label class="tr-f">${rk?'First date':'Date'}<input class="field" type="date" data-alf="date" data-id="${e.id}" value="${e.date}"></label><label class="tr-f">Time (empty: all day)<input class="field" data-alf="time" data-id="${e.id}" value="${esc(fmtT(e.time))}" placeholder="${state.ui.h12?'e.g. 9:30 PM':'e.g. 21:30'}" autocomplete="off"></label></div>
+    <div class="al-g2"><label class="tr-f">Lasts<input class="field" type="number" min="1" max="999" data-alf="durN" data-id="${e.id}" value="${e.dur.n}"></label><label class="tr-f">&nbsp;<select class="field" data-alf="durU" data-id="${e.id}" aria-label="Unit">${[['min','minutes'],['h','hours'],['d','days'],['mo','months']].map(([k,l])=>opt(k,l,e.dur.u)).join('')}</select></label></div>${almTimed(e)?`<p class="sub al-ends">${fmtT(e.time)} – ${fmtT(almEnd(e))}</p>`:''}
     <div class="al-g2"><label class="tr-f">Repeats<select class="field" data-alf="repK" data-id="${e.id}">${[['none','Doesn’t repeat'],['day','Every day'],['week','Every week'],['month','Every month'],['year','Every year']].map(([k,l])=>opt(k,l,r.k)).join('')}</select></label>
       ${rk?`<label class="tr-f">Every<span class="al-inl"><input class="field" type="number" min="1" max="99" data-alf="repN" data-id="${e.id}" value="${r.n}">${({ day:'day', week:'week', month:'month', year:'year' })[r.k]}${r.n>1?'s':''}</span></label>`:''}</div>
     ${rk?`<label class="tr-f">Until (empty: forever)<input class="field" type="date" data-alf="until" data-id="${e.id}" value="${r.until}"></label>${e.skip.length?`<p class="hint">Skipped: ${e.skip.map(d=>`<button class="linkish" data-act="al-unskip" data-id="${e.id}" data-sub="${d}" title="Bring this one back">${fmtDate(d)} ×</button>`).join(' ')}</p>`:''}`:''}
@@ -6693,11 +6742,13 @@ function almCatsDlg(){ $('#dlgBody').innerHTML=`<h2>Almanac categories</h2><p cl
   if(!$('#dlg').open) $('#dlg').showModal(); }
 function almChange(el){ const d=el.dataset;
   if(d.alcat!==undefined){ ALU().cat=el.value; save(); renderBoard(); return true; }
+  if(d.alcalf!==undefined){ const c=state.alm.cals.find(x=>x.id===d.id); if(!c) return true; if(d.alcalf==='name'){ const v=el.value.trim().slice(0,40); if(v) c.name=v; else el.value=c.name; } else c.emoji=firstGrapheme(el.value); save(); renderBoard(); return true; }
   if(d.alcf!==undefined){ const c=ACAT(d.id); if(!c) return true; if(d.alcf==='name'){ const v=el.value.trim().slice(0,40); if(v) c.name=v; else el.value=c.name; } else c.emoji=firstGrapheme(el.value); save(); renderBoard(); renderAlmWeek(); return true; }
   if(d.alf===undefined) return false; const e=AEV(d.id); if(!e) return true; const v=el.value, f=d.alf, u=ALU();
   if(f==='title') e.title=v.trim().slice(0,120); else if(f==='emoji') e.emoji=firstGrapheme(v); else if(f==='cat') e.cat=v;
   else if(f==='date'){ if(v){ e.date=v; u.day=v; u.m=v.slice(0,7); } }
-  else if(f==='time'){ e.time=/^\d\d:\d\d$/.test(v)?v:''; if(!e.time && (e.dur.u==='min'||e.dur.u==='h')) e.dur={ n:1, u:'d' }; else if(e.time && e.dur.u==='d' && e.dur.n===1) e.dur={ n:1, u:'h' }; }
+  else if(f==='cal'){ e.cal=v; if(v){ e.addedBy ||= { dev:trDevice(), name:TRS().name||'' }; } else delete e.addedBy; }
+  else if(f==='time'){ const t=parseTimeIn(v); if(t===null){ el.value=fmtT(e.time); toast(state.ui.h12?'Type a time like 9:30 PM':'Type a time like 21:30'); return true; } e.time=t; if(!e.time && (e.dur.u==='min'||e.dur.u==='h')) e.dur={ n:1, u:'d' }; else if(e.time && e.dur.u==='d' && e.dur.n===1) e.dur={ n:1, u:'h' }; }
   else if(f==='durN') e.dur.n=clamp(Math.round(+v||1),1,999); else if(f==='durU') e.dur.u=v;
   else if(f==='repK') e.rep.k=v; else if(f==='repN') e.rep.n=clamp(Math.round(+v||1),1,99); else if(f==='until') e.rep.until=v||''; else if(f==='ahead') e.ahead=+v||0;
   commit(); return true; }
@@ -6708,7 +6759,7 @@ function almGoDay(d){ const u=ALU(); state.ui.tab='almanac'; u.view='month'; u.d
 // a fresh event nobody typed into is dropped when you leave it
 function almDropEmpty(){ const u=ALU(), e=u.sel&&AEV(u.sel); if(e && !e.title && !e.html && !e.emoji) state.alm.events=state.alm.events.filter(x=>x!==e); }
 Object.assign(A_, {
-  'al-m': (el,k)=>{ const u=ALU(); u.m=almAddMonths(u.m+'-01',+k).slice(0,7); save(); renderBoard(); },
+  'al-m': (el,k)=>{ const u=ALU(); if(u.view==='week'){ u.day=addDays(u.day,7*k); u.m=u.day.slice(0,7); } else u.m=almAddMonths(u.m+'-01',(u.view==='year'?12:1)*k).slice(0,7); save(); renderBoard(); },
   'al-today': ()=>{ almDropEmpty(); const u=ALU(); u.m=today().slice(0,7); u.day=today(); u.sel=null; commit(); },
   'al-view': (el,k)=>{ ALU().view=k; save(); renderBoard(); },
   'al-span': (el,k)=>{ ALU().span=+k; save(); renderBoard(); },
@@ -6729,12 +6780,13 @@ Object.assign(A_, {
   'al-cat-col': (el,id,col)=>{ const c=ACAT(id); if(c){ c.color=col; commit(); almCatsDlg(); } },
   'al-cat-new': ()=>{ state.alm.cats.push({ id:uid(), name:'New category', emoji:'🏷️', color:QCOL.bone }); commit(); almCatsDlg(); $('#dlg .al-catr:last-child [data-alcf="name"]')?.select(); },
   'al-cat-del': (el,id)=>{ if(!arm(el,'Delete?')) return; state.alm.cats=state.alm.cats.filter(c=>c.id!==id); state.alm.events.forEach(e=>{ if(e.cat===id) e.cat=''; }); if(ALU().cat===id) ALU().cat=''; commit(); almCatsDlg(); },
+  'time-fmt': (el,k)=>{ state.ui.h12=!!+k; save(); renderAll(); openSettings(); },
   'week-start': (el,k)=>{ state.ui.weekStart=+k; save(); renderAll(); openSettings(); },
   'al-widget': ()=>{ state.ui.almWidget = state.ui.almWidget===false; save(); renderAll(); openSettings(); },
   'al-wwho': (el,k)=>{ const w=state.ui.almWidgetWho ||= {}; w[k] = w[k]===false; save(); renderAlmWeek(); openSettings(); },
 });
 document.addEventListener('dblclick', e=>{ const c=e.target.closest?.('[data-alday]'); if(c && !e.target.closest('.al-chip')) tracked('new event', ()=>A_['al-new'](null,c.dataset.alday)); });
-document.addEventListener('input', e=>{ const t=e.target; if(!t.matches?.('[data-alq]')) return; ALU().q=t.value; const v=$('#alView'); if(v) v.outerHTML = ALU().view==='list' ? almList() : almMonth(); });
+document.addEventListener('input', e=>{ const t=e.target; if(!t.matches?.('[data-alq]')) return; ALU().q=t.value; const v=$('#alView'); if(v){ v.outerHTML = almViewHtml(); almAfterRender(); } });
 // events marked "show it before it comes", soonest first
 function almAheadList(){ const td=today(), out=[]; state.alm.events.forEach(e=>{ if(!(e.ahead>0)) return; const d=almOcc(e,td,addDays(td,e.ahead))[0]; if(d) out.push({ e, d, n:Math.max(0,daysBetween(td,d)) }); }); return out.sort((a,b)=>a.n-b.n); }
 function renderAhead(){ const el=$('#almAhead'); if(!el) return; const L=state.ui.hiddenTabs.includes('almanac') ? [] : almAheadList();
@@ -6746,14 +6798,158 @@ function renderAlmWeek(){ const el=$('#almWeek'); if(!el) return; const ui=state
   const td=today(), end=addDays(td,6), by={};
   almItems(td,end,ui.almWidgetWho||{}).forEach(it=>{ for(let k=0;k<it.span;k++){ const d=addDays(it.d,k); if(d>=td && d<=end) (by[d] ||= []).push(it); } });
   el.innerHTML=`<div class="alw" role="group" aria-label="Next 7 days">${[0,1,2,3,4,5,6].map(i=>{ const d=addDays(td,i), a=by[d]||[];
-    return `<div class="alw-d ${i===0?'today':''}" data-act="al-goday" data-id="${d}" title="${esc(fmtDate(d)+(a.length?'\n'+a.map(x=>`${x.emoji} ${x.time?x.time+' ':''}${x.title}`).join('\n'):'\nNothing planned'))}">
+    return `<div class="alw-d ${i===0?'today':''}" data-act="al-goday" data-id="${d}" title="${esc(fmtDate(d)+(a.length?'\n'+a.map(x=>`${x.emoji} ${x.time?fmtT(x.time)+' ':''}${x.title}`).join('\n'):'\nNothing planned'))}">
       <span class="alw-l">${i===0?'Today':WD[new Date(startOfIso(d)).getDay()]} <small>${+d.slice(8)}</small></span>
       <span class="alw-e">${a.length ? a.slice(0,2).map(x=>`<button style="--ac:${x.color}" ${x.k==='ev'?`data-act="al-open" data-id="ev" data-sub="${x.id}|${d}"`:`data-act="al-goday" data-id="${d}"`} aria-label="${esc(x.title)}">${x.emoji}</button>`).join('')+(a.length>2?`<i>+${a.length-2}</i>`:'') : '<em>·</em>'}</span></div>`; }).join('')}</div>`; }
 const almSettings = ui => `<h3 class="dh">Almanac</h3>
     <div class="toolbar" style="margin:4px 0 8px">Week starts on<div class="seg" role="group" aria-label="Week starts on">${[[1,'Monday'],[0,'Sunday']].map(([k,l])=>`<button data-act="week-start" data-id="${k}" aria-pressed="${almWS()===k}">${l}</button>`).join('')}</div></div>
+    <div class="toolbar" style="margin:4px 0 8px">Time format<div class="seg" role="group" aria-label="Time format">${[[0,'24-hour (21:30)'],[1,'12-hour (9:30 PM)']].map(([k,l])=>`<button data-act="time-fmt" data-id="${k}" aria-pressed="${(ui.h12?1:0)===k}">${l}</button>`).join('')}</div><span class="sub">everywhere in the app</span></div>
     <div class="sflags"><button class="sflag" data-act="al-widget" aria-pressed="${ui.almWidget!==false}"><span class="box ${ui.almWidget!==false?'on':''}">${PX.check}</span>Show the next 7 days under the Harvest panel</button>
-    ${ui.almWidget!==false?[['me','My events'],['partner','Partner’s events (once sharing is on)'],['shared','Shared events (once sharing is on)']].map(([k,l])=>{ const on=(ui.almWidgetWho||{})[k]!==false; return `<button class="sflag al-sub" data-act="al-wwho" data-id="${k}" aria-pressed="${on}"><span class="box ${on?'on':''}">${PX.check}</span>${l}</button>`; }).join(''):''}</div>`;
+    ${ui.almWidget!==false?[['me','My private events'],['shared','Events I added to shared calendars'],['partner','Events others added to shared calendars']].map(([k,l])=>{ const on=(ui.almWidgetWho||{})[k]!==false; return `<button class="sflag al-sub" data-act="al-wwho" data-id="${k}" aria-pressed="${on}"><span class="box ${on?'on':''}">${PX.check}</span>${l}</button>`; }).join(''):''}</div>`;
 
+/* ----- almanac: week view (15-minute grid), year view ----- */
+const AL_PPM = 0.8; // pixels per minute in the week view: an hour is 48px
+let alWkScroll = null;
+const almMin = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+const almHHMM = n => `${pad(Math.floor(n/60)%24)}:${pad(n%60)}`;
+const almDurMin = e => e.dur.u==='min' ? e.dur.n : e.dur.u==='h' ? e.dur.n*60 : 0;
+const almTimed = e => !!e.time && (e.dur.u==='min' || e.dur.u==='h');
+const almDurObj = m => m%60===0 ? { n:m/60, u:'h' } : { n:m, u:'min' };
+const almEnd = e => almHHMM(almMin(e.time)+almDurMin(e));
+// "9", "930", "9:30", "21.30", "9:30pm" → "21:30"; '' for empty, null when it is not a time
+function parseTimeIn(v){ v=String(v||'').trim().toLowerCase().replace(/\s+/g,''); if(!v) return ''; const m=v.match(/^(\d{1,2})(?:[:.]?(\d{2}))?(am|pm|a|p)?$/); if(!m) return null;
+  let h=+m[1]; const mi=+(m[2]||0); if(m[3]){ if(h<1 || h>12) return null; h = h%12 + (m[3][0]==='p'?12:0); } if(h>23 || mi>59) return null; return almHHMM(h*60+mi); }
+function almWeek(){ const u=ALU(), ws=weekStartOf(u.day), td=today(), days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
+  const allDay=Object.fromEntries(days.map(d=>[d,[]])), timed=Object.fromEntries(days.map(d=>[d,[]]));
+  almItems(addDays(ws,-1),days[6]).filter(almMatch).forEach(it=>{
+    if(it.k==='ev' && almTimed(it.e)){ const s=almMin(it.e.time), e=s+Math.max(15,almDurMin(it.e));
+      days.forEach(d=>{ const off=daysBetween(it.d,d)*1440, a=Math.max(0,s-off), b=Math.min(1440,e-off); if(b>a) timed[d].push({ it, a, b, tail:e-off<=1440 }); }); }
+    else for(let k=0;k<it.span;k++){ const d=addDays(it.d,k); if(allDay[d]) allDay[d].push(k?{ ...it, cont:true }:it); } });
+  const nowMin=new Date().getHours()*60+new Date().getMinutes();
+  const cols=days.map(d=>{ const L=timed[d].sort((x,y)=>x.a-y.a||y.b-x.b), ends=[]; let group=[], gEnd=-1;
+    const flush=()=>{ const n=Math.max(...group.map(g=>g.col))+1; group.forEach(g=>{ g.n=n; }); group=[]; ends.length=0; };
+    L.forEach(g=>{ if(group.length && g.a>=gEnd) flush(); let c=ends.findIndex(x=>x<=g.a); if(c<0){ c=ends.length; ends.push(g.b); } else ends[c]=g.b; g.col=c; group.push(g); gEnd=Math.max(gEnd,g.b); }); if(group.length) flush();
+    return `<div class="alk-col ${d===td?'today':''}" data-alwd="${d}">${L.map(g=>{ const e=g.it.e, h=(g.b-g.a)*AL_PPM;
+      return `<div class="alk-ev ${u.sel===e.id?'on':''}" data-alev="${e.id}" data-alocc="${g.it.d}" style="--ac:${g.it.color};top:${g.a*AL_PPM}px;height:${Math.max(13,h-2)}px;left:calc(${g.col} * 100% / ${g.n});width:calc(100% / ${g.n} - 3px)" title="${esc(`${g.it.title} · ${fmtT(e.time)}–${fmtT(almEnd(e))}${g.it.by?' · '+g.it.by:''}`)}"><b>${g.it.emoji} ${esc(g.it.title)}</b>${h>=34?`<small>${fmtT(e.time)}–${fmtT(almEnd(e))}</small>`:''}${g.tail?`<span class="alk-rs" data-alrs="${e.id}" title="Drag to change how long it lasts"></span>`:''}</div>`; }).join('')}${d===td?`<div class="alk-now" style="top:${nowMin*AL_PPM}px"></div>`:''}</div>`; }).join('');
+  return `<div class="al-view alk" id="alView">
+    <div class="alk-head"><span></span>${days.map(d=>`<button class="alk-dh ${d===td?'today':''} ${d===u.day?'sel':''}" data-act="al-day" data-id="${d}"><small>${WD[new Date(startOfIso(d)).getDay()]}</small> <b>${+d.slice(8)}</b></button>`).join('')}</div>
+    <div class="alk-all"><span class="alk-lbl">all day</span>${days.map(d=>`<div class="alk-ad" data-alday="${d}">${allDay[d].map(almChip).join('')}</div>`).join('')}</div>
+    <div class="alk-scroll" id="alkScroll"><div class="alk-body" style="height:${1440*AL_PPM}px"><div class="alk-hours">${Array.from({ length:23 },(_,i)=>`<span style="top:${(i+1)*60*AL_PPM}px">${state.ui.h12 ? fmtT(almHHMM((i+1)*60)).replace(':00','') : almHHMM((i+1)*60)}</span>`).join('')}</div><div class="alk-cols" id="alkCols">${cols}</div></div></div>
+    <p class="hint">Drag in the grid to add an event, it snaps to 15 minutes. Drag an event to move it, its bottom edge to change how long it lasts. Double-click the “all day” row for an all-day event.</p></div>`; }
+function almYear(){ const u=ALU(), y=u.m.slice(0,4), from=`${y}-01-01`, to=`${y}-12-31`, td=today(), by={};
+  almItems(from,to).filter(almMatch).forEach(it=>{ for(let k=0;k<it.span;k++){ const d=addDays(it.d,k); if(d>=from && d<=to) (by[d] ||= []).push(it); } });
+  const months=Array.from({ length:12 },(_,i)=>{ const m=`${y}-${pad(i+1)}`, lead=daysBetween(weekStartOf(m+'-01'),m+'-01'); let cells='<span></span>'.repeat(lead);
+    for(let dd=1; dd<=monthDays(m); dd++){ const d=`${m}-${pad(dd)}`, a=by[d]||[];
+      cells+=`<button class="aly-d ${d===td?'today':''} ${d===u.day?'sel':''} ${a.length?'has':''}" ${a.length?`style="--ac:${a[0].color}"`:''} data-act="al-day" data-id="${d}" data-alday="${d}" title="${esc(fmtDate(d)+(a.length?'\n'+a.slice(0,8).map(x=>`${x.emoji} ${x.title}`).join('\n')+(a.length>8?`\n+${a.length-8} more`:''):''))}">${dd}${a.length>1?'<i></i>':''}</button>`; }
+    return `<div class="aly-m"><button class="aly-t" data-act="al-ym" data-id="${m}" title="Open this month">${new Date(+y,i,1).toLocaleDateString('en-GB',{ month:'long' })}</button><div class="aly-g">${[0,1,2,3,4,5,6].map(k=>`<span class="aly-w">${WD[(k+almWS())%7].slice(0,2)}</span>`).join('')}${cells}</div></div>`; });
+  return `<div class="al-view aly" id="alView">${months.join('')}</div>`; }
+function almAfterRender(){ const sc=$('#alkScroll'); if(!sc) return; sc.scrollTop = alWkScroll ?? 7*60*AL_PPM; sc.onscroll=()=>{ alWkScroll=sc.scrollTop; }; }
+// week grid: drag on empty space to add, drag an event to move it, drag its bottom edge to resize; everything snaps to 15 minutes
+document.addEventListener('pointerdown', e=>{ if(e.button!==0) return; const cols=e.target.closest?.('#alkCols'); if(!cols) return;
+  const rs=e.target.closest('[data-alrs]'), evEl=e.target.closest('[data-alev]'), col=e.target.closest('[data-alwd]'); const mode = rs ? 'resize' : evEl ? 'move' : col ? 'new' : null; if(!mode) return;
+  e.preventDefault(); const days=[...cols.querySelectorAll('[data-alwd]')].map(c=>c.dataset.alwd), u=ALU();
+  const at=(x,y)=>{ const R=cols.getBoundingClientRect(); return { di:clamp(Math.floor((x-R.left)/(R.width/7)),0,6), min:clamp(Math.round((y-R.top)/AL_PPM/15)*15,0,1440) }; };
+  const p0=at(e.clientX,e.clientY), sx=e.clientX, sy=e.clientY, E=evEl||rs ? AEV((evEl||rs.closest('[data-alev]')).dataset.alev) : null, occ=(evEl||rs)?.closest('[data-alev]')?.dataset.alocc;
+  let moved=false, res=null; const ghost=document.createElement('div'); ghost.className='alk-ghost';
+  const show=(di,a,b)=>{ ghost.style.left=`calc(${di} * 100% / 7)`; ghost.style.top=a*AL_PPM+'px'; ghost.style.height=Math.max(12,(b-a)*AL_PPM)+'px'; ghost.textContent=`${fmtT(almHHMM(a))}–${fmtT(almHHMM(b))}`; if(!ghost.isConnected) cols.appendChild(ghost); };
+  const mv=ev=>{ if(!moved && Math.hypot(ev.clientX-sx,ev.clientY-sy)<4) return; moved=true; const p=at(ev.clientX,ev.clientY);
+    if(mode==='new'){ let a=Math.min(p0.min,p.min), b=Math.max(p0.min,p.min); if(b-a<15) b=Math.min(1440,a+15); if(b-a<15) a=b-15; res={ day:days[p0.di], a, b }; show(p0.di,a,b); }
+    else if(mode==='move' && E){ const dur=Math.max(15,almDurMin(E)), oi=days.indexOf(occ); let st=almMin(E.time)+(p.min-p0.min)+(p.di-p0.di)*1440;
+      const base=occ; let dd=Math.floor(st/1440); st-=dd*1440; const nd=addDays(base,dd); res={ day:nd, st, dur }; const ci=days.indexOf(nd); if(ci>=0) show(ci,st,Math.min(1440,st+dur)); else ghost.remove(); }
+    else if(mode==='resize' && E){ const oi=days.indexOf(occ), endAbs=(p.di-(oi<0?-1:oi))*1440+p.min, dur=Math.max(15,endAbs-almMin(E.time)); res={ dur }; const s=almMin(E.time), c=oi<0?0:oi; show(c,s,Math.min(1440,s+dur)); } };
+  const up=()=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); ghost.remove();
+    if(!moved){ if(mode==='move' && E) A_['al-open'](null,'ev',`${E.id}|${occ}`); return; } if(!res) return;
+    if(mode==='new'){ tracked('new event', ()=>{ const n=almNormEv({ date:res.day, time:almHHMM(res.a), dur:almDurObj(res.b-res.a), cat:u.cat||'' }); state.alm.events.push(n); almDropEmpty(); u.sel=n.id; u.day=res.day; }); commit(); $('.al-title')?.focus(); }
+    else if(mode==='move'){ tracked('move event', ()=>{ E.date=addDays(E.date,daysBetween(occ,res.day)); E.time=almHHMM(res.st); u.sel=E.id; u.day=res.day; }); commit(); }
+    else { tracked('event length', ()=>{ E.dur=almDurObj(res.dur); u.sel=E.id; }); commit(); } };
+  addEventListener('pointermove',mv); addEventListener('pointerup',up); });
+
+/* ----- almanac: calendars you can share with anyone, separate from the budget -----
+   Same idea as budget sharing: in the chosen folder each computer writes only its own file per calendar
+   (taskromancer-cal-<calendar>-<device>.json) and reads the others'. Newest version of each event wins, deletions are tombstones. */
+const AL_RE=/^taskromancer-cal-([a-z0-9]+)-([a-z0-9]+)\.json$/i;
+const ALS = () => { const s = state.ui.alSync ||= { cals:{} }; s.cals ||= {}; return s; };
+const ALPEER = {}; const alBusy = new Set(); let alJoin=null;
+const alShared = cid => !!ALS().cals[cid]?.dir;
+const alPeerNames = cid => { const C=ALS().cals[cid], me=trDevice(); return C ? [...new Set(Object.entries(C.peers||{}).filter(([d])=>d!==me).map(([,p])=>p.name).filter(Boolean))].join(', ') : ''; };
+function alRecs(cid){ const out={}, c=state.alm.cals.find(x=>x.id===cid); if(c) out['cal:'+cid]=c; state.alm.events.forEach(e=>{ if(e.cal===cid) out['ev:'+e.id]=e; }); return out; }
+function alScan(cid){ const C=ALS().cals[cid], dev=trDevice(), recs=alRecs(cid), t0=Date.now(); let ch=false;
+  for(const [key,r] of Object.entries(recs)){ const h=trHash(JSON.stringify(r)), k=C.known[key]; if(!k || k.h!==h || k.del){ C.known[key]={ h, v:Math.max(t0,(k?.v||0)+1), by:dev }; ch=true; } }
+  for(const [key,k] of Object.entries(C.known)){ if(!recs[key] && !k.del && key.startsWith('ev:')){ C.known[key]={ h:'', v:Math.max(t0,(k.v||0)+1), by:dev, del:true }; ch=true; } }
+  return ch; }
+function alPut(cid, key, d){ const i=key.indexOf(':'), kind=key.slice(0,i), id=key.slice(i+1);
+  if(kind==='cal'){ if(!d) return; d.id=id; const at=state.alm.cals.findIndex(x=>x.id===id); if(at>=0) state.alm.cals[at]=d; else state.alm.cals.push(d); return; }
+  const A=state.alm.events, at=A.findIndex(e=>e.id===id);
+  if(!d){ if(at>=0 && A[at].cal===cid) A.splice(at,1); return; } d=almNormEv(d); d.cal=cid; if(at>=0) A[at]=d; else A.push(d); }
+function alMerge(cid){ const C=ALS().cals[cid], dev=trDevice(), got=[];
+  for(const { data } of Object.values(ALPEER[cid]||{})){ if(!data || data.device===dev) continue;
+    for(const [key,a] of Object.entries(data.recs||{})){ if(!trSyncNewer(a, C.known[key])) continue; alPut(cid, key, a.del ? null : JSON.parse(JSON.stringify(a.d))); C.known[key]={ h:'', v:a.v, by:a.by, del:!!a.del }; got.push(key); } }
+  if(got.length){ const recs=alRecs(cid); got.forEach(key=>{ C.known[key].h = recs[key] ? trHash(JSON.stringify(recs[key])) : ''; }); }
+  return got.length; }
+function alReapply(){ const dev=trDevice(); let n=0;
+  for(const [cid,C] of Object.entries(ALS().cals)){ if(!C.dir) continue; const recs=alRecs(cid);
+    for(const [key,k] of Object.entries(C.known)){ if(k.by===dev) continue; const cur=recs[key], h=cur?trHash(JSON.stringify(cur)):''; if(h===k.h || (k.del && !cur)) continue;
+      const src=Object.values(ALPEER[cid]||{}).map(p=>p.data?.recs?.[key]).find(a=>a && a.v===k.v && a.by===k.by); if(!src) continue; alPut(cid, key, src.del ? null : JSON.parse(JSON.stringify(src.d))); n++; }
+    if(n){ const r2=alRecs(cid); Object.entries(C.known).forEach(([key,k])=>{ if(k.by!==dev && r2[key]) k.h=trHash(JSON.stringify(r2[key])); }); } } }
+async function alRead(cid, force){ const C=ALS().cals[cid], dev=trDevice().toLowerCase(); let names=[];
+  try{ names=(await tinvoke('list_dir',{ path:C.dir })).filter(([n,d])=>!d && AL_RE.test(n)).map(([n])=>n); }catch{ return { ok:false, names:[] }; }
+  const P = ALPEER[cid] ||= {};
+  for(const fn of names){ const m=fn.match(AL_RE); if(m[1].toLowerCase()!==cid.toLowerCase() || m[2].toLowerCase()===dev) continue; const path=C.dir+'\\'+fn; let mt=0; try{ mt=await tinvoke('file_mtime',{ path }); }catch{}
+    if(!force && P[fn] && P[fn].mt===mt) continue;
+    try{ const [txt]=await tinvoke('read_text',{ path }); const data=JSON.parse(txt); if(data?.kind==='calendar-sync' && data.recs){ P[fn]={ mt, data }; C.peers[data.device]={ name:data.name||'', at:data.at||0 }; } }catch{} }
+  return { ok:true, names }; }
+function alFile(cid){ const C=ALS().cals[cid], recs=alRecs(cid), out={};
+  for(const [key,k] of Object.entries(C.known)){ if(k.del) out[key]={ v:k.v, by:k.by, del:true }; else if(recs[key]) out[key]={ v:k.v, by:k.by, d:recs[key] }; }
+  return { app:'Taskromancer', kind:'calendar-sync', version:1, cal:state.alm.cals.find(c=>c.id===cid)||{ id:cid, name:'Shared calendar' }, device:trDevice(), name:TRS().name||'', at:Date.now(), recs:out }; }
+async function alSyncCal(cid, opts={}){ const C=ALS().cals[cid]; if(!DESK || !C?.dir || alBusy.has(cid) || !state.alm.cals.some(c=>c.id===cid)) return null; alBusy.add(cid);
+  try{ const r=await alRead(cid, opts.force); if(!r.ok){ C.err='The shared folder can’t be reached'; return null; } C.err='';
+    const local=alScan(cid), got=alMerge(cid), fn=`taskromancer-cal-${cid}-${trDevice()}.json`, mine=r.names.some(n=>n.toLowerCase()===fn.toLowerCase());
+    if(local || got || !mine || opts.write) await tinvoke('write_bytes', new TextEncoder().encode(JSON.stringify(alFile(cid))), { headers:{ path:encodeURIComponent(C.dir+'\\'+fn) } });
+    C.last=Date.now(); save();
+    if(got){ if(state.ui.tab==='almanac') renderBoard(); renderAlmWeek(); renderAhead(); if(!opts.quiet) toast(`${got} change${got>1?'s':''} in ${state.alm.cals.find(c=>c.id===cid)?.name||'a shared calendar'}`); }
+    return got; }
+  catch(e){ C.err=String(e?.message||e); return null; } finally { alBusy.delete(cid); } }
+async function alSyncAll(quiet){ for(const cid of Object.keys(ALS().cals)) if(alShared(cid)) await alSyncCal(cid,{ quiet }); }
+function alForget(cid){ delete ALS().cals[cid]; delete ALPEER[cid]; }
+if(DESK && !BOARDWIN){ setTimeout(()=>alSyncAll(true), 6000); setInterval(()=>alSyncAll(false), 20000); window.addEventListener('focus', ()=>setTimeout(()=>alSyncAll(false), 1200)); }
+{ const _rf=restoreFrom; restoreFrom=function(json){ _rf(json); try{ alReapply(); }catch{} }; }
+function almCalsDlg(){ const S=ALS(), sw=c=>Object.values(QCOL).map(col=>`<button style="--c:${col}" data-act="al-cal-col" data-id="${c.id}" data-sub="${col}" aria-pressed="${c.color===col}" aria-label="Colour ${col}"></button>`).join('');
+  $('#dlgBody').innerHTML=`<h2>Calendars</h2><p class="hint" style="margin-top:6px">Events are private unless you put them into a calendar. You can share a calendar with anyone: you both pick the same Google Drive, Dropbox or OneDrive folder. It is separate from budget sharing, so a friend can see your schedule without your budget.</p>
+    ${DESK?`<label class="tr-inl" style="margin:8px 0">Your name<input class="field" data-trsyncname value="${esc(TRS().name||'')}" placeholder="e.g. Max" style="width:160px" autocomplete="off"><small class="sub">others see it on what you add</small></label>`:''}
+    <div class="al-cals">${state.alm.cals.map(c=>{ const C=S.cals[c.id], peers=alPeerNames(c.id), n=state.alm.events.filter(e=>e.cal===c.id).length;
+      return `<div class="al-calr" style="--ac:${c.color}"><div class="al-catr"><input data-emo class="field emo-in" data-alcalf="emoji" data-id="${c.id}" value="${esc(c.emoji||'')}" aria-label="Emoji"><input class="field" data-alcalf="name" data-id="${c.id}" value="${esc(c.name)}" aria-label="Name"><span class="al-sw">${sw(c)}</span></div>
+        <p class="sub">${n} event${n===1?'':'s'} · ${C?.dir?`shared through <b title="${esc(C.dir)}">${esc(fileName(C.dir))}</b>${peers?` with <b>${esc(peers)}</b>`:', nobody has joined yet'}${C.last?` · synced ${fmtTime(C.last)}`:''}${C.err?` · <span class="neg">${esc(C.err)}</span>`:''}`:'only on this computer'}</p>
+        <div class="dlg-row">${DESK?(C?.dir?`<button class="btn sm" data-act="al-cal-sync" data-id="${c.id}">Sync now</button><button class="btn sm" data-act="al-cal-stop" data-id="${c.id}">Stop sharing here</button>`:`<button class="btn sm soul" data-act="al-cal-share" data-id="${c.id}">Share…</button>`):''}<button class="btn sm danger" data-act="al-cal-del" data-id="${c.id}">${IC.trash}Remove from this computer</button></div></div>`; }).join('') || '<p class="empty-note">No calendars yet, so all your events are private.</p>'}</div>
+    <div class="dlg-foot"><button class="btn sm" data-act="al-cal-new">${IC.plus}New calendar</button>${DESK?`<button class="btn sm" data-act="al-cal-join">Join a shared calendar…</button>`:''}<span class="sum"></span><button class="btn" data-act="dlg-close">Done</button></div>`;
+  if(!$('#dlg').open) $('#dlg').showModal(); }
+async function alJoinDlg(){ const dir=await tinvoke('pick_folder').catch(()=>null); if(!dir) return; const d=normP(dir), found={};
+  try{ const names=(await tinvoke('list_dir',{ path:d })).filter(([n,isd])=>!isd && AL_RE.test(n)).map(([n])=>n);
+    for(const fn of names){ try{ const [txt]=await tinvoke('read_text',{ path:d+'\\'+fn }); const data=JSON.parse(txt); if(data?.kind!=='calendar-sync' || data.device===trDevice() || !data.cal?.id) continue; if(!alShared(data.cal.id)) (found[data.cal.id] ||= { cal:data.cal, who:new Set() }).who.add(data.name||'someone'); }catch{} } }catch{}
+  const ids=Object.keys(found); if(!ids.length){ toast('No shared calendar in this folder yet. Share one from the other computer first'); return; }
+  alJoin={ dir:d, found };
+  $('#dlgBody').innerHTML=`<h2>Join a shared calendar</h2><p class="hint" style="margin-top:6px">Found in <b>${esc(fileName(d))}</b>:</p>
+    <label class="tr-inl" style="margin:8px 0">Your name<input class="field" data-trsyncname value="${esc(TRS().name||'')}" placeholder="e.g. Olena" style="width:160px" autocomplete="off"></label>
+    <div class="al-dl">${ids.map(id=>{ const f=found[id]; return `<div class="al-row" style="--ac:${f.cal.color||QCOL.bone}"><span class="al-re">${esc(f.cal.emoji||'📅')}</span><span class="al-rt">${esc(f.cal.name||'Shared calendar')} <small class="sub">from ${esc([...f.who].join(', '))}</small></span><button class="btn sm soul" data-act="al-cal-joinone" data-id="${id}">Join</button></div>`; }).join('')}</div>
+    <div class="dlg-foot"><span class="sum"></span><button class="btn" data-act="dlg-close">Cancel</button></div>`;
+  if(!$('#dlg').open) $('#dlg').showModal(); }
+Object.assign(A_, {
+  'al-ym': (el,m)=>{ const u=ALU(); u.view='month'; u.m=m; save(); renderBoard(); },
+  'al-calv': (el,id)=>{ const u=ALU(); u.hide ||= {}; u.hide[id||'']=!u.hide[id||'']; save(); renderBoard(); },
+  'al-calendars': ()=>almCalsDlg(),
+  'al-cal-new': ()=>{ const used=new Set(state.alm.cals.map(c=>c.color)), col=Object.values(QCOL).find(c=>!used.has(c))||QCOL.bone; state.alm.cals.push({ id:uid(), name:'New calendar', emoji:'📅', color:col }); commit(); almCalsDlg(); $('#dlg .al-calr:last-child [data-alcalf="name"]')?.select(); },
+  'al-cal-col': (el,id,col)=>{ const c=state.alm.cals.find(x=>x.id===id); if(c){ c.color=col; commit(); almCalsDlg(); } },
+  'al-cal-del': (el,id)=>{ const c=state.alm.cals.find(x=>x.id===id); if(!c || !arm(el, alShared(id)?'Remove here? It stays for the others':'Remove it and its events?')) return; alForget(id);
+    state.alm.events=state.alm.events.filter(e=>e.cal!==id); state.alm.cals=state.alm.cals.filter(x=>x.id!==id); const u=ALU(); if(u.hide) delete u.hide[id]; commit(); almCalsDlg(); toast(`${c.name} removed from this computer. Ctrl+Z brings it back`); },
+  'al-cal-share': async (el,id)=>{ if(!(TRS().name||'').trim()){ toast('Type your name first'); $('#dlg [data-trsyncname]')?.focus(); return; } const dir=await tinvoke('pick_folder').catch(()=>null); if(!dir) return;
+    ALS().cals[id]={ dir:normP(dir), known:{}, peers:{}, last:0 }; save(); await alSyncCal(id,{ write:true, force:true, quiet:true }); almCalsDlg(); const C=ALS().cals[id];
+    toast(C?.err ? 'Could not write into that folder' : 'Shared. On the other computer choose “Join a shared calendar…” and pick the same folder', !C?.err); },
+  'al-cal-sync': async (el,id)=>{ const n=await alSyncCal(id,{ force:true, write:true, quiet:true }); almCalsDlg(); toast(n==null?(ALS().cals[id]?.err||'Sync did not run'):n?`${n} change${n>1?'s':''} came in`:'Everything is in step', n!=null); },
+  'al-cal-stop': (el,id)=>{ if(!arm(el,'Stop sharing it here? The events stay on this computer')) return; alForget(id); save(); almCalsDlg(); toast('Not shared on this computer any more. Nothing was deleted', true); },
+  'al-cal-join': ()=>alJoinDlg(),
+  'al-cal-joinone': async (el,id)=>{ const J=alJoin; if(!J?.found[id]) return; if(!(TRS().name||'').trim()){ toast('Type your name first'); $('#dlg [data-trsyncname]')?.focus(); return; }
+    if(!state.alm.cals.some(c=>c.id===id)) state.alm.cals.push({ ...J.found[id].cal, id }); ALS().cals[id]={ dir:J.dir, known:{}, peers:{}, last:0 }; commit();
+    const n=await alSyncCal(id,{ force:true, write:true, quiet:true }); $('#dlg').close(); commit(); toast(`Joined ${J.found[id].cal.name||'the calendar'}${n?`: ${n} things came in`:''}`, true); },
+});
 /* ================= tick ================= */
 let lastClock='', lastS='', ticks=0;
 function tick(){

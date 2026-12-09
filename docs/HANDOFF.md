@@ -1,6 +1,25 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.8.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.9.0**.
+
+## 2.9.0 (Dec 9): Almanac, owner's notes on 2.8.0 (week and year views, 24-hour time, calendars shared with anyone)
+- Week view (`almWeek`):
+  - 15-minute grid, 48px an hour (`AL_PPM`), "all day" row on top, red now-line. Overlapping events sit side by side.
+  - One `pointerdown` handler on `#alkCols`: drag on empty space = new event, drag an event = move it, drag `.alk-rs` = resize. Each is one undo step.
+  - Moving a repeating event shifts the whole series. Scroll position is kept (`alWkScroll`, `almAfterRender`, called from `renderBoard`).
+- Year view (`almYear`): 12 mini months. A day with events is tinted with the first event's colour; a dot means more than one. Clicking a month name opens it.
+- Navigation per view: `'al-m'`, `almWeekTitle`, `almViewHtml`.
+- Time format:
+  - `ui.h12`, default 24-hour; `fmtT()` sits next to `fmtTime`, which now uses it everywhere.
+  - The event time is a text field parsed by `parseTimeIn` ("9", "930", "21.30", "9:30pm"), because `<input type=time>` follows the Windows locale and showed AM/PM.
+- Calendars (`state.alm.cals`):
+  - An event's `cal` ('' = private) and `addedBy {dev, name}`.
+  - Sharing is per calendar, separate from the budget: `ALS()` = `state.ui.alSync.cals[cid] = {dir, known, peers, last, err}`.
+  - Each computer writes `taskromancer-cal-<cid>-<device>.json`, using the same newest-wins + tombstone scheme as the budget (`alScan` / `alMerge` / `alPut` / `alReapply` on undo). One folder can hold several calendars.
+  - Uses the same name (`TRS().name`) and device id as budget sharing.
+  - "Remove from this computer" forgets the sync first, so the others keep it.
+  - Toolbar chips show or hide each calendar (`ui.alm.hide`).
+  - The week strip filter: my private / shared added by me / shared added by others (`almWho`).
 
 ## 2.8.0 (Dec 9): Almanac, release 1 (section `almanac` just before `tick`; plan in `docs/ALMANAC-PLAN.md`) + owner's notes on 2.7.0
 - New tab **Almanac**, data in `state.alm = { events, cats }` (`almDefaults`, `normAlm`, `almNormEv`), view state in `state.ui.alm` (`ALU()`).

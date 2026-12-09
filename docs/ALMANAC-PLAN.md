@@ -29,8 +29,11 @@ Agreed with the owner on Dec 9, 2026. A separate tab, **Almanac**. It also shows
 - Counters (days until / days since) in the list view and the editor.
 - Show-ahead notices in the top line, the week widget, and the Almanac settings in the Game menu.
 
-## Release 2
-- Week view with time blocks: drag to create, move and resize. Faded logged time from Time ("plan vs actual").
+## Built in 2.9.0 (owner asked after 2.8.0)
+- Week view with 15-minute drag, year view, 24-hour time setting, calendars shared with anyone (separate from the budget).
+
+## Release 2 (what is left)
+- Faded logged time from Time in the week view ("plan vs actual").
 - Floating dates: Nth weekday of a month, last weekday, only in chosen months.
 - Moving one occurrence.
 - Reminders N minutes/hours/days before, as Windows notifications; missed ones show quietly on start.
@@ -38,5 +41,5 @@ Agreed with the owner on Dec 9, 2026. A separate tab, **Almanac**. It also shows
 
 ## Release 3
 - Links both ways: event ↔ quest / note / campaign / board, with a 📅 chip there.
-- Year view and saved filters.
-- Shared calendar with the partner (mine / partner's / shared), on the same Google Drive sync as the budget.
+- Saved filters.
+- Pictures inside shared event descriptions (they don't travel yet).
