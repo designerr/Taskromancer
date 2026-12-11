@@ -1972,10 +1972,10 @@ function minionsSvg(th){
   for(let i=0;i<MAXV;i++){
     const li=i%L, ln=lanes[li]; if(i>=L) cum[li]+=dur/per*(.25+Math.random()*1.5);
     const spr=typeof ln.sprite==='function'?ln.sprite(skin[li][i]):ln.sprite, dx=ln.to-ln.from, flip=dx<0, d=dur*(.8+Math.random()*.45);
-    if(ln.loop){ const off=(cum[li]%d).toFixed(2), a=`dur="${d.toFixed(2)}s" begin="-${off}s" repeatCount="indefinite"`;
-      layers[li]+=`<g class="sk lp" data-i="${i}" style="visibility:hidden"><g><animateMotion ${a} path="${ln.path}"/><g class="bob" style="animation-delay:-${(Math.random()*.5).toFixed(2)}s"><g transform="translate(${-ln.w/2} ${-ln.h})">
-        <g><animate attributeName="opacity" values="1;0" keyTimes="0;0.5" calcMode="discrete" ${a}/>${spr}</g>
-        <g opacity="0" transform="translate(${ln.w} 0) scale(-1 1)"><animate attributeName="opacity" values="0;1" keyTimes="0;0.5" calcMode="discrete" ${a}/>${spr}</g></g></g></g></g>`; continue; }
+    if(ln.loop){ const off=(cum[li]%d).toFixed(2);
+      layers[li]+=`<g class="sk lp" data-i="${i}" data-lp="${ln.path}" data-dur="${d.toFixed(2)}" data-off="${off}" style="visibility:hidden"><g class="lpm"><g class="bob" style="animation-delay:-${(Math.random()*.5).toFixed(2)}s"><g transform="translate(${-ln.w/2} ${-ln.h})">
+        <g class="lpa">${spr}</g>
+        <g class="lpb" opacity="0" transform="translate(${ln.w} 0) scale(-1 1)">${spr}</g></g></g></g></g>`; continue; }
     layers[li]+=`<g class="sk" data-i="${i}" style="--dx:${dx}px;animation-duration:${d.toFixed(2)}s;animation-delay:-${(cum[li]%d).toFixed(2)}s;visibility:hidden"><g class="bob" style="animation-delay:-${(Math.random()*.5).toFixed(2)}s"><g transform="translate(${flip?ln.from+ln.w:ln.from} ${ln.y})${flip?' scale(-1 1)':''}">${spr}</g></g></g>`;
   }
   return layers.map((l,i)=>l+(i===0 && th.mid ? th.mid() : '')).join('');
@@ -2310,7 +2310,8 @@ let lastP=-1;
 let sceneDay='';
 function buildScene(){
   const th=TH(); lastP=-1; sceneDay=today();
-  $('#scene').innerHTML = `<svg viewBox="0 4 156 54" id="sceneSvg" class="st-idle" role="img" aria-label="${esc(th.name)} scene: minions gather through the day while the timer runs">${th.scene()}${minionsSvg(th)}</svg><span class="caption" id="caption"></span>`;
+  scLoops=[]; $('#scene').innerHTML = `<svg viewBox="0 4 156 54" id="sceneSvg" class="st-idle" role="img" aria-label="${esc(th.name)} scene: minions gather through the day while the timer runs">${th.scene()}${minionsSvg(th)}</svg><span class="caption" id="caption"></span>`;
+  sceneBuilt();
 }
 function updateScene(){
   const svg=$('#sceneSvg'); if(!svg) return; const th=TH(), st=state.timer.state;
@@ -2319,7 +2320,7 @@ function updateScene(){
   if(svg.dataset.run!==st){ svg.dataset.run=st; try{ st==='running' && !document.body.classList.contains('bg-still') ? svg.unpauseAnimations() : svg.pauseAnimations(); }catch{} }
   svg.querySelectorAll('[data-grow]').forEach(e=>{ const v=hrs>=+e.dataset.grow?'visible':'hidden'; if(e.style.visibility!==v) e.style.visibility=v; });
   const p = clamp((hrs-(goal-1.5))/1.5), done = hrs>=goal;
-  const cls=`st-${st}${done?' rest':''}`; if(svg.getAttribute('class')!==cls) svg.setAttribute('class', cls);
+  const cls=`st-${st}${done?' rest':''}`; if(svg.getAttribute('class')!==cls){ svg.setAttribute('class', cls); scDirty=true; }
   svg.querySelectorAll('.sk').forEach(g=>{ const v = +g.dataset.i < shown ? 'visible' : 'hidden'; if(g.style.visibility!==v) g.style.visibility=v; });
   if(Math.abs(p-lastP)>.002){ lastP=p; svg.querySelectorAll('.rest-on').forEach(e=>e.setAttribute('opacity',p.toFixed(3))); svg.querySelectorAll('.rest-off').forEach(e=>e.setAttribute('opacity',(1-p).toFixed(3))); th.update?.(p); }
   const C=th.cap, fill=s=>s.replace('{n}',n).replace('{h}',fmtHM(t));
@@ -5802,10 +5803,10 @@ function awayResolve(kind, from, to){
 /* ----- looks: contrast and calm motion are pure CSS; interface size is the window's own zoom ----- */
 // pause the scene while the window is not the active one (unless the owner wants it always moving)
 function bgStill(){ const still=!state.ui.animAlways && (document.hidden || !document.hasFocus()); const was=document.body.classList.contains('bg-still');
-  if(still===was) return; document.body.classList.toggle('bg-still', still); const svg=$('#sceneSvg');
+  if(still===was) return; document.body.classList.toggle('bg-still', still); scDirty=true; const svg=$('#sceneSvg');
   try{ if(still) svg?.pauseAnimations(); else if(!state.ui.calm && state.timer.state==='running') svg?.unpauseAnimations(); }catch{} }
 addEventListener('blur', ()=>bgStill()); addEventListener('focus', ()=>bgStill()); document.addEventListener('visibilitychange', ()=>bgStill());
-function applyAccess(){ const ui=state.ui; document.body.classList.toggle('hi-contrast', !!ui.contrast); document.body.classList.toggle('calm', !!ui.calm);
+function applyAccess(){ const ui=state.ui; scDirty=true; document.body.classList.toggle('hi-contrast', !!ui.contrast); document.body.classList.toggle('calm', !!ui.calm);
   try{ ui.calm ? $('#sceneSvg')?.pauseAnimations() : null; }catch{}
   bgStill();
   const z=ui.zoom||100; if(DESK && !BOARDWIN && (z!==100 || applyAccess.zoomed)){ applyAccess.zoomed = z!==100; tinvoke('set_zoom',{ scale:z/100 }).catch(()=>{}); } }
@@ -6280,7 +6281,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.12.0';
+const APP_VER='2.13.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -7115,6 +7116,30 @@ Object.assign(A_, {
   'g-cat': (el,id,c)=>{ const g=G(id); if(!g) return; g.pcat = c && PCAT(c) ? c : ''; commit(); },
   'goal-cat-f': (el,id)=>{ state.ui.goalCat=id||''; commit(); },
 });
+
+/* ================= scene clock ================= */
+// The scene's looping animations are moved by hand ~10 times a second instead of the screen's 60.
+// Same pictures and timings, a fraction of the work (measured: ~29% of a CPU core -> ~7%).
+// CSS still decides what should move (running / paused / calm / app in the background); this clock only advances it.
+const SCENE_FPS = 10; var scA=[], scLoops=[], scT=0, scLast=0, scDirty=true, scRefreshAt=0;
+var LPC = {};
+function lpPath(d){ if(LPC[d]) return LPC[d]; const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',d); let len=0; try{ len=p.getTotalLength(); }catch{} return LPC[d]={ p, len }; }
+function cssWantsRun(a){ const el=a.effect?.target; if(!el || !el.isConnected) return false; const cs=getComputedStyle(el);
+  const names=cs.animationName.split(',').map(x=>x.trim()), ps=cs.animationPlayState.split(',').map(x=>x.trim()); const k=names.indexOf(a.animationName);
+  return (ps[k<0?0:k]||ps[0])!=='paused'; }
+function sceneRefresh(){ scDirty=false; scRefreshAt=performance.now(); const svg=document.getElementById('sceneSvg'); if(!svg){ scA=[]; return; }
+  let A=[]; try{ A=svg.getAnimations({ subtree:true }); }catch{ return; }
+  scA=A.filter(a=>a.effect?.getTiming?.().iterations===Infinity).map(a=>{ const run=cssWantsRun(a); if(a.playState!=='paused') a.pause(); return [a,run]; }); }
+function placeLoop(l){ if(!l.len) return; const u=(((scT+l.off)%l.dur)+l.dur)%l.dur/l.dur, pt=l.p.getPointAtLength(u*l.len);
+  l.m.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); const a=u<.5; if(l.f!==a){ l.f=a; l.a.setAttribute('opacity',a?1:0); l.b.setAttribute('opacity',a?0:1); } }
+function sceneBuilt(){ const svg=document.getElementById('sceneSvg'); scDirty=true; if(!svg){ scLoops=[]; return; }
+  scLoops=[...svg.querySelectorAll('[data-lp]')].map(g=>({ ...lpPath(g.dataset.lp), m:g.querySelector('.lpm'), a:g.querySelector('.lpa'), b:g.querySelector('.lpb'), dur:+g.dataset.dur||10, off:+g.dataset.off||0, f:null }));
+  scLoops.forEach(placeLoop); }
+setInterval(()=>{ const t=performance.now(), dt=Math.min(250, scLast ? t-scLast : 0); scLast=t; if(document.hidden) return;
+  if(scDirty || t-scRefreshAt>3000) sceneRefresh();
+  for(const [a,run] of scA) if(run) a.currentTime=(a.currentTime||0)+dt;
+  if(scLoops.length){ const svg=document.getElementById('sceneSvg'); if(svg?.dataset.run==='running' && !document.body.classList.contains('bg-still') && !state.ui.calm){ scT+=dt/1000; scLoops.forEach(placeLoop); } }
+}, 1000/SCENE_FPS);
 /* ================= tick ================= */
 let lastClock='', lastS='', ticks=0;
 function tick(){

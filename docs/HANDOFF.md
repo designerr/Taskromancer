@@ -1,6 +1,15 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.12.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.13.0**.
+
+## 2.13.0 (Dec 11): lighter on the computer, part 2 of 3: scene clock (section `scene clock` before `tick`)
+- The cost was not the number of SVG shapes (turning the still parts into pictures saved only ~20%). The cost was that CSS animations redraw the scene at the screen's 60 fps.
+- Now the scene's looping CSS animations are paused through the Web Animations API and moved by hand 10 times a second (`SCENE_FPS`):
+  - `sceneRefresh()` collects `#sceneSvg.getAnimations({subtree:true})` (infinite ones only). It runs when `scDirty` is set (scene class change, background, calm, rebuild) and every 3 s.
+  - What should move is still decided by CSS: `cssWantsRun` reads the computed `animation-play-state`.
+  - Do NOT call `document.getAnimations()` or `getAnimations()` on every tick: it flushes style and costs more than it saves.
+- Loop lanes (Aqua fish, Bees) no longer use SMIL (`animateMotion` / `animate`). The `[data-lp]` groups are placed along the path by `placeLoop` with `getPointAtLength`; the facing flips at the half-way point as before. SMIL `setCurrentTime` was very expensive, so avoid it.
+- Measured with the scene moving, all 10 themes: 28–42% → 6–13% of one core. With the app in the background it is still ~1.4% (2.12.0).
 
 ## 2.12.0 (Dec 11): lighter on the computer, part 1 of 3
 Measured on the owner's real data (1.8 MB, of which 1.4 MB are pictures inside notes) in Edge (same engine as WebView2):
