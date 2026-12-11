@@ -1,6 +1,17 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.14.2**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.15.0**.
+
+## 2.15.0 (Dec 11): category currency, mini timer freeze, smoother scene
+- **Mini timer from the tray froze the whole app** (Windows "not responding"). Building a window inside the tray menu handler deadlocks on Windows (wry#583). The handler now spawns `open_mini_window` on `tauri::async_runtime`. The button path was already an async command.
+- **Treasury: a category can have its own currency** (`cat.cur`, '' or missing = the budget's main currency; never set for the tithe; not added by `normTr`, so shared budgets don't see every category as changed).
+  - Main mode: `monthCalc` gives `Tc` / `Sc` (target / spent in the category's currency) and `curOf`. Expenses in other currencies are counted at their day's rate. `T` / `spentBy` stay in the main currency for every budget sum. A % target, roll-in and "this month only" are shown in the category currency (the override is stored in it).
+  - Changing the currency converts a fixed target at today's rate when one is known.
+  - Category panel: Currency select and "Add an expense here" (`tr-cat-spend`): the expense goes straight into the category, in its currency unless another is typed. `trAddExpense` takes an optional `defCur`. A small currency mark is shown next to the category name.
+- **Smoother scene, Settings > Scene motion**:
+- 10 frames a second (2.13.0) looked choppy. New setting `ui.sceneFps`: Smooth 60 / Balanced 30 (default) / Light 10 (`sceneFps()`, `acc-fps`).
+- The scene clock now runs on `requestAnimationFrame` (follows the screen refresh), skipping frames to keep `SCENE_FPS`. While the app is in the background it idles at 4 checks a second.
+- Measured CPU of one core, scene moving: Chin 11 / 17 / 29%, Vinyl 12 / 23 / 38%, Aqua 13 / 26 / 53% at 10 / 30 / 60.
 
 ## 2.14.2 (Dec 11): nearer rows always in front
 - In 2.14.1 a minion was a single element for all its lanes, so the drawing order depended on the minion, not the row: a chinchilla on the top row could cover one on the bottom row.

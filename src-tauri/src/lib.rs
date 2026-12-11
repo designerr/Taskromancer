@@ -656,7 +656,11 @@ pub fn run() {
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => show_main_window(app),
                     "mini" => {
-                        let _ = open_mini_window(app);
+                        // building a window inside a menu handler deadlocks on Windows (wry#583): do it off the main thread
+                        let handle = app.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = open_mini_window(&handle);
+                        });
                     }
                     "quit" => {
                         // let the page save first; leave anyway if it does not answer
