@@ -1994,20 +1994,14 @@ function circuitSvg(th){
   const f=n=>+n.toFixed(3);
   const css=lanes.map((ln,k)=>{ const a=k/L*100, b=(k+1)/L*100, fd=(b-a)*.04, pos=x=>`translate(${x}px,${ln.y}px)`;
     return `@keyframes ${key}${k}{0%{transform:${pos(ln.from)};opacity:0}${a?`${f(a)}%{transform:${pos(ln.from)};opacity:0}`:''}${f(a+fd)}%{opacity:1}${f(b-fd)}%{opacity:1}${f(b)}%{transform:${pos(ln.to)};opacity:0}${b<100?`100%{transform:${pos(ln.to)};opacity:0}`:''}}`; }).join('');
-  const layers=lanes.map(()=>''), same=!th.mid && (skinned || lanes.every(l=>l.sprite===lanes[0].sprite));
-  if(same){ // one picture all the way round: a single element per minion (cheaper), turned around at each lane change
-    const tf=(ln,x)=>ln.to<ln.from ? `translate(${x+ln.w}px,${ln.y}px) scale(-1,1)` : `translate(${x}px,${ln.y}px)`;
-    const one=`@keyframes ${key}a{`+lanes.map((ln,k)=>{ const a=k/L*100, b=(k+1)/L*100, fd=(b-a)*.04, e=k===L-1?100:b-.01;
-      return `${f(a)}%{transform:${tf(ln,ln.from)};opacity:0}${f(a+fd)}%{opacity:1}${f(b-fd)}%{opacity:1}${f(e)}%{transform:${tf(ln,ln.to)};opacity:0}`; }).join('')+'}';
-    let out='';
-    for(let i=0;i<MAXV;i++){ const sk=Math.floor(dayRnd()*997), d=dur*(.8+Math.random()*.45), lap=d*L, off=((i/MAXV)*lap + Math.random()*d*.3)%lap;
-      out+=`<g class="sk cl" data-i="${i}" style="animation-name:${key}a;animation-duration:${lap.toFixed(2)}s;animation-delay:-${off.toFixed(2)}s;visibility:hidden"><g class="bob" style="animation-delay:-${(Math.random()*.5).toFixed(2)}s">${sprOf(0,sk)}</g></g>`; }
-    return `<style>${one}</style>${out}`; }
+  const layers=lanes.map(()=>'');
   for(let i=0;i<MAXV;i++){
     const sk=Math.floor(dayRnd()*997), d=dur*(.8+Math.random()*.45), lap=d*L, off=((i/MAXV)*lap + Math.random()*d*.3)%lap, bob=(Math.random()*.5).toFixed(2);
     lanes.forEach((ln,k)=>{ const flip=ln.to<ln.from;
-      layers[k]+=`<g class="sk cl" data-i="${i}" style="animation-name:${key}${k};animation-duration:${lap.toFixed(2)}s;animation-delay:-${off.toFixed(2)}s;visibility:hidden"><g class="bob" style="animation-delay:-${bob}s"><g${flip?` transform="translate(${ln.w} 0) scale(-1 1)"`:''}>${sprOf(k,sk)}</g></g></g>`; }); }
-  return `<style>${css}</style>`+layers.map((l,i)=>l+(i===0 && th.mid ? th.mid() : '')).join('');
+      layers[k]+=`<g class="sk cl" data-i="${i}" data-leg="${k}/${L}" style="animation-name:${key}${k};animation-duration:${lap.toFixed(2)}s;animation-delay:-${off.toFixed(2)}s;visibility:hidden"><g class="bob" style="animation-delay:-${bob}s"><g${flip?` transform="translate(${ln.w} 0) scale(-1 1)"`:''}>${sprOf(k,sk)}</g></g></g>`; }); }
+  // each lane is its own layer, drawn from the back row to the front row (larger y = nearer), so nearer rows always cover farther ones
+  const order=th.mid ? lanes.map((_,k)=>k) : lanes.map((_,k)=>k).sort((x,y)=>lanes[x].y-lanes[y].y);
+  return `<style>${css}</style>`+order.map(k=>layers[k]+(k===0 && th.mid ? th.mid() : '')).join('');
 }
 
 /* ---------- necromancer ---------- */
@@ -6311,7 +6305,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.14.1';
+const APP_VER='2.14.2';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -7179,7 +7173,7 @@ async function imgInline(json){ if(!DESK || !json.includes('tr-img:')) return js
 // The scene's looping animations are moved by hand ~10 times a second instead of the screen's 60.
 // Same pictures and timings, a fraction of the work (measured: ~29% of a CPU core -> ~7%).
 // CSS still decides what should move (running / paused / calm / app in the background); this clock only advances it.
-const SCENE_FPS = 10; var scA=[], scLoops=[], scT=0, scLast=0, scDirty=true, scRefreshAt=0;
+const SCENE_FPS = 10; var scKeep=new WeakMap(), scA=[], scLoops=[], scT=0, scLast=0, scDirty=true, scRefreshAt=0;
 var LPC = {};
 function lpPath(d){ if(LPC[d]) return LPC[d]; const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',d); let len=0; try{ len=p.getTotalLength(); }catch{} return LPC[d]={ p, len }; }
 function cssWantsRun(a){ const el=a.effect?.target; if(!el || !el.isConnected) return false; const cs=getComputedStyle(el);
@@ -7187,7 +7181,13 @@ function cssWantsRun(a){ const el=a.effect?.target; if(!el || !el.isConnected) r
   return (ps[k<0?0:k]||ps[0])!=='paused'; }
 function sceneRefresh(){ scDirty=false; scRefreshAt=performance.now(); const svg=document.getElementById('sceneSvg'); if(!svg){ scA=[]; return; }
   let A=[]; try{ A=svg.getAnimations({ subtree:true }); }catch{ return; }
-  scA=A.filter(a=>a.effect?.getTiming?.().iterations===Infinity).map(a=>{ const run=cssWantsRun(a); if(a.playState!=='paused') a.pause(); return [a,run]; }); }
+  const byEl=new Map();
+  scA=A.filter(a=>a.effect?.getTiming?.().iterations===Infinity).map(a=>{ const run=cssWantsRun(a); if(a.playState!=='paused') a.pause();
+    const el=a.effect.target, tm=a.effect.getTiming(), old=scKeep.get(a), e={ a, run, t:old ? old.t : (a.currentTime||0), lap:+tm.duration||1, delay:+tm.delay||0, win:null, vis:old ? old.vis : true, up:null }; scKeep.set(a,e);
+    const lg=el.dataset?.leg; if(lg){ const [k,L]=lg.split('/').map(Number); e.win=[k/L,(k+1)/L]; byEl.set(el,e); }
+    return e; });
+  // a minion's copy on another lane is invisible: do not move it, nor its bobbing, until its lane comes up
+  scA.forEach(e=>{ if(!e.win){ const host=e.a.effect.target.closest?.('[data-leg]'); if(host) e.up=byEl.get(host)||null; } }); }
 function placeLoop(l){ if(!l.len) return; const u=(((scT+l.off)%l.dur)+l.dur)%l.dur/l.dur, pt=l.p.getPointAtLength(u*l.len);
   l.m.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); const a=u<.5; if(l.f!==a){ l.f=a; l.a.setAttribute('opacity',a?1:0); l.b.setAttribute('opacity',a?0:1); } }
 function sceneBuilt(){ const svg=document.getElementById('sceneSvg'); scDirty=true; if(!svg){ scLoops=[]; return; }
@@ -7195,7 +7195,9 @@ function sceneBuilt(){ const svg=document.getElementById('sceneSvg'); scDirty=tr
   scLoops.forEach(placeLoop); }
 setInterval(()=>{ const t=performance.now(), dt=Math.min(250, scLast ? t-scLast : 0); scLast=t; if(document.hidden) return;
   if(scDirty || t-scRefreshAt>3000) sceneRefresh();
-  for(const [a,run] of scA) if(run) a.currentTime=(a.currentTime||0)+dt;
+  for(const e of scA){ if(!e.run) continue; e.t+=dt;
+    if(e.win){ const ph=((((e.t-e.delay)%e.lap)+e.lap)%e.lap)/e.lap, vis=ph>=e.win[0] && ph<e.win[1]; if(vis || e.vis) e.a.currentTime=e.t; e.vis=vis; }
+    else if(!e.up || e.up.vis) e.a.currentTime=e.t; }
   if(scLoops.length){ const svg=document.getElementById('sceneSvg'); if(svg?.dataset.run==='running' && !document.body.classList.contains('bg-still') && !state.ui.calm){ scT+=dt/1000; scLoops.forEach(placeLoop); } }
 }, 1000/SCENE_FPS);
 /* ================= tick ================= */

@@ -1,6 +1,11 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.14.1**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.14.2**.
+
+## 2.14.2 (Dec 11): nearer rows always in front
+- In 2.14.1 a minion was a single element for all its lanes, so the drawing order depended on the minion, not the row: a chinchilla on the top row could cover one on the bottom row.
+- Now every theme uses one element per lane (`data-leg="k/L"`), and the lane layers are drawn back to front by `y` (with `th.mid`, Quarry keeps its lane order around the pile).
+- The scene clock skips copies on another lane: each entry keeps its own time (`scKeep` WeakMap, survives the 3-second refresh) and writes `currentTime` only while its lane is active (plus one last write when it leaves). Bobbing inside a hidden copy is not advanced. The CPU cost is the same as 2.14.1 or lower.
 
 ## 2.14.1 (Dec 11): minions do round trips over all lanes (`circuitSvg`, next to `minionsSvg`)
 - Themes with 2+ straight lanes (all but Aqua and Bees) no longer have separate groups per lane. Each minion runs lane 1, then lane 2, … and back.
