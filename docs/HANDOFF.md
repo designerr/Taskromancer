@@ -1,6 +1,13 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.14.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.14.1**.
+
+## 2.14.1 (Dec 11): minions do round trips over all lanes (`circuitSvg`, next to `minionsSvg`)
+- Themes with 2+ straight lanes (all but Aqua and Bees) no longer have separate groups per lane. Each minion runs lane 1, then lane 2, … and back.
+  - Chinchillas: top row to the left, then bottom row to the right. Vinyl notes: a different staff line each pass. Neon, Derby, Necro, Alien: through all rows.
+  - Keyframes are generated per theme into a `<style>` inside the scene (`cl<theme>a`, or `cl<theme><k>` per lane). Lap = leg duration × number of lanes. The direction flip is part of the keyframe transform; fade in / out at each lane end, as before.
+- If the same picture is used on every lane (skins via a picker function, or the same sprite) and there is no `th.mid`, it is a single element per minion (as cheap as before).
+- Pirate (carrier → sailor) and Quarry (empty → full truck, the pile `mid` in between) keep one element per lane in its own layer, synchronised by the same duration / delay, so the sprite changes and the pile stays in front or behind correctly.
 
 ## 2.14.0 (Dec 11): lighter on the computer, part 3 of 3: note pictures as files (section `note pictures as files` before `scene clock`)
 - On desktop, pictures inside notes, quest notes and Almanac event descriptions are stored as files in `%AppData%\com.taskromancer.app\boards` (same folder and `save_board_image` / `read_board_image` / asset protocol as board images).
