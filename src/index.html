@@ -1542,7 +1542,9 @@ function sanitize(html){
       if(wrap.length){ let outer=null, inner=null; wrap.forEach(t=>{ const e2=doc.createElement(t); if(inner) inner.appendChild(e2); else outer=e2; inner=e2; }); inner.append(...ch.childNodes); ch.replaceWith(outer); return; }
       ch.replaceWith(...ch.childNodes); return; }
     if(!RICH_OK[tag]){ ch.replaceWith(...ch.childNodes); return; }
+    if(tag==='IMG'){ const m=/^tr-img:([\w.-]+)$/.exec(ch.getAttribute('src')||''), di=ch.getAttribute('data-img'); const nm=m?m[1]:(di && /^[\w.-]+$/.test(di) ? di : ''); if(nm){ ch.setAttribute('data-img',nm); ch.setAttribute('src', imgUrl(nm)); } }
     [...ch.attributes].forEach(a=>{ const n=a.name.toLowerCase();
+      if(tag==='IMG' && (n==='data-img' || n==='src') && /^[\w.-]+$/.test(ch.getAttribute('data-img')||'')) return;
       if(tag==='IMG' && n==='src' && /^(\/_blob\/|data:image\/(png|jpe?g|gif|webp);|https:)/i.test(a.value)) return;
       if(tag==='A' && n==='href' && /^(https?:|mailto:)/i.test(a.value) && ch.getAttribute('class')!=='loc') return;
       if(tag==='A' && ch.getAttribute('class')==='loc' && /^(class|data-kind|data-path|data-root|data-rel)$/.test(n)) return;
@@ -3618,7 +3620,7 @@ document.addEventListener('keydown', e=>{
 let imgTarget=null;
 function richChanged(ed){
   if(ed.innerHTML==='<br>' || ed.innerHTML==='<div><br></div>') ed.innerHTML='';
-  const key=ed.dataset.rich||'', h=ed.innerHTML;
+  const key=ed.dataset.rich||'', h=imgStore(ed.innerHTML);
   if(key==='composer'){ state.ui.draft=h; }
   else if(key.startsWith('note:')){ const n=state.notes.find(x=>x.id===key.slice(5)); if(!n) return; n.html=h; n.text=htmlToText(h); n.updatedAt=now(); }
   else if(key.startsWith('quest:')){ const q=Q(key.slice(6)); if(!q) return; q.note=h; }
@@ -4834,7 +4836,7 @@ function openSettings(){
     <div class="dlg-foot"><span class="sum">Taskromancer ${APP_VER}${DESK?', desktop':''}</span><button class="btn" data-act="dlg-close">Close</button></div>`;
   if(!$('#dlg').open) $('#dlg').showModal();
 }
-function doExport(){ saveFile(`taskromancer-${today()}.json`, JSON.stringify(state,null,2), 'application/json'); }
+async function doExport(){ saveFile(`taskromancer-${today()}.json`, await imgInline(JSON.stringify(state,null,2)), 'application/json'); }
 $('#importFile').addEventListener('change', e=>{
   const file=e.target.files[0]; if(!file) return; const r=new FileReader();
   r.onload=()=>{ try{ const s=normalize(JSON.parse(r.result)); snap(); state=s; A=null; $('#dlg').close(); commit(); toast(`Backup loaded: ${s.projects.length} projects, ${s.quests.length} quests`, true); }
@@ -4864,7 +4866,7 @@ const keyOf = e => /^Key[A-Z]$/.test(e.code||'') ? e.code.slice(3).toLowerCase()
 /* ================= boards: reference canvas (PureRef-style controls, Figma-style crop) ================= */
 const BB = () => state.boards.find(b=>b.id===state.ui.boardId) || state.boards[0] || null;
 const BS = { sel:new Set(), crop:null, drag:null, space:false, menu:null, mouse:{ x:0, y:0 }, cache:new Map() };
-let boardDir=null;
+var boardDir=null;
 const bitem = id => BB()?.items.find(i=>i.id===id);
 function newBoard(name){ const b={ id:uid(), name:name||`Board ${state.boards.length+1}`, items:[], view:{ x:0, y:0, z:1 }, gray:false, link:'' }; state.boards.push(b); state.ui.boardId=b.id; return b; }
 async function imgSrc(it){
@@ -5636,6 +5638,7 @@ const boardNotes = b => state.notes.filter(n=>b.items.some(i=>i.type==='note'&&i
 function boardWinPush(){ clearTimeout(bwPushT); bwPushT=setTimeout(()=>{ const b=BB(); if(!b) return; lastWinBoard=JSON.stringify([b,boardNotes(b)]); window.__TAURI__.event.emit('board-push',{ board:b, notes:boardNotes(b) }).catch(()=>{}); },250); }
 function mergeNotes(list){ (list||[]).forEach(n=>{ const i=state.notes.findIndex(x=>x.id===n.id); if(i<0) state.notes.unshift(n); else if((n.updatedAt||0)>=(state.notes[i].updatedAt||0)) state.notes[i]=n; }); }
 async function boardWinInit(){
+  try{ boardDir=await tinvoke('board_dir'); }catch{}
   document.body.classList.add('desk','boardwin','canvas-full'); state.ui.tab='boards'; state.ui.boardId=BOARDWIN; state.ui.compact={}; const pr=bwPrefs();
   $('#bwBar').innerHTML=`<span class="bw-title" data-tauri-drag-region id="bwTitle">Board</span>
     <label class="bw-op" title="Window opacity">◐ <input type="range" min="25" max="100" value="${Math.round(pr.op*100)}" id="bwOp" aria-label="Opacity"></label>
@@ -5815,7 +5818,7 @@ function applyAccess(){ const ui=state.ui; scDirty=true; document.body.classList
 async function cloudBackup(force){
   const ui=state.ui; if(!DESK || !ui.cloudDir) return; if(!force && ui.cloudLast===today()) return;
   const d=new Date(), stamp=`${isoDay()}-${pad(d.getHours())}${pad(d.getMinutes())}`;
-  try{ await tinvoke('cloud_backup',{ folder:ui.cloudDir, json:JSON.stringify(state), stamp, keep:Math.max(1,ui.cloudKeep||30) }); ui.cloudLast=today(); save(); }
+  try{ await tinvoke('cloud_backup',{ folder:ui.cloudDir, json:await imgInline(JSON.stringify(state)), stamp, keep:Math.max(1,ui.cloudKeep||30) }); ui.cloudLast=today(); save(); }
   catch(e){ if(force!=='quiet') toast('Cloud copy failed: '+e); }
 }
 
@@ -6281,7 +6284,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.13.0';
+const APP_VER='2.14.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -6289,13 +6292,13 @@ const fileName = p => String(p||'').split(/[\\/]/).pop();
 var deskLoaded=false, deskT=null, closeRemember=false, curImg=null, lastMini='';
 function deskSave(immediate){
   if(!DESK || !deskLoaded) return Promise.resolve(); clearTimeout(deskT);
-  const run=()=>{ const json=JSON.stringify(state); try{ localStorage.setItem(LS, json); }catch{} return tinvoke('save_state',{ json, day:isoDay(), hour:isoDay()+'-'+pad(new Date().getHours()) }).then(()=>setSync('Saved to disk')).catch(e=>setSync('Could not save: '+e)); };
+  const run=()=>{ const json=JSON.stringify(state); try{ localStorage.setItem(LS, json); }catch{} if(json.includes('data:image')) scheduleImgExt(); return tinvoke('save_state',{ json, day:isoDay(), hour:isoDay()+'-'+pad(new Date().getHours()) }).then(()=>setSync('Saved to disk')).catch(e=>setSync('Could not save: '+e)); };
   if(immediate) return run(); deskT=setTimeout(run,700); return Promise.resolve();
 }
 async function deskQuit(){ clearTimeout(deskT); try{ await trSyncNow({ quiet:true }); }catch{} try{ await deskSave(true); }catch{} try{ await cloudBackup('quiet'); }catch{} tinvoke('quit_app'); }
 const deskNotify = (title, body) => { if(DESK) tinvoke('notify',{ title, body }).catch(()=>{}); };
 async function deskInit(){
-  document.body.classList.add('desk');
+  document.body.classList.add('desk'); try{ boardDir=await tinvoke('board_dir'); }catch{}
   let first=false;
   try{ const j=await tinvoke('load_state'); if(j) state=normalize(JSON.parse(j)); else if(!state.projects.length){ loadDemo(); first=true; } }
   catch(e){ toast('Could not read saved data: '+e); }
@@ -7117,6 +7120,34 @@ Object.assign(A_, {
   'goal-cat-f': (el,id)=>{ state.ui.goalCat=id||''; commit(); },
 });
 
+
+/* ================= note pictures as files ================= */
+// On desktop, pictures in notes (and quest notes, Almanac events) are kept as files in the app's boards folder, like board images.
+// The saved text says <img src="tr-img:NAME">; on screen it becomes the app's file address with data-img="NAME".
+// Copies that leave this computer (Export, cloud copies) get the pictures back inside, so they restore anywhere.
+const IMG_RE = /data:image\/(png|jpe?g|gif|webp);base64,([A-Za-z0-9+/=]+)/g;
+var imgKnown = new Map(), imgExtT=null, imgExtBusy=false;
+function imgUrl(name){ return DESK && boardDir ? window.__TAURI__.core.convertFileSrc(boardDir+'\\'+name) : ''; }
+function imgStore(h){ return h && h.includes('data-img') ? h.replace(/<img\b[^>]*?\bdata-img="([\w.-]+)"[^>]*>/g, (m,n)=>`<img src="tr-img:${n}">`) : h; }
+function imgHolders(){ const H=[]; state.notes.forEach(n=>H.push([n,'html'])); state.quests.forEach(q=>H.push([q,'note'])); (state.alm?.events||[]).forEach(e=>H.push([e,'html'])); return H; }
+function scheduleImgExt(){ if(!DESK || BOARDWIN) return; clearTimeout(imgExtT); imgExtT=setTimeout(imgExternalize, 1500); }
+async function imgExternalize(){ if(imgExtBusy || !DESK || BOARDWIN) return; imgExtBusy=true;
+  try{ if(!boardDir) boardDir=await tinvoke('board_dir'); const H=imgHolders(), found=new Set();
+    H.forEach(([o,k])=>{ const h=o[k]; if(typeof h==='string' && h.includes('data:image')) for(const m of h.matchAll(IMG_RE)) found.add(m[0]); });
+    if(!found.size) return;
+    // the very first time: a full copy of the data as it was, next to the other backups
+    if(!localStorage.getItem('tr-img-moved')){ await writeText(boardDir.replace(/[\\/]boards[\\/]?$/,'')+`\\backups\\before-note-pictures-${today()}.json`, JSON.stringify(state)); localStorage.setItem('tr-img-moved','1'); }
+    for(const u of found){ if(imgKnown.has(u)) continue; const m=/^data:image\/([a-z]+);base64,(.*)$/.exec(u); const bin=atob(m[2]), b=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i);
+      imgKnown.set(u, await tinvoke('save_board_image', b, { headers:{ ext:m[1].replace('jpeg','jpg') } })); }
+    let changed=false; H.forEach(([o,k])=>{ const h=o[k]; if(typeof h==='string' && h.includes('data:image')){ const v=h.replace(IMG_RE, x=>imgKnown.has(x)?'tr-img:'+imgKnown.get(x):x); if(v!==h){ o[k]=v; changed=true; } } });
+    document.querySelectorAll('[data-rich] img').forEach(im=>{ const n=imgKnown.get(im.getAttribute('src')); if(n){ im.setAttribute('data-img',n); im.setAttribute('src',imgUrl(n)); } });
+    if(changed) save();
+  }catch(e){ console.warn('note pictures', e); } finally{ imgExtBusy=false; } }
+async function imgInline(json){ if(!DESK || !json.includes('tr-img:')) return json; if(!boardDir) boardDir=await tinvoke('board_dir').catch(()=>null); if(!boardDir) return json;
+  const map={}; for(const n of new Set([...json.matchAll(/tr-img:([\w.-]+)/g)].map(m=>m[1]))){
+    try{ const b=new Uint8Array(await tinvoke('read_board_image',{ name:n })); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null, b.subarray(i,i+0x8000));
+      const ext=(n.split('.').pop()||'png').toLowerCase().replace('jpg','jpeg'); map[n]=`data:image/${ext};base64,${btoa(s)}`; }catch{} }
+  return json.replace(/tr-img:([\w.-]+)/g, (m,n)=>map[n]||m); }
 /* ================= scene clock ================= */
 // The scene's looping animations are moved by hand ~10 times a second instead of the screen's 60.
 // Same pictures and timings, a fraction of the work (measured: ~29% of a CPU core -> ~7%).

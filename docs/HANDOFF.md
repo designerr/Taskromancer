@@ -1,6 +1,15 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.13.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.14.0**.
+
+## 2.14.0 (Dec 11): lighter on the computer, part 3 of 3: note pictures as files (section `note pictures as files` before `scene clock`)
+- On desktop, pictures inside notes, quest notes and Almanac event descriptions are stored as files in `%AppData%\com.taskromancer.app\boards` (same folder and `save_board_image` / `read_board_image` / asset protocol as board images).
+  - Saved html: `<img src="tr-img:NAME">`. `sanitize()` turns it into the asset URL with `data-img="NAME"`; `richChanged` turns it back with `imgStore()`.
+  - `imgExternalize()` moves any `data:image` it finds. It is triggered from `deskSave` whenever the saved text contains `data:image` (paste, import, restoring an old copy) and also updates open editors.
+  - The first time, it writes `backups\before-note-pictures-<day>.json` (localStorage flag `tr-img-moved`). Files are never deleted. `imgKnown` reuses file names, so restoring an old copy makes no duplicates.
+  - Copies that leave the computer get the pictures back inside: `doExport` and `cloudBackup` go through `imgInline()`. The hourly / daily backups in AppData keep the references (same machine).
+  - The web version is unchanged (pictures stay inside the data).
+- The owner's data: 1.8 MB → 447 KB; click ~31 → ~27–35 ms (noise), undo memory 13.6 → 3.6 MB for 8 steps.
 
 ## 2.13.0 (Dec 11): lighter on the computer, part 2 of 3: scene clock (section `scene clock` before `tick`)
 - The cost was not the number of SVG shapes (turning the still parts into pictures saved only ~20%). The cost was that CSS animations redraw the scene at the screen's 60 fps.
