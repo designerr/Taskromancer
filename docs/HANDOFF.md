@@ -1,6 +1,18 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.11.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.12.0**.
+
+## 2.12.0 (Dec 11): lighter on the computer, part 1 of 3
+Measured on the owner's real data (1.8 MB, of which 1.4 MB are pictures inside notes) in Edge (same engine as WebView2):
+- The pixel scene's looping CSS animations cost ~30% of one CPU core whenever the window is visible (march + bob nested transforms repaint the 1400-node SVG every frame). Stepping the timing or own layers did not help much.
+  - New: `bgStill()` puts `body.bg-still` on while the window is not active (blur / hidden) and pauses the looping animations (scene, focus glow, flame marks, live dots, atlas hero). Measured: 28% → 1.4%.
+  - Setting "Pause animations while I work in other apps", on by default (`ui.animAlways` = keep moving). Toasts and other one-off animations still play.
+- Each click packed the whole data ~5 times. Now:
+  - `coreJSON()` (state without ui / timer / sess.run / updatedAt / dayTimed) is packed once before and once after, and that same text is the undo copy. `restoreFrom` also keeps `dayTimed`.
+  - On desktop, the localStorage copy is written together with data.json (debounced, the same text), not on every click. `deskLoaded` is now `var` because `save()` reads it early.
+  - Measured: click 80 → 31 ms, focusing a field 24 → 11 ms.
+- Undo history is capped at ~30 MB of text (was 80 MB), 5–40 steps.
+- Next: release 2 = scene drawn as a small pixel canvas at ~8 fps (cheap even while it moves); release 3 = note pictures into files (data 1.8 → ~0.4 MB).
 
 ## 2.11.0 (Dec 11): campaigns get categories and links, notes link to projects and campaigns (section `linked notes` after `project links`)
 - `LO(id)` = project or campaign; the whole links code (chips, editor, pickers, reorder, drop a URL, Ctrl+K) now works for both.
