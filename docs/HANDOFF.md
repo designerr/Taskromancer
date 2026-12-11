@@ -1,6 +1,20 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.9.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.10.0**.
+
+## 2.10.0 (Dec 11): project links, quest line on demand (section `project links` just before `tick`)
+- Project links `p.links = [{id, e, t, u}]` (normalized in `normalize`):
+  - Chips in the project header next to the name, visible when collapsed too. `fitLinks()` hides the chips that don't fit (runs after `renderBoard` on the board tab and on resize); the hidden ones go into a "+N" menu (`plkMenu`).
+  - Open: `openPLink` → `openLink` for paths (folder / file), `openWeb` for URLs. `plkNorm` adds https:// to bare domains.
+  - Editor in the project options (`plinksEditor`, fields `data-plf` → `plkChange`):
+    - drag ⠿ to reorder (pointer-based, one undo step), × to delete;
+    - the add form guesses emoji + label from the address (`LINK_GUESS`, `linkGuess`);
+    - 📂 Folder… / 📄 File… pickers (`plk-pick`, desktop only).
+  - Dropping a URL from the browser onto a project header adds it. Ctrl+K finds links by project + label words ("shaw figma").
+- The "New quest…" line no longer sits under every project:
+  - The `+` button in the header (`p-qadd`, `ui.qAdd`) opens it **above** the quests. It also shows in edit mode and in empty projects.
+  - Enter keeps it open for the next quest; Esc or leaving it empty closes it.
+- Fixed: the quest tooltip showed `${T.crypt}` literally (nested template inside a string).
 
 ## 2.9.0 (Dec 9): Almanac, owner's notes on 2.8.0 (week and year views, 24-hour time, calendars shared with anyone)
 - Week view (`almWeek`):
