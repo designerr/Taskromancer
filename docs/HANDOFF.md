@@ -1,6 +1,15 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.10.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.11.0**.
+
+## 2.11.0 (Dec 11): campaigns get categories and links, notes link to projects and campaigns (section `linked notes` after `project links`)
+- `LO(id)` = project or campaign; the whole links code (chips, editor, pickers, reorder, drop a URL, Ctrl+K) now works for both.
+- Campaigns: `g.pcat` (same categories as projects), `g.links`. Category badge on the bar, links + 📝 row under the bar (`glinksRow`), picker / links / notes in the open panel, category filter (`ui.goalCat`, `goalCatChips`) and a "By category" sort.
+- Notes: `n.refs = [project or campaign ids]` (one note can belong to several).
+  - Note card: chips of its projects / campaigns (click → go there); menu item "Link to project / campaign…" opens a checkbox dialog (`nrefDlg`).
+  - Project / campaign: `ownerNotes(o)` lists linked notes as editable rich boxes, with ↗ (show in Notes), × (unlink, the note stays), "New note" and "Attach an existing note…".
+  - Project header 📝N chip opens a notes drawer (`ui.pNotes`); in edit mode the notes are in the options panel instead (never both, so one editor per note).
+  - Notes search also matches the names of linked projects / campaigns. Duplicate copies `refs` as a new array.
 
 ## 2.10.0 (Dec 11): project links, quest line on demand (section `project links` just before `tick`)
 - Project links `p.links = [{id, e, t, u}]` (normalized in `normalize`):
