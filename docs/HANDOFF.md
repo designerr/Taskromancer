@@ -1,6 +1,20 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.15.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.16.0**.
+
+## 2.16.0 (Dec 12): Claude connector, part 1 of "everything through MCP" (MCP server 2.0.0, 42 tools)
+The owner asked for the whole app to be usable through MCP. Agreed plan: in parts, one release each; deleting allowed (each change is one undo step).
+- **Part 1 (this release): quests, projects, campaigns, notes, timer and sessions, calendar, randomizer.** Next parts: Treasury (budget); Habits; Boards, Atlas, quotes.
+- Reads are done by the script from data.json (works with the app closed): `get_quest`, `list_campaigns`, `note_categories`, `list_events` (repeats expanded with a copy of `almOcc`), `calendar_categories`, `randomizer`; `list_projects` takes `project` and shows links; `timer_status` lists harvested parts (chunk ids) and the session.
+- Changes go through the app (`MCP_OPS`, `tracked`, one undo step each): `update_quest`, `add_objective`, `delete_quest`, `set_focus`, `add_project`, `update_project`, `delete_project`, `add_campaign`, `update_campaign`, `delete_campaign`, `update_note` (full text / append / prepend / `replace` inside the html keeping formatting, pictures and links / category / pin / link-unlink), `delete_note`, `timer`, `give_time`, `discard_time`, `session`, `add_event`, `update_event`, `delete_event`, `roll`, `update_deck`, `delete_deck`, `new_formula`, `add_to_formula`. `add_note` takes `pinned` and `link`.
+- The names given by Claude are matched like in the app: id, then exact name, then part of the name.
+- The Settings text under "Claude access" was updated.
+
+## 2.15.1 (Dec 12, released with 2.16.0): Claude connector reads whole notes (MCP server 1.1.0)
+- `search_notes` used to return only the first 2000 characters of each note, and there was no way to read the rest. Now:
+  - New `read_note` (id or words from the title): the full text, links from the note (address + link text, no pictures or data: URLs), linked projects / campaigns, category, dates, number of pictures. Notes over `max_chars` (default 100 000) come in parts via `offset` / `next_offset`.
+  - `search_notes`: every word of the query must appear; filters `category` and `linked` (project or campaign); gives title, length, linked and a 600-character preview (around the first match), pinned first.
+- The app rewrites `%AppData%\com.taskromancer.app\taskromancer-mcp.mjs` on start (when the connector was set up), so updating the app is enough. Claude Desktop / Claude Code must be restarted to see the new tool.
 
 ## 2.15.0 (Dec 11): category currency, mini timer freeze, smoother scene
 - **Mini timer from the tray froze the whole app** (Windows "not responding"). Building a window inside the tray menu handler deadlocks on Windows (wry#583). The handler now spawns `open_mini_window` on `tauri::async_runtime`. The button path was already an async command.

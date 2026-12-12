@@ -6286,19 +6286,144 @@ const writeText = (path, text) => tinvoke('write_bytes', new TextEncoder().encod
 async function mcpInstallScript(){ const P=await mcpPaths(); const src=await (await fetch('mcp/taskromancer-mcp.mjs')).text(); await writeText(P.script, src); state.ui.mcpInstalled=true; save(); return P.script; }
 function mcpFindQuest(a){ const r=String(a.quest||'').trim(), rl=r.toLowerCase(); const p=a.project?mcpFindProject(a.project):null;
   const pool=state.quests.filter(q=>!p || q.projectId===p.id); return Q(r) || pool.find(q=>q.title.toLowerCase()===rl) || pool.find(q=>q.title.toLowerCase().includes(rl)) || null; }
+// ---- helpers for the connector's requests ----
+const mcpNoteHtml = t => String(t).split(/\r?\n/).map(l=>{ const m=l.match(/^\[( |x)\]\s*(.*)$/i); return m ? `<div class="todo"><span class="cb" contenteditable="false" data-on="${m[1].toLowerCase()==='x'?1:0}"></span>${esc(m[2])||'<br>'}</div>` : `<div>${esc(l)||'<br>'}</div>`; }).join('');
+function mcpNoteCat(name){ if(name==null || name==='') return null; const nm=String(name).trim(), c=state.cats.find(x=>x.name.toLowerCase()===nm.toLowerCase()); if(c) return c;
+  const n={ id:uid(), emoji:'⭐', name:nm.slice(0,40) }; state.cats.push(n); return n; }
+const mcpList = v => v==null ? [] : Array.isArray(v) ? v : [v];
+function mcpFindGoal(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(); return state.goals.find(g=>g.id===r) || state.goals.find(g=>(g.title||'').toLowerCase()===rl) || state.goals.find(g=>(g.title||'').toLowerCase().includes(rl)) || null; }
+function mcpRefs(list){ return [...new Set(mcpList(list).map(x=>{ const p=mcpFindProject(x); if(p) return p.id; const g=mcpFindGoal(x); if(g) return g.id; throw `No project or campaign “${x}”`; }))]; }
+const mcpNoteTitle = n => ((n.text||'').split('\n').find(l=>l.trim())||'').trim();
+function mcpFindNote(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(); if(!r) throw 'Which note? Give its id from search_notes';
+  const n=state.notes.find(x=>x.id===r) || state.notes.find(x=>mcpNoteTitle(x).toLowerCase()===rl) || state.notes.find(x=>mcpNoteTitle(x).toLowerCase().includes(rl)); if(!n) throw `No note “${r}”`; return n; }
+function mcpFindEvent(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(); const e=state.alm.events.find(x=>x.id===r) || state.alm.events.find(x=>x.title.toLowerCase()===rl) || state.alm.events.find(x=>x.title.toLowerCase().includes(rl)); if(!e) throw `No calendar event “${r}”`; return e; }
+function mcpAlmCat(name){ if(name==null || name==='') return ''; const nm=String(name).trim().toLowerCase(); const c=state.alm.cats.find(x=>x.id===name || x.name.toLowerCase()===nm) || state.alm.cats.find(x=>x.name.toLowerCase().includes(nm)); if(!c) throw `No calendar category “${name}”. There are: ${state.alm.cats.map(x=>x.name).join(', ')}`; return c.id; }
+function mcpAlmCal(name){ if(name==null || name==='' || /^(private|me|mine)$/i.test(name)) return ''; const nm=String(name).trim().toLowerCase(); const c=state.alm.cals.find(x=>x.id===name || x.name.toLowerCase()===nm) || state.alm.cals.find(x=>x.name.toLowerCase().includes(nm)); if(!c) throw `No shared calendar “${name}”`; return c.id; }
+function mcpFindFormula(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(), F=R().formulas; if(!r) return FM() || F[0] || null; return F.find(f=>f.id===r) || F.find(f=>f.name.toLowerCase()===rl) || F.find(f=>f.name.toLowerCase().includes(rl)) || null; }
+function mcpFindDeck(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(), D_=R().decks; return D_.find(d=>d.id===r) || D_.find(d=>d.name.toLowerCase()===rl) || D_.find(d=>d.name.toLowerCase().includes(rl)) || null; }
+const mcpDay = (v, what) => { if(v==null || v==='') return ''; if(v==='today') return today(); if(v==='tomorrow') return addDays(today(),1); if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw `${what||'Date'} must be YYYY-MM-DD`; return v; };
+// replace text inside a note's html without touching its formatting, pictures or links
+function mcpReplaceInHtml(html, find, by, all){ const doc=new DOMParser().parseFromString(`<body>${html}</body>`,'text/html'); let n=0;
+  const w=doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+  for(const t of nodes){ if(!all && n) break; let v=t.nodeValue, i=v.indexOf(find); if(i<0) continue;
+    if(all){ const parts=v.split(find); n+=parts.length-1; t.nodeValue=parts.join(by); } else { t.nodeValue=v.slice(0,i)+by+v.slice(i+find.length); n++; } }
+  return { html:doc.body.innerHTML, n }; }
+function mcpQuestDone(q, on){ q.done=on; syncQuestToSteps(q); atlasConquest(q); if(on){ state.stats.questsDone++; if(state.focus===q.id) state.focus=null; } }
+function mcpEvSet(e, a){
+  if(a.time!==undefined){ const t=a.time?String(a.time).trim():''; if(t && !/^\d{1,2}:\d{2}$/.test(t)) throw 'time must be HH:MM (24-hour)'; e.time=t?t.padStart(5,'0'):''; if(!e.time && (e.dur.u==='min'||e.dur.u==='h')) e.dur={ n:1, u:'d' }; else if(e.time && e.dur.u==='d' && e.dur.n===1 && a.duration==null) e.dur={ n:1, u:'h' }; }
+  if(a.duration){ const m=String(a.duration).trim().toLowerCase().match(/^(\d+)\s*(min|m|h|hours?|d|days?|mo|months?)$/); if(!m) throw 'duration like 30min, 2h, 3d or 1mo'; e.dur={ n:+m[1], u:/^mo/.test(m[2])?'mo':m[2][0]==='d'?'d':m[2][0]==='h'?'h':'min' }; }
+  if(a.repeat!==undefined){ const k=String(a.repeat||'none').toLowerCase().replace(/ly$/,'').replace('dai','day'); if(!['none','day','week','month','year'].includes(k)) throw 'repeat: none, daily, weekly, monthly or yearly'; e.rep.k=k; }
+  if(a.repeat_every!=null) e.rep.n=Math.max(1,Math.round(+a.repeat_every||1)); if(a.until!==undefined) e.rep.until=a.until?mcpDay(a.until,'until'):'';
+  if(a.remind_days_before!=null) e.ahead=Math.max(0,Math.round(+a.remind_days_before||0));
+  if(a.count!=null){ const c=String(a.count); if(!['none','to','since'].includes(c)) throw 'count: none, to or since'; e.count=c; }
+  if(a.notes!=null) e.html=a.notes?mcpNoteHtml(a.notes):''; }
+const mcpEvOut = e => ({ id:e.id, title:e.title, date:e.date, time:e.time||null, duration:`${e.dur.n}${e.dur.u}`, repeat:e.rep.k==='none'?null:`every ${e.rep.n} ${e.rep.k}${e.rep.until?' until '+e.rep.until:''}`, category:ACAT(e.cat)?.name||null, calendar:state.alm.cals.find(c=>c.id===e.cal)?.name||'private' });
+const mcpQ = q => ({ id:q.id, quest:q.title, project:P(q.projectId)?.name, parent:q.parentId?Q(q.parentId)?.title:undefined, done:!!q.done, frozen:!!q.frozen });
 function mcpFindProject(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(); return P(r) || state.projects.find(p=>p.name.toLowerCase()===rl) || state.projects.find(p=>p.name.toLowerCase().includes(rl)) || null; }
 const MCP_OPS = {
   add_quest: a=>{ let p=mcpFindProject(a.project); const title=String(a.title||'').trim().slice(0,140); if(!title) throw 'The quest needs a title';
     if(!p){ if(!a.create_project) throw `No project “${a.project}”. Pass create_project: true to make it.`; p={ id:uid(), name:String(a.project).trim().slice(0,80), collapsed:false, frozen:false, pcat:'' }; state.projects.push(p); }
     const q=newQuest(p.id,null,title,a.estimate?parseDur(a.estimate):null); state.quests.push(q); return { id:q.id, quest:q.title, project:p.name }; },
   add_note: a=>{ const t=String(a.text||'').trim(); if(!t) throw 'The note is empty';
-    const html=t.split(/\r?\n/).map(l=>{ const m=l.match(/^\[( |x)\]\s*(.*)$/i); return m ? `<div class="todo"><span class="cb" contenteditable="false" data-on="${m[1].toLowerCase()==='x'?1:0}"></span>${esc(m[2])||'<br>'}</div>` : `<div>${esc(l)||'<br>'}</div>`; }).join('');
-    const cat=a.category ? state.cats.find(c=>c.name.toLowerCase()===String(a.category).toLowerCase()) : null; const min=state.notes.reduce((x,n)=>Math.min(x,n.order),0);
-    const n={ id:uid(), html, text:htmlToText(html), cat:cat?.id||'', pinned:false, order:min-1, createdAt:now(), updatedAt:now() }; state.notes.push(n); return { id:n.id }; },
+    const html=mcpNoteHtml(t), cat=mcpNoteCat(a.category), min=state.notes.reduce((x,n)=>Math.min(x,n.order),0);
+    const n={ id:uid(), html, text:htmlToText(html), cat:cat?.id||'', pinned:!!a.pinned, order:min-1, createdAt:now(), updatedAt:now(), refs:mcpRefs(a.link) }; state.notes.push(n); return { id:n.id, linked:n.refs.length }; },
   log_time: a=>{ const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`; const min=parseDur(a.duration); if(!min || min<=0) throw `Could not read the duration “${a.duration}”, use e.g. 45m or 1h20m`;
     const d=a.day && /^\d{4}-\d{2}-\d{2}$/.test(a.day) ? a.day : today(); let st=null; if(a.start && /^\d{1,2}:\d{2}$/.test(a.start)){ const [h,m]=a.start.split(':').map(Number); st=startOfIso(d)+h*36e5+m*6e4; }
     addTime(q.id, d, min*MIN, st, st?st+min*MIN:null, 'manual'); return { quest:q.title, day:d, added:fmtHM(min*MIN) }; },
-  complete_quest: a=>{ const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`; q.done = a.done!==false; return { quest:q.title, done:q.done }; },
+  complete_quest: a=>{ const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`; mcpQuestDone(q, a.done!==false); return { quest:q.title, done:q.done }; },
+  /* quests and projects */
+  update_quest: a=>{ const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`;
+    if(a.title!=null){ const t=String(a.title).trim().slice(0,140); if(t) q.title=t; }
+    if(a.estimate!==undefined){ q.est = a.estimate ? parseDur(a.estimate) : null; }
+    if(a.jira!=null) q.jira=String(a.jira).trim();
+    if(a.note!=null) q.note = a.note ? mcpNoteHtml(a.note) : '';
+    if(a.append_note) q.note = (q.note||'') + mcpNoteHtml(a.append_note);
+    if(a.frozen!=null) q.frozen=!!a.frozen;
+    if(a.done!=null && !!a.done!==!!q.done) mcpQuestDone(q, !!a.done);
+    if(a.move_to_project){ const p=mcpFindProject(a.move_to_project); if(!p) throw `No project “${a.move_to_project}”`; q.projectId=p.id; q.parentId=null; kids(q).forEach(c=>{ c.projectId=p.id; }); }
+    if(a.parent!==undefined){ if(!a.parent) q.parentId=null; else { const par=mcpFindQuest({ quest:a.parent, project:P(q.projectId)?.name }); if(!par || par===q) throw `No quest “${a.parent}” to put it under`; if(par.parentId) throw 'Objectives cannot have objectives'; if(kids(q).length) throw 'This quest has objectives of its own, so it cannot become an objective'; q.parentId=par.id; q.projectId=par.projectId; } }
+    return mcpQ(q); },
+  delete_quest: a=>{ const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`; const ids=new Set([q.id,...kids(q).map(c=>c.id)]);
+    state.quests=state.quests.filter(x=>!ids.has(x.id)); state.log=state.log.filter(x=>!ids.has(x.q)); if(ids.has(state.focus)) state.focus=null; return { deleted:q.title, with_objectives:ids.size-1, undo:'Ctrl+Z in Taskromancer brings it back' }; },
+  add_objective: a=>{ const par=mcpFindQuest(a); if(!par) throw `No quest “${a.quest}”`; if(par.parentId) throw 'That is an objective already; add to its quest'; const t=String(a.title||'').trim().slice(0,140); if(!t) throw 'The objective needs a title';
+    const q=newQuest(par.projectId, par.id, t, a.estimate?parseDur(a.estimate):null); state.quests.push(q); return mcpQ(q); },
+  set_focus: a=>{ if(!a.quest){ state.focus=null; return { focus:null }; } const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`; if(!liveQuest(q)) throw 'That quest is done or frozen'; if(q.done) throw 'That quest is done'; state.focus=q.id; return { focus:q.title }; },
+  add_project: a=>{ const n=String(a.name||'').trim().slice(0,80); if(!n) throw 'The project needs a name'; if(mcpFindProject(n)?.name.toLowerCase()===n.toLowerCase()) throw `There is a project “${n}” already`;
+    const p={ id:uid(), name:n, collapsed:false, frozen:false, pcat:'', links:[] }; state.projects.push(p); if(a.category) MCP_OPS.set_project_category({ project:p.id, category:a.category });
+    mcpList(a.quests).forEach(t=>{ const tt=String(t).trim().slice(0,140); if(tt) state.quests.push(newQuest(p.id,null,tt,null)); }); return { id:p.id, project:p.name }; },
+  update_project: a=>{ const p=mcpFindProject(a.project); if(!p) throw `No project “${a.project}”`;
+    if(a.name!=null){ const n=String(a.name).trim().slice(0,80); if(n) p.name=n; }
+    if(a.category!==undefined) MCP_OPS.set_project_category({ project:p.id, category:a.category||'' });
+    if(a.frozen!=null){ p.frozen=!!a.frozen; if(p.frozen){ const f=state.focus&&Q(state.focus); if(f && f.projectId===p.id) state.focus=null; } }
+    p.links ||= []; mcpList(a.add_links).forEach(l=>{ const u=String(l?.url||l||'').trim(); if(!u) return; p.links.push({ id:uid(), e:'🔗', t:String(l?.title||'').trim().slice(0,80), u }); });
+    mcpList(a.remove_links).forEach(x=>{ const r=String(x).toLowerCase(); p.links=p.links.filter(l=>!(l.id===x || l.u.toLowerCase()===r || (l.t && l.t.toLowerCase()===r))); });
+    return { project:p.name, category:PCAT(p.pcat)?.name||null, frozen:!!p.frozen, links:p.links.map(l=>({ title:l.t, url:l.u })) }; },
+  delete_project: a=>{ const p=mcpFindProject(a.project); if(!p) throw `No project “${a.project}”`; const ids=new Set(state.quests.filter(q=>q.projectId===p.id).map(q=>q.id));
+    state.quests=state.quests.filter(q=>!ids.has(q.id)); if(ids.has(state.focus)) state.focus=null; state.projects=state.projects.filter(x=>x!==p); return { deleted:p.name, quests:ids.size, undo:'Ctrl+Z in Taskromancer brings it back' }; },
+  /* campaigns */
+  add_campaign: a=>{ const t=String(a.title||'').trim().slice(0,120); if(!t) throw 'The campaign needs a title'; const dl=mcpDay(a.deadline,'Deadline'); if(!dl) throw 'The campaign needs a deadline (YYYY-MM-DD)';
+    const g={ id:uid(), title:t, icon:firstGrapheme(a.icon||'')||'💀', deadline:dl, start:a.start?startOfIso(mcpDay(a.start,'Start')):dayStart(), colorMode:'progress', color:'#3b6fd6', items:[], pcat:'', links:[] };
+    state.goals.push(g); if(a.category) MCP_OPS.update_campaign({ campaign:g.id, category:a.category });
+    mcpList(a.steps).forEach(x=>{ const v=String(x).trim(); if(v) g.items.push({ id:uid(), t:v.slice(0,200), done:false }); }); return { id:g.id, campaign:g.title, steps:g.items.length }; },
+  update_campaign: a=>{ const g=mcpFindGoal(a.campaign); if(!g) throw `No campaign “${a.campaign}”`;
+    if(a.title!=null){ const t=String(a.title).trim().slice(0,120); if(t) g.title=t; } if(a.deadline) g.deadline=mcpDay(a.deadline,'Deadline'); if(a.icon) g.icon=firstGrapheme(a.icon);
+    if(a.category!==undefined){ if(!a.category) g.pcat=''; else { let c=state.pcats.find(x=>x.name.toLowerCase()===String(a.category).toLowerCase()); if(!c){ const used=new Set(state.pcats.map(x=>x.color)); c={ id:uid(), name:String(a.category).trim().slice(0,40), emoji:'', color:Object.keys(QCOL).find(k=>!used.has(k))||'bone' }; state.pcats.push(c); } g.pcat=c.id; } }
+    g.links ||= []; mcpList(a.add_links).forEach(l=>{ const u=String(l?.url||l||'').trim(); if(u) g.links.push({ id:uid(), e:'🔗', t:String(l?.title||'').trim().slice(0,80), u }); });
+    mcpList(a.remove_links).forEach(x=>{ const r=String(x).toLowerCase(); g.links=g.links.filter(l=>!(l.id===x || l.u.toLowerCase()===r || (l.t && l.t.toLowerCase()===r))); });
+    mcpList(a.add_steps).forEach(x=>{ const v=String(x).trim(); if(!v) return; const it={ id:uid(), t:v.slice(0,200), done:false }; if(g.projectId && P(g.projectId)){ const q=newQuest(g.projectId,null,v,null); state.quests.push(q); it.questId=q.id; } g.items.push(it); });
+    const findIt = r=>{ const rl=String(r).toLowerCase(); return g.items.find(i=>i.id===r) || g.items.find(i=>i.t.toLowerCase()===rl) || g.items.find(i=>i.t.toLowerCase().includes(rl)); };
+    mcpList(a.done_steps).forEach(r=>{ const i=findIt(r); if(!i) throw `No step “${r}” in ${g.title}`; i.done=true; const q=i.questId&&Q(i.questId); if(q) mcpQuestDone(q,true); });
+    mcpList(a.undone_steps).forEach(r=>{ const i=findIt(r); if(!i) throw `No step “${r}” in ${g.title}`; i.done=false; const q=i.questId&&Q(i.questId); if(q) mcpQuestDone(q,false); });
+    mcpList(a.rename_steps).forEach(x=>{ const i=findIt(x?.step); if(!i) throw `No step “${x?.step}” in ${g.title}`; const t=String(x.title||'').trim(); if(t){ i.t=t.slice(0,200); const q=i.questId&&Q(i.questId); if(q) q.title=t.slice(0,140); } });
+    mcpList(a.remove_steps).forEach(r=>{ const i=findIt(r); if(!i) throw `No step “${r}” in ${g.title}`; g.items=g.items.filter(x=>x!==i); });
+    return { campaign:g.title, deadline:g.deadline, steps:g.items.map(i=>({ step:i.t, done:!!i.done })) }; },
+  delete_campaign: a=>{ const g=mcpFindGoal(a.campaign); if(!g) throw `No campaign “${a.campaign}”`; state.goals=state.goals.filter(x=>x!==g); return { deleted:g.title, undo:'Ctrl+Z in Taskromancer brings it back' }; },
+  /* notes */
+  update_note: a=>{ const n=mcpFindNote(a.note||a.id); let changed=0;
+    if(a.text!=null){ const t=String(a.text); if(!t.trim()) throw 'Use delete_note to remove a note'; n.html=mcpNoteHtml(t); changed++; }
+    if(a.append){ n.html=(n.html||'')+mcpNoteHtml(String(a.append)); changed++; }
+    if(a.prepend){ n.html=mcpNoteHtml(String(a.prepend))+(n.html||''); changed++; }
+    mcpList(a.replace).forEach(r=>{ const f=String(r?.find||''); if(!f) return; const x=mcpReplaceInHtml(n.html||'', f, String(r.with??''), !!r.all); if(!x.n) throw `“${f}” is not in the note`; n.html=x.html; changed++; });
+    if(a.category!==undefined){ n.cat = a.category ? mcpNoteCat(a.category).id : ''; }
+    if(a.pinned!=null) n.pinned=!!a.pinned;
+    if(a.link!=null){ n.refs=[...new Set([...(n.refs||[]), ...mcpRefs(a.link)])]; }
+    if(a.unlink!=null){ const out=new Set(mcpRefs(a.unlink)); n.refs=(n.refs||[]).filter(x=>!out.has(x)); }
+    if(changed){ n.text=htmlToText(n.html); } n.updatedAt=now(); return { id:n.id, title:mcpNoteTitle(n).slice(0,120), length:n.text.length }; },
+  delete_note: a=>{ const n=mcpFindNote(a.note||a.id); state.notes=state.notes.filter(x=>x!==n); return { deleted:mcpNoteTitle(n).slice(0,120), undo:'Ctrl+Z in Taskromancer brings it back' }; },
+  /* timer and sessions */
+  timer: a=>{ const t=state.timer, k=String(a.action||'').toLowerCase();
+    if(k==='start'||k==='resume'||k==='play') play(); else if(k==='pause') pause(); else if(k==='cut') { if(t.state==='idle') throw 'The timer is not running'; cut(false); } else if(k==='stop') { if(t.state!=='idle') cut(true); } else throw 'action: start, pause, cut or stop';
+    return { state:state.timer.state, elapsed:fmtHM(elapsed()), harvested_waiting:fmtHM(state.pending.reduce((x,c)=>x+c.ms,0)) }; },
+  give_time: a=>{ const q=mcpFindQuest(a); if(!q) throw `No quest “${a.quest}”`; if(!liveQuest(q) || q.done) throw 'That quest is done or frozen';
+    let cs=[...state.pending]; if(a.day) cs=cs.filter(c=>c.day===mcpDay(a.day)); if(a.chunk) cs=cs.filter(c=>c.id===a.chunk); if(!cs.length) throw 'No harvested time waiting'+(a.day?' for that day':'');
+    let ms=0; cs.forEach(c=>{ addTime(q.id, c.day, c.ms, c.start, c.end, 'timer'); ms+=c.ms; }); const ids=new Set(cs.map(c=>c.id)); state.pending=state.pending.filter(c=>!ids.has(c.id)); state.stats.allocs++;
+    return { quest:q.title, given:fmtHM(ms), parts:cs.length }; },
+  discard_time: a=>{ const c=state.pending.find(x=>x.id===a.chunk); if(!c) throw `No harvested part “${a.chunk}”`; state.pending=state.pending.filter(x=>x!==c); return { discarded:fmtHM(c.ms) }; },
+  session: a=>{ const k=String(a.action||'').toLowerCase(), r=state.sess.run, c=state.sess.cfg;
+    ['work','brk','rounds','longBrk','longEvery'].forEach(f=>{ if(a[f]!=null) c[f]=Math.max(0, Math.round(+a[f]||0)); });
+    if(k==='start'){ if(r.state!=='running') sessToggle(); } else if(k==='pause'){ if(r.state==='running') sessToggle(); } else if(k==='skip'){ if(sessActive()) sessAdvance(true); } else if(k==='stop'){ sessReset(); } else if(k && k!=='settings') throw 'action: start, pause, skip, stop or settings';
+    const R_=state.sess.run; return { phase:R_.phase, state:R_.state, round:R_.round, rounds:c.rounds, left:sessActive()?fmtHM(Math.max(0,sessLeft())):null, settings:{ work:c.work, brk:c.brk, rounds:c.rounds, longBrk:c.longBrk, longEvery:c.longEvery } }; },
+  /* calendar */
+  add_event: a=>{ const t=String(a.title||'').trim().slice(0,120); if(!t) throw 'The event needs a title';
+    const e=almNormEv({ title:t, date:mcpDay(a.date||'today'), emoji:a.emoji?firstGrapheme(a.emoji):'', cat:mcpAlmCat(a.category), cal:mcpAlmCal(a.calendar) }); mcpEvSet(e, a); state.alm.events.push(e); return mcpEvOut(e); },
+  update_event: a=>{ const e=mcpFindEvent(a.event); if(a.title!=null){ const t=String(a.title).trim().slice(0,120); if(t) e.title=t; } if(a.date) e.date=mcpDay(a.date);
+    if(a.emoji!=null) e.emoji=a.emoji?firstGrapheme(a.emoji):''; if(a.category!==undefined) e.cat=mcpAlmCat(a.category); if(a.calendar!==undefined){ const c=mcpAlmCal(a.calendar); e.cal=c; if(c) e.addedBy ||= { dev:trDevice(), name:TRS().name||'' }; else delete e.addedBy; }
+    if(a.skip_date) e.skip=[...new Set([...e.skip, mcpDay(a.skip_date)])]; mcpEvSet(e, a); almNormEv(e); return mcpEvOut(e); },
+  delete_event: a=>{ const e=mcpFindEvent(a.event); state.alm.events=state.alm.events.filter(x=>x!==e); return { deleted:e.title, undo:'Ctrl+Z in Taskromancer brings it back' }; },
+  /* randomizer */
+  roll: a=>{ const f=mcpFindFormula(a.formula); if(!f) throw a.formula?`No formula “${a.formula}”`:'There are no randomizer formulas yet'; const r=R(); r.curFormula=f.id; applyAllLocks();
+    activeDecks().filter(d=>d.kind!=='img').forEach(rollDeck); pushHistory();
+    return { formula:f.name, brief:briefFrom(f, r.results), results:f.slots.map(slotView).filter(Boolean).map(v=>({ slot:v.name, picked:(r.results[v.id]||[]).map(t=>t.img?fileName(t.img):tokText(t.t)) })), note:f.slots.some(s=>s.kind==='img')?'Picture slots are rolled only in the app.':undefined }; },
+  update_deck: a=>{ let d=mcpFindDeck(a.deck); if(!d){ if(!a.create) throw `No deck “${a.deck}”. Pass create: true to make it.`; d={ id:uid(), name:String(a.deck).trim().slice(0,60)||'New deck', items:[], amount:1, active:true }; R().decks.unshift(d); }
+    if(a.name){ const n=String(a.name).trim().slice(0,60); if(n) d.name=n; } if(a.items) d.items=parseTokens(mcpList(a.items).join('\n'));
+    const add=parseTokens(mcpList(a.add).join('\n')); add.forEach(t=>{ if(!d.items.some(x=>same(x,t))) d.items.push(t); });
+    const rm=parseTokens(mcpList(a.remove).join('\n')); if(rm.length) d.items=d.items.filter(x=>!rm.some(t=>same(x,t)));
+    return { deck:d.name, items:d.items.length, linked_file:d.path?'This deck is read from a file; the next reload from the file replaces these changes':undefined }; },
+  delete_deck: a=>{ const d=mcpFindDeck(a.deck); if(!d) throw `No deck “${a.deck}”`; R().decks=R().decks.filter(x=>x!==d); delete R().results[d.id]; return { deleted:d.name, undo:'Ctrl+Z in Taskromancer brings it back' }; },
+  add_to_formula: a=>{ const f=mcpFindFormula(a.formula); if(!f) throw `No formula “${a.formula}”`; const d=mcpFindDeck(a.deck); if(!d) throw `No deck “${a.deck}”`;
+    f.slots.push({ id:uid(), kind:'deck', deck:d.id, amount:Math.max(1,Math.round(+a.amount||1)), label:String(a.label||'').slice(0,40) }); return { formula:f.name, slots:f.slots.map(slotView).filter(Boolean).map(v=>v.name) }; },
+  new_formula: a=>{ const n=String(a.name||'').trim().slice(0,60); if(!n) throw 'The formula needs a name'; const ds=mcpList(a.decks).map(x=>{ const d=mcpFindDeck(x); if(!d) throw `No deck “${x}”`; return d; });
+    const f=newFormula(n, ds.map(d=>({ id:uid(), kind:'deck', deck:d.id, amount:1, label:'' }))); if(a.template) f.template=String(a.template); return { id:f.id, formula:f.name }; },
   set_project_category: a=>{ const p=mcpFindProject(a.project); if(!p) throw `No project “${a.project}”`; const nm=String(a.category||'').trim();
     if(!nm){ p.pcat=''; return { project:p.name, category:null }; }
     let c=state.pcats.find(x=>x.name.toLowerCase()===nm.toLowerCase()); if(!c){ const used=new Set(state.pcats.map(x=>x.color)); c={ id:uid(), name:nm.slice(0,40), emoji:'', color:Object.keys(QCOL).find(k=>!used.has(k))||'bone' }; state.pcats.push(c); }
@@ -6317,14 +6442,14 @@ async function mcpPoll(){
 }
 function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
   return `<h3 class="dh">Claude access</h3>
-    <p class="hint">Claude (the Claude Desktop app or Claude Code) can read your time, quests and notes through a small connector, to write reports or answer “what did I do this week?”. With “Read and change” it can also add quests, notes and time; each change is one step you can undo.</p>
+    <p class="hint">Claude (the Claude Desktop app or Claude Code) can read your time, quests, campaigns, notes, calendar and randomizer through a small connector, to write reports or answer “what did I do this week?”. With “Read and change” it can also add, change and delete them, run the timer and sessions, and roll the randomizer; each change is one step you can undo (Ctrl+Z), deletions too.</p>
     <div class="toolbar" style="margin:8px 0"><div class="seg" role="group" aria-label="Claude access">${[['off','Off'],['read','Read only'],['write','Read and change']].map(([k,l])=>`<button data-act="mcp-mode" data-id="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div></div>
     <div class="dlg-row"><button class="btn sm" data-act="mcp-desktop">Connect to Claude Desktop</button><button class="btn sm" data-act="mcp-code">Copy the command for Claude Code</button></div>
     <p class="hint" style="margin-top:6px">Needs Node.js on this computer (nodejs.org). After connecting, restart Claude.${P?` Connector file: <code style="word-break:break-all">${esc(P.script)}</code>`:''}</p>`; }
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.15.0';
+const APP_VER='2.16.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
