@@ -1,6 +1,13 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.16.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.16.1**.
+
+## 2.16.1 (Dec 12): the Claude connector picks up app updates without restarting Claude
+- Claude Desktop keeps the connector process running, so after 2.16.0 it still used the old code (notes cut at 2000 characters, no read_note) until Claude was fully quit.
+- The connector is now two files in `%AppData%\com.taskromancer.app`: `taskromancer-mcp.mjs` (small, only the MCP protocol; this is what Claude starts) and `taskromancer-mcp-core.mjs` (all tools, `export`s `TOOLS`, `callTool`, `listTools`, `VERSION` 2.1.0, `INSTRUCTIONS`).
+  - The loader re-imports the core when its file changes (checked on every request, plus `fs.watchFile` every 3 s; the import URL carries `?v=<mtime-size>`) and sends `notifications/tools/list_changed` (capability `tools.listChanged`). A broken or half-written core keeps the old tools.
+  - `mcpInstallScript` writes both files, and only when their text differs (so a normal start doesn't trigger a reload).
+- The first switch still needs one full restart of Claude, because the running process is the old single-file server.
 
 ## 2.16.0 (Dec 12): Claude connector, part 1 of "everything through MCP" (MCP server 2.0.0, 42 tools)
 The owner asked for the whole app to be usable through MCP. Agreed plan: in parts, one release each; deleting allowed (each change is one undo step).

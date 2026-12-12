@@ -6283,7 +6283,12 @@ let mcpDir=null, mcpBusy=false, mcpSeen=new Set();
 async function mcpPaths(){ if(!mcpDir){ const b=await tinvoke('board_dir'); const data=b.replace(/[\\/]boards[\\/]?$/,''); mcpDir={ data, root:data+'\\mcp', script:data+'\\taskromancer-mcp.mjs', roaming:data.replace(/[\\/][^\\/]+$/,'') }; } return mcpDir; }
 const writeText = (path, text) => tinvoke('write_bytes', new TextEncoder().encode(text), { headers:{ path:encodeURIComponent(path) } });
 // keep a fresh copy of the server script next to the data, so Claude always starts the version that matches this app
-async function mcpInstallScript(){ const P=await mcpPaths(); const src=await (await fetch('mcp/taskromancer-mcp.mjs')).text(); await writeText(P.script, src); state.ui.mcpInstalled=true; save(); return P.script; }
+// two files: the tools (…-core.mjs, replaced on every update and picked up by a running connector by itself) and the small server Claude starts
+async function mcpInstallScript(){ const P=await mcpPaths(), get=async f=>(await fetch('mcp/'+f)).text();
+  const core=await get('taskromancer-mcp-core.mjs'), main=await get('taskromancer-mcp.mjs'), corePath=P.data+'\\taskromancer-mcp-core.mjs';
+  const same=async(path,text)=>{ try{ return (await tinvoke('read_text',{ path }))[0]===text; }catch{ return false; } };
+  if(!await same(corePath, core)) await writeText(corePath, core); if(!await same(P.script, main)) await writeText(P.script, main);
+  state.ui.mcpInstalled=true; save(); return P.script; }
 function mcpFindQuest(a){ const r=String(a.quest||'').trim(), rl=r.toLowerCase(); const p=a.project?mcpFindProject(a.project):null;
   const pool=state.quests.filter(q=>!p || q.projectId===p.id); return Q(r) || pool.find(q=>q.title.toLowerCase()===rl) || pool.find(q=>q.title.toLowerCase().includes(rl)) || null; }
 // ---- helpers for the connector's requests ----
@@ -6449,7 +6454,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.16.0';
+const APP_VER='2.16.1';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
