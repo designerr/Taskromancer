@@ -1303,8 +1303,9 @@ select.field option,select.catsel option{background:var(--card);color:var(--text
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:6px;column-gap:10px;row-gap:0;align-items:start}
 .note{background:var(--card);border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
 .note-head{display:flex;align-items:center;gap:6px;min-width:0}
-.catsel{background:transparent;border:1px solid var(--edge);padding:2px 4px;font-size:12.5px;color:var(--text);max-width:150px}
-.ndate{font-size:11.5px;color:var(--dim);margin-left:auto;white-space:nowrap}
+.catsel{background:transparent;border:1px solid var(--edge);padding:2px 4px;font-size:12.5px;color:var(--text);max-width:150px;flex:0 1 auto;min-width:56px}
+.ndate{font-size:11.5px;color:var(--dim);margin-left:auto;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.note-head>.ib,.note-head>.grip{flex:0 0 auto}
 .note-text{background:transparent;border:0;resize:none;color:var(--text);font:14px/1.5 var(--f-ui);padding:2px 4px;min-height:26px;overflow:hidden;width:100%}
 .note-text:focus{outline:none;background:var(--field-f);box-shadow:inset 0 0 0 1px var(--edge)}
 .qpath{font-size:12.5px;color:var(--frost);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -7022,7 +7023,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.19.0';
+const APP_VER='2.19.1';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);

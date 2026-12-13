@@ -1,6 +1,9 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.19.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.19.1**.
+
+## 2.19.1 (Dec 13): Notes: the ··· menu stays inside narrow cards
+- `.note-head`: the category select and the date can shrink (`flex:0 1 auto`, `min-width`, date ellipsis); the grip, pin and ··· buttons never shrink. Before, in narrow cards the ··· button was pushed out under the next card.
 
 ## 2.19.0 (Dec 13): Randomizer: groups, choosing tokens, linked slots, cards, dice, add-ons (MCP core 2.3.0)
 - **Groups**: `formula.group`, `deck.group` (free text, datalist). Group bar over the formula chips (`fGroups`, `state.ui.fGroup`, '~' = no group) and over the library (`dGroups`, `dGroupBar`, `state.ui.dGroup`); formula search `state.ui.fQ` when there are more than 10. Slot deck select uses optgroups. Daily settings get "Whole groups" chips (`daily-g` turns daily on/off for every formula of the group).
