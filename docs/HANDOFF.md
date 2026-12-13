@@ -1,6 +1,20 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.16.1**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.17.0**.
+
+## 2.17.0 (Dec 13): Mood tracker in Habits (part 1)
+- Inspired by the paper "Mood tracker" sheet the owner's wife fills in. Starts empty: only the 11 mood categories are pre-filled (her sheet's legend), no days are imported.
+- Data: `state.mood = { cats:[{ id, name, color, emoji }], days:{ 'YYYY-MM-DD':{ p:[{ c, v }], note } }, months:{ 'YYYY-MM': note } }`, defaults and clean-up in `normMood()` (called from `normalize`). Old saves get the defaults.
+  - Coloured moods share the day in whole percents (sum 100, `mdFix`). A mood with no colour (🎯 Present, ✋ Cautionary) is a mark on top with `v:0`, like the dot and cross on paper; it takes no share.
+- Habits tab, top: Mood box for the selected day (arrows / Today). Click a mood = the day is that mood (again = clear); Shift/Ctrl+click or dragging a chip onto any day mixes it in. Mixed day: bar with draggable dividers (Shift snaps to 5%) and % fields. Optional one-line note.
+- Below the habits: Mood calendar (Year in pixels, 12×31 like the sheet, diagonal bands for mixed days, marks as emoji; Month view in Almanac style with an end-of-month "patterns?" note) and Mood over time (Week/Month/Year/All columns with percents, a total strip, list by mood, mark day counts). Side by side from 1280 px.
+- "Moods…" dialog: rename, colour or "no colour", emoji, reorder, add, delete (days drop it and re-share; undoable).
+- Emoji picker has a 🎭 tab with the mood emojis, and search finds them by mood name, so they can go into any text.
+- Scales 1–5 (`state.mood.scales`: id, name, emoji, color, lo/hi words, `hours`, `hidden`; defaults ⚡ Energy and 🌙 Sleep with hours). Per day `days[d].s = { id: 1..5 }`, `days[d].hr = { id: hours }`. Pips in the day box (click the same pip again to clear), hours field for Sleep. Edited in "Moods…" (add, rename, colour, what 1/5 mean, hours, hide, delete).
+- Day note is rich text (`days[d].html`, editor key `md:<day>` in `richChanged`, same toolbar as Notes, so mood emojis via 🎭). "📝 Add note" opens it; "Delete note" is undoable. It is NOT a note in the Notes tab (private, on purpose). A plain `note` from a pre-release build is turned into `html` by `normMood`.
+- Hover card (`#mdTip`, `mdTipCard`) on any day cell or day column after 350 ms: date, mood mix bar, marks, scales, sleep hours, note text (10 lines max). Days with a note get a folded corner.
+- Calendar has a Mood / ⚡ Energy / 🌙 Sleep switch (a scale shows as shades of its colour, number in the cell); the Month view shows thin scale bars under each mood day. Mood over time adds average cards per scale and lines/dots of the average (1 at the bottom, 5 at the top).
+- Not in MCP on purpose (private). Possible next: "what lifts the mood" hints from habits and tracked time, evening reminder, colour of the day in the Almanac, an opt-in Claude switch. The owner asked for no "Mood journal" list and no mood notes in the Notes tab.
 
 ## 2.16.1 (Dec 12): the Claude connector picks up app updates without restarting Claude
 - Claude Desktop keeps the connector process running, so after 2.16.0 it still used the old code (notes cut at 2000 characters, no read_note) until Claude was fully quit.

@@ -464,6 +464,66 @@ body.bg-still #sceneSvg *,body.bg-still .q.focus>.q-row,body.bg-still .flamemark
 .hm-legend{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);margin-top:6px}
 .hm-legend i{width:11px;height:11px;display:inline-block}
 .hgrid{display:flex;flex-direction:column;gap:2px}
+.mood-top{margin-bottom:18px}.mood-hist{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media (min-width:1280px){.mood-hist{grid-template-columns:minmax(0,500px) minmax(0,1fr)}}
+.mood-hist .plate{flex-wrap:wrap;row-gap:6px}.mood-hist .plate h2,.mood-hist .plate .seg button,.mood-hist .plate .dayname{white-space:nowrap}.mood-hist .plate .right{flex-wrap:wrap;row-gap:6px}
+.md-mk{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:15px;filter:drop-shadow(0 1px 1px #000)}
+.md-marks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12.5px;color:var(--muted)}.md-marks b{color:var(--text);font-family:var(--f-num)}
+.md-box{border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);background:var(--well);padding:10px}
+.md-pal{display:flex;flex-wrap:wrap;gap:5px}
+.md-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border:1px solid var(--edge);background:var(--field);color:var(--text);font-size:12.5px;cursor:pointer}
+.md-chip:hover{border-color:var(--edge-hi)}.md-chip[aria-pressed="true"]{border-color:var(--soul);box-shadow:inset 0 0 0 1px var(--soul)}
+.md-chip i,.md-part i,.md-legend i{width:16px;height:16px;flex:none;display:inline-grid;place-items:center;background:var(--c);border:1px solid #0006;font-style:normal;font-size:11px;line-height:1}
+.md-bar{position:relative;display:flex;height:32px;margin:10px 0 4px;border:2px solid var(--abyss);background:var(--field);user-select:none;touch-action:none}
+.md-seg{height:100%;display:grid;place-items:center;overflow:hidden;white-space:nowrap;font:600 12px var(--f-num);color:#fff;text-shadow:0 1px 2px #000}
+.md-hd{position:absolute;top:-5px;bottom:-5px;width:12px;margin-left:-6px;cursor:ew-resize;z-index:2}
+.md-hd::after{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:var(--text);box-shadow:0 0 0 1px #000}
+.md-parts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 2px;font-size:12.5px}
+.md-part{display:inline-flex;align-items:center;gap:6px}.md-part input{width:58px;font-family:var(--f-num)}
+.md-hint{margin:10px 0 4px}
+.md-scales{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:10px}
+.md-sc{display:flex;align-items:center;gap:8px;font-size:12.5px}.md-scn{min-width:74px}
+.md-pips{display:inline-flex;gap:3px}
+.md-pip{width:24px;height:24px;padding:0;border:1px solid var(--edge);background:var(--field);color:var(--muted);font:600 11px var(--f-num);cursor:pointer}
+.md-pip:hover{border-color:var(--c)}.md-pip[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#111}
+.md-lohi{color:var(--muted);min-width:90px}.md-hrs{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}.md-hrs input{width:62px;font-family:var(--f-num)}
+.md-noteadd{margin-top:10px}.md-notebox{margin-top:10px}.md-notebox .rich{min-height:60px}.md-notedel{margin-top:6px}
+.md-px .c.nt,.md-cal .c.nt{position:relative}.md-px .c.nt::after,.md-cal .c.nt::after{content:'';position:absolute;right:-1px;top:-1px;border-style:solid;border-width:0 6px 6px 0;border-color:transparent var(--text) transparent transparent}
+.md-cal .c.nt::after{border-width:0 9px 9px 0}
+.md-px .c{position:relative;color:#111;font-weight:600}
+.md-mbars{display:flex;flex-direction:column;gap:2px;width:100%}.md-mbars i{display:block;height:3px}
+.md-showseg{margin:0 0 8px}
+.md-colwrap{position:relative}.md-lines{position:absolute;left:0;top:8px;width:100%;height:150px;pointer-events:none}.md-lines svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.md-dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-shadow:0 0 0 2px #000a}
+.md-scards{margin:4px 0 6px}.md-scards .scard b{color:var(--c)}.md-scards small{font-size:.6em;opacity:.8}
+.md-tip{position:fixed;z-index:60;max-width:300px;min-width:180px;padding:9px 11px;background:var(--stone2);border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge-hi),0 6px 18px #0009;font-size:12.5px;pointer-events:none}
+.md-tip .mt-d{display:block;margin-bottom:6px}.md-tip .mt-bar{display:flex;height:10px;border:1px solid #0008;margin-bottom:4px}.md-tip .mt-bar i{display:block}
+.md-tip .mt-m small{color:var(--muted)}.md-tip .mt-s{display:flex;gap:12px;margin-top:5px;font-family:var(--f-num)}
+.md-tip .mt-n{margin-top:7px;padding-top:6px;border-top:1px solid var(--edge);white-space:pre-wrap;color:var(--text);display:-webkit-box;-webkit-line-clamp:10;-webkit-box-orient:vertical;overflow:hidden}.md-tip .mt-e{color:var(--muted)}
+.md-srow{grid-template-columns:34px 52px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto auto 28px}
+.md-pxwrap{overflow-x:auto}
+.md-px{display:grid;grid-template-columns:22px repeat(12,minmax(18px,1fr));gap:2px;max-width:460px}
+.md-px .h{font-size:10px;color:var(--muted);text-align:center;line-height:16px}.md-px .h.n{text-align:right;padding-right:3px}
+.md-px .c{height:16px;padding:0;border:1px solid var(--edge);background:var(--field);font-size:10px;line-height:1;display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.md-px .c.x{visibility:hidden}.md-px .c.fut{opacity:.35;cursor:default}
+.md-px .c.tod,.md-cal .c.tod{border-color:var(--text)}.md-px .c.sel,.md-cal .c.sel{outline:2px solid var(--soul);outline-offset:0;z-index:1}
+.md-px .c.drop-hi,.md-cal .c.drop-hi,.md-col.drop-hi,.md-box.drop-hi{outline:2px dashed var(--soul)}
+.md-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:640px}
+.md-cal .h{font-size:11px;color:var(--muted);text-align:center}
+.md-cal .c{min-height:52px;padding:3px 5px;border:1px solid var(--edge);background:var(--field);color:var(--text);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;cursor:pointer}
+.md-cal .c b{font:600 12px var(--f-num);text-shadow:0 1px 2px #000}.md-cal .c span{font-size:12px}.md-cal .c.fut{opacity:.4}
+.md-mnote{margin-top:10px;max-width:640px}.md-mnote textarea{width:100%;resize:vertical}
+.md-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--muted)}.md-legend span{display:inline-flex;align-items:center;gap:6px}
+.md-cols{display:flex;align-items:stretch;gap:3px;height:150px;margin-top:8px}
+.md-col{flex:1;min-width:0;display:flex;flex-direction:column-reverse;border:1px solid var(--edge);background:var(--field)}
+.md-col.none{opacity:.45}.md-col[data-act]{cursor:pointer}
+.md-col i{display:grid;place-items:center;overflow:hidden;font:600 10px var(--f-num);font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.md-lbls{display:flex;gap:3px;margin:3px 0 10px}.md-lbls span{flex:1;min-width:0;text-align:center;font-size:10px;color:var(--muted);overflow:hidden}
+.md-stack{display:flex;height:14px;border:1px solid var(--edge);margin-bottom:10px}
+.md-edit{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.md-erow{display:grid;grid-template-columns:34px auto 52px minmax(0,1fr) 28px 28px;gap:6px;align-items:center}
+.md-color{width:34px;height:30px;padding:0;border:1px solid var(--edge);background:none}.md-color:disabled{opacity:.3}
+.md-nocol{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px;white-space:nowrap}.md-emo{text-align:center}
 .hg-head,.hg-row{display:grid;grid-template-columns:minmax(160px,1fr) repeat(var(--cols),56px);align-items:center;gap:2px}
 .hg-head span{display:flex;flex-direction:column;align-items:center;font:600 13px var(--f-num);color:var(--muted)}
 .hg-head small{font:500 10.5px var(--f-ui);text-transform:uppercase}
@@ -1607,6 +1667,7 @@ function normalize(s){
   if(!Array.isArray(o.maps)) o.maps=[]; o.maps.forEach(m=>{ if(!Array.isArray(m.hexes)) m.hexes=[]; m.view ||= { x:0, y:0, z:1 }; if(!Array.isArray(m.routes)) m.routes=[]; if(!Array.isArray(m.marks)) m.marks=[]; m.inv ||= {}; });
   if(!Array.isArray(o.log)) o.log=[];
   if(!Array.isArray(o.habits)) o.habits=[]; o.habits.forEach(h=>{ h.log ||= {}; h.freq ||= { n:1, per:1 }; });
+  o.mood = normMood(s.mood);
   if(!o.tiles || typeof o.tiles!=='object') o.tiles={}; if(!o.ach || typeof o.ach!=='object') o.ach={}; if(!Array.isArray(o.stats.days)) o.stats.days=[];
   o.boards.forEach(b=>{ if(!Array.isArray(b.items)) b.items=[]; b.view ||= { x:0, y:0, z:1 }; });
   if(!o.ui.compact || typeof o.ui.compact!=='object') o.ui.compact={};
@@ -2814,8 +2875,195 @@ function habStreaks(h){ const done=Object.keys(h.log||{}).filter(d=>habDone(h,h.
   return out.map(x=>{ let len=0; for(let d=x.from; d<=x.to; d=addDays(d,1)) if(habDone(h,h.log[d])) len++; return { ...x, len }; }).filter(x=>x.len>0); }
 function ring(p, col, size=20){ const r=size/2-3, c=2*Math.PI*r; return `<svg class="hring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="color-mix(in srgb, ${col} 25%, transparent)" stroke-width="3"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`; }
 const habCol = h => QCOL[h.color] || h.color || '#8ab8ff';
+/* ================= mood (in Habits) ================= */
+let mdTipT=0, mdTipFor='';
+function mdTipHide(){ clearTimeout(mdTipT); mdTipFor=''; document.getElementById('mdTip')?.remove(); }
+function mdTipCard(d){ const x=state.mood.days[d], p=mdParts(d), cp=mdCp(p), mk=p.filter(q=>!cp.includes(q)), sc=mdScalesOn().filter(c=>x?.s?.[c.id]||x?.hr?.[c.id]), txt=x?.html?htmlToText(x.html).trim():'';
+  return `<b class="mt-d">${new Date(startOfIso(d)).toLocaleDateString('en-GB',{ weekday:'short', day:'numeric', month:'short', year:'numeric' })}</b>
+    ${cp.length?`<div class="mt-bar">${cp.map(q=>`<i style="width:${q.v}%;background:${MC(q.c).color}"></i>`).join('')}</div><div class="mt-m">${cp.map(q=>`${esc(MC(q.c).emoji)} ${esc(MC(q.c).name.split(',')[0])}${cp.length>1?` <small>${q.v}%</small>`:''}`).join(' · ')}${mk.length?' · '+mk.map(q=>esc(MC(q.c).emoji+' '+MC(q.c).name.split(',')[0])).join(' · '):''}</div>`:mk.length?`<div class="mt-m">${mk.map(q=>esc(MC(q.c).emoji+' '+MC(q.c).name.split(',')[0])).join(' · ')}</div>`:''}
+    ${sc.length?`<div class="mt-s">${sc.map(c=>`<span>${esc(c.emoji||c.name)} ${x.s?.[c.id]?`${x.s[c.id]}/5`:''}${x.hr?.[c.id]?`${x.s?.[c.id]?' · ':''}${x.hr[c.id]} h`:''}</span>`).join('')}</div>`:''}
+    ${txt?`<div class="mt-n">${esc(txt.length>700?txt.slice(0,700)+'…':txt)}</div>`:''}
+    ${!p.length&&!sc.length&&!txt?`<div class="mt-e">Nothing marked${d>today()?' yet':''}</div>`:''}`; }
+document.addEventListener('mouseover', e=>{ const c=e.target.closest?.('[data-mday]'); if(!c || c.classList.contains('md-box') || dragging){ if(mdTipFor && !e.target.closest?.('#mdTip')) mdTipHide(); return; }
+  const d=c.dataset.mday; if(d===mdTipFor) return; mdTipHide(); mdTipFor=d;
+  mdTipT=setTimeout(()=>{ if(mdTipFor!==d || !c.isConnected) return; const t=document.createElement('div'); t.id='mdTip'; t.className='md-tip'; t.innerHTML=mdTipCard(d); document.body.appendChild(t);
+    const r=c.getBoundingClientRect(), w=t.offsetWidth, h=t.offsetHeight; let x=r.right+8, y=r.top-4; if(x+w>innerWidth-8) x=Math.max(8,r.left-w-8); if(y+h>innerHeight-8) y=Math.max(8,innerHeight-h-8); t.style.left=x+'px'; t.style.top=y+'px'; }, 350); });
+addEventListener('scroll', mdTipHide, true); document.addEventListener('pointerdown', mdTipHide, true);
+document.addEventListener('pointerdown', e=>{ const hd=e.target.closest?.('.md-hd'); if(!hd || e.button!==0) return; const bar=hd.closest('[data-mbar]'), d=bar?.dataset.mbar, x=state.mood.days[d]; if(!x) return;
+  e.preventDefault(); const i=+hd.dataset.mhd, r=bar.getBoundingClientRect(), before=JSON.stringify(x.p), cp=mdCp(x.p); snap('mood share');
+  const segs=[...bar.querySelectorAll('.md-seg')], hds=[...bar.querySelectorAll('.md-hd')];
+  const move=ev=>{ const at=clamp((ev.clientX-r.left)/r.width)*100, lo=cp.slice(0,i).reduce((a,q)=>a+q.v,0), pair=cp[i].v+cp[i+1].v;
+    let a=Math.round(clamp(at-lo, 0, pair)); if(ev.shiftKey) a=Math.round(a/5)*5; cp[i].v=a; cp[i+1].v=pair-a;
+    segs.forEach((s,k)=>{ s.style.width=cp[k].v+'%'; s.textContent = cp[k].v>=9 ? `${cp[k].v}%` : ''; });
+    hds.forEach((h,k)=>{ h.style.left=cp.slice(0,k+1).reduce((m,q)=>m+q.v,0)+'%'; });
+    document.querySelectorAll('[data-mshare]').forEach((inp,k)=>{ inp.value=cp[k].v; }); };
+  const up=()=>{ removeEventListener('pointermove',move); removeEventListener('pointerup',up); if(JSON.stringify(x.p)===before) undoStack.pop(), updUndo(); commit(); };
+  addEventListener('pointermove',move); addEventListener('pointerup',up); });
+function moodChange(el){ const d=el.dataset;
+  if(d.mhr!==undefined){ const day=MUI().day, x=mdDayRec(day), v=Math.round((+String(el.value).replace(',','.')||0)*4)/4; if(v>0 && v<=24) x.hr[d.mhr]=v; else delete x.hr[d.mhr]; mdTidy(day); commit(); return true; }
+  if(d.mmnote!==undefined){ const v=el.value.trim(); if(v) state.mood.months[d.mmnote]=v.slice(0,2000); else delete state.mood.months[d.mmnote]; save(); return true; }
+  if(d.mscf!==undefined){ const c=MSC(d.id); if(!c) return true; const f=d.mscf;
+    if(f==='name'){ const v=el.value.trim(); if(v) c.name=v.slice(0,40); } else if(f==='emoji') c.emoji=firstGrapheme(el.value);
+    else if(f==='lo'||f==='hi') c[f]=el.value.trim().slice(0,40); else if(f==='color') c.color=el.value; else if(f==='hours'||f==='hidden') c[f]=el.checked;
+    commit(); moodCatsDlg(); return true; }
+  if(d.mshare!==undefined){ mdSetShare(MUI().day, +d.mshare, el.value); commit(); return true; }
+  if(d.mcf!==undefined){ const c=MC(d.id); if(!c) return true; const f=d.mcf;
+    if(f==='name'){ const v=el.value.trim(); if(v) c.name=v.slice(0,60); } else if(f==='emoji') c.emoji=firstGrapheme(el.value);
+    else if(f==='color') c.color=el.value; else if(f==='nocol'){ if(el.checked){ if(!c.emoji){ el.checked=false; toast('Give it an emoji first, so the day still shows it'); return true; } c.color=''; } else c.color=Object.values(QCOL)[state.mood.cats.indexOf(c)%Object.values(QCOL).length];
+      Object.values(state.mood.days).forEach(x=>{ if(x.p.some(q=>q.c===c.id)){ if(c.color){ const q=x.p.find(q=>q.c===c.id); q.v=mdCp(x.p).length>1?100/mdCp(x.p).length:100; } mdFix(x.p); } }); }
+    commit(); moodCatsDlg(); return true; }
+  return false; }
+// state.mood = { cats:[{ id, name, color ('' = emoji only), emoji }], days:{ 'YYYY-MM-DD': { p:[{ c, v }], note } }, months:{ 'YYYY-MM': note } }
+// a day can mix several moods; v are whole percents that add up to 100. Starts empty: only the categories are filled in.
+function moodDefaults(){ return { cats:[
+  { id:'angry', name:'Angry, frustrated, tense', color:'#d9443a', emoji:'😠' }, { id:'love', name:'Affectionate, loving, playful', color:'#ef72a9', emoji:'🥰' },
+  { id:'calm', name:'Calm, peaceful, relaxed', color:'#3e6fd8', emoji:'😌' }, { id:'creative', name:'Creative, curious, energetic', color:'#22a07a', emoji:'💡' },
+  { id:'joy', name:'Joyful, happy, hopeful', color:'#f0d03c', emoji:'😄' }, { id:'neutral', name:'Neutral, uneventful, content', color:'#c4893a', emoji:'😐' },
+  { id:'anxious', name:'Overwhelmed, anxious', color:'#9aa1aa', emoji:'😰' }, { id:'sad', name:'Sad, grieving, numb', color:'#34343c', emoji:'😢' },
+  { id:'tired', name:'Tired, lethargic, exhausted', color:'#7b52bd', emoji:'😴' }, { id:'present', name:'Present, focused, aligned', color:'', emoji:'🎯' },
+  { id:'wait', name:'Cautionary, stopping, waiting', color:'', emoji:'✋' } ], scales:mdDefScales(), days:{}, months:{} }; }
+// 1–5 scales next to the mood; a scale with hours also takes a number of hours (sleep)
+function mdDefScales(){ return [ { id:'energy', name:'Energy', emoji:'⚡', color:'#efd36a', lo:'drained', hi:'full of energy', hours:false, hidden:false },
+  { id:'sleep', name:'Sleep', emoji:'🌙', color:'#8ab8ff', lo:'poor', hi:'great', hours:true, hidden:false } ]; }
+function normMood(m){ const d=moodDefaults(); m = m && typeof m==='object' ? m : d;
+  if(!Array.isArray(m.cats)) m.cats=d.cats; if(!m.days || typeof m.days!=='object') m.days={}; if(!m.months || typeof m.months!=='object') m.months={};
+  m.cats.forEach(c=>{ c.id ||= uid(); c.name=String(c.name||'Mood'); c.color=typeof c.color==='string'?c.color:''; c.emoji=c.emoji||''; });
+  if(!Array.isArray(m.scales)) m.scales=mdDefScales(); m.scales.forEach(c=>{ c.id ||= uid(); c.name=String(c.name||'Scale'); c.emoji=c.emoji||''; c.color=c.color||'#8ab8ff'; c.lo=c.lo||''; c.hi=c.hi||''; c.hours=!!c.hours; c.hidden=!!c.hidden; });
+  Object.keys(m.days).forEach(k=>{ const x=m.days[k]; if(!x || typeof x!=='object' || !/^\d{4}-\d\d-\d\d$/.test(k)){ delete m.days[k]; return; } if(!Array.isArray(x.p)) x.p=[]; x.p=x.p.filter(q=>q && q.c);
+    if(x.note && !x.html) x.html=`<div>${esc(x.note)}</div>`; delete x.note; x.html=x.html||'';
+    x.s = x.s && typeof x.s==='object' ? x.s : {}; Object.keys(x.s).forEach(id=>{ const v=Math.round(+x.s[id]); if(v>=1 && v<=5) x.s[id]=v; else delete x.s[id]; });
+    x.hr = x.hr && typeof x.hr==='object' ? x.hr : {}; Object.keys(x.hr).forEach(id=>{ const v=+x.hr[id]; if(v>0 && v<=24) x.hr[id]=v; else delete x.hr[id]; });
+    if(mdEmpty(x)) delete m.days[k]; });
+  return m; }
+const MC = id => state.mood.cats.find(c=>c.id===id);
+const MUI = () => { const u = state.ui.mood ||= {}; u.day ||= today(); u.show ||= 'mood'; if(u.show!=='mood' && !MSC(u.show)) u.show='mood'; u.view ||= 'year'; u.r ||= 'month'; if(u.off==null) u.off=0; u.y ||= +today().slice(0,4); u.m ||= today().slice(0,7); return u; };
+const mdParts = d => (state.mood.days[d]?.p||[]).filter(x=>MC(x.c));
+const mdIsMark = c => !!c && !c.color;
+const mdCp = p => p.filter(x=>MC(x.c) && !mdIsMark(MC(x.c))); // the coloured parts, which share 100%
+const mdCol = c => c?.color || 'transparent';
+// whole percents that add up to 100, keeping the order
+function mdFix(all){ all.forEach(x=>{ if(mdIsMark(MC(x.c))) x.v=0; }); const p=mdCp(all); const t=p.reduce((a,x)=>a+Math.max(0,+x.v||0),0)||1; let left=100; p.forEach((x,i)=>{ x.v = i===p.length-1 ? left : Math.max(0,Math.round((+x.v||0)/t*100)); left-=x.v; }); if(p.length && p[p.length-1].v<0){ p[p.length-1].v=0; } return p; }
+function mdDayRec(d){ return state.mood.days[d] ||= { p:[], html:'', s:{}, hr:{} }; }
+function mdEmpty(x){ return !x.p.length && !x.html && !Object.keys(x.s||{}).length && !Object.keys(x.hr||{}).length; }
+function mdTidy(d){ const x=state.mood.days[d]; if(x && mdEmpty(x)) delete state.mood.days[d]; }
+const MSC = id => state.mood.scales.find(c=>c.id===id);
+const mdScalesOn = () => state.mood.scales.filter(c=>!c.hidden);
+// click: this mood for the day (again = clear); mix: add it to the day, or take it out
+function mdPick(d, cid, mix){ const x=mdDayRec(d), has=x.p.findIndex(q=>q.c===cid), cp=mdCp(x.p);
+  if(mdIsMark(MC(cid))){ if(has>=0) x.p.splice(has,1); else x.p.push({ c:cid, v:0 }); }
+  else if(!mix){ const marks=x.p.filter(q=>!cp.includes(q)); x.p = cp.length===1 && cp[0].c===cid ? marks : [{ c:cid, v:100 }, ...marks]; }
+  else if(has>=0){ x.p.splice(has,1); mdFix(x.p); }
+  else { const n=cp.length+1, share=Math.round(100/n); cp.forEach(q=>{ q.v=q.v*(100-share)/100; }); x.p.splice(cp.length?x.p.indexOf(cp[cp.length-1])+1:0, 0, { c:cid, v:share }); mdFix(x.p); }
+  mdTidy(d); }
+function mdSetShare(d, i, v){ const x=state.mood.days[d], cp=x?mdCp(x.p):[]; if(!cp[i] || cp.length<2) return; v=clamp(Math.round(+v||0),0,100);
+  const others=cp.filter((_,k)=>k!==i), ot=others.reduce((a,q)=>a+q.v,0); cp[i].v=v; others.forEach(q=>{ q.v = ot ? q.v/ot*(100-v) : (100-v)/others.length; }); mdFix(x.p); }
+// the colours of a day as a CSS background: one colour, or diagonal bands like on paper
+function mdBg(p){ const c=p.filter(x=>MC(x.c)?.color && x.v>0); if(!c.length) return ''; if(c.length===1) return MC(c[0].c).color;
+  const t=c.reduce((a,x)=>a+x.v,0); let at=0; return `linear-gradient(135deg,${c.map(x=>{ const a=at; at+=x.v/t*100; return `${MC(x.c).color} ${a.toFixed(1)}% ${at.toFixed(1)}%`; }).join(',')})`; }
+const mdMarks = p => p.filter(x=>MC(x.c) && !MC(x.c).color && MC(x.c).emoji).map(x=>MC(x.c).emoji).join('');
+const mdTip = d => { const p=mdParts(d), n=mdCp(p).length; return `${fmtDate(d)}${p.length?': '+p.map(q=>`${MC(q.c).name}${n>1&&!mdIsMark(MC(q.c))?' '+q.v+'%':''}`).join(', '):''}`; };
+function mdChip(c, d){ const on=mdParts(d).some(q=>q.c===c.id);
+  return `<button class="md-chip" draggable="true" data-drag="y:${c.id}" data-act="md-pick" data-id="${c.id}" aria-pressed="${on}" title="${esc(c.name)}: click for the day, Shift+click to mix it in, or drag it onto any day" style="--c:${mdCol(c)}"><i>${c.color?'':esc(c.emoji)}</i>${c.color&&c.emoji?esc(c.emoji)+' ':''}${esc(c.name.split(',')[0])}</button>`; }
+function moodTop(){
+  const u=MUI(), d=u.day, x=state.mood.days[d], p=mdCp(mdParts(d)), mk=mdParts(d).filter(q=>!p.includes(q)), isT=d===today();
+  return `<div class="plate"><h2>Mood</h2><span class="right"><button class="ib" data-act="md-day" data-id="-1" aria-label="Day before">${IC.left}</button><span class="dayname">${isT?'Today, ':''}${fmtDate(d)}</span><button class="ib" data-act="md-day" data-id="1" aria-label="Next day" ${d>=today()?'disabled':''}>${IC.right}</button>${isT?'':`<button class="btn sm" data-act="md-day" data-id="0">Today</button>`}<button class="btn sm" data-act="md-cats">Moods…</button></span></div>
+  <div class="md-box" data-mday="${d}">
+    <div class="md-pal">${state.mood.cats.map(c=>mdChip(c,d)).join('')}</div>
+    ${p.length?`<div class="md-bar" data-mbar="${d}">${p.map((q,i)=>`<span class="md-seg" style="width:${q.v}%;background:${MC(q.c).color||'var(--well)'}" title="${esc(MC(q.c).name)} ${q.v}%">${q.v>=9?`${MC(q.c).color?'':esc(MC(q.c).emoji)+' '}${q.v}%`:''}</span>`).join('')}${p.slice(0,-1).map((q,i)=>`<span class="md-hd" data-mhd="${i}" style="left:${p.slice(0,i+1).reduce((a,y)=>a+y.v,0)}%" title="Drag to change the shares"></span>`).join('')}${mk.length?`<span class="md-mk" title="${esc(mk.map(q=>MC(q.c).name).join(', '))}">${esc(mk.map(q=>MC(q.c).emoji).join(''))}</span>`:''}</div>
+      ${p.length>1?`<div class="md-parts">${p.map((q,i)=>`<label class="md-part"><i style="background:${MC(q.c).color||'transparent'}">${MC(q.c).color?'':esc(MC(q.c).emoji)}</i><span>${esc(MC(q.c).name.split(',')[0])}</span><input class="field" type="number" min="0" max="100" data-mshare="${i}" value="${q.v}" aria-label="Share of ${esc(MC(q.c).name)}">%<button type="button" class="ib" data-act="md-pick" data-id="${q.c}" data-sub="mix" aria-label="Take it out" title="Take it out">${IC.x}</button></label>`).join('')}</div>`:''}`
+    :`${mk.length?`<p class="hint md-hint">Marked ${esc(mk.map(q=>MC(q.c).emoji+' '+MC(q.c).name.split(',')[0]).join(', '))}. Add a colour mood too, if you like.</p>`:''}<p class="hint md-hint" ${mk.length?'hidden':''}>How was ${isT?'today':'this day'}? Click a mood. A mixed day: <kbd>Shift</kbd>+click or drag more moods onto it, then share it in percent. Moods without a colour (🎯, ✋) are marks on top and take no share.</p>`}
+    ${mdScalesOn().length?`<div class="md-scales">${mdScalesOn().map(c=>{ const v=x?.s?.[c.id]||0;
+      return `<div class="md-sc" style="--c:${c.color}"><span class="md-scn">${esc(c.emoji)} ${esc(c.name)}</span><span class="md-pips" role="group" aria-label="${esc(c.name)}">${[1,2,3,4,5].map(n=>`<button class="md-pip" data-act="md-sc" data-id="${c.id}" data-sub="${n}" aria-pressed="${n<=v}" title="${esc(c.name)} ${n}/5${n===1&&c.lo?' · '+esc(c.lo):n===5&&c.hi?' · '+esc(c.hi):''}${n===v?' (click again to clear)':''}">${n}</button>`).join('')}</span>
+        <small class="md-lohi">${v?`${v}/5${v===1&&c.lo?' · '+esc(c.lo):v===5&&c.hi?' · '+esc(c.hi):''}`:esc(c.lo&&c.hi?`${c.lo} … ${c.hi}`:'')}</small>
+        ${c.hours?`<label class="md-hrs"><input class="field" type="number" min="0" max="24" step="0.5" data-mhr="${c.id}" value="${x?.hr?.[c.id]??''}" placeholder="–" aria-label="${esc(c.name)} hours">h</label>`:''}</div>`; }).join('')}</div>`:''}
+    ${x?.html || u.noteOpen===d ? `<div class="md-notebox">${richBox('md:'+d, x?.html||'', 'A few words about the day…', 'md-rich')}<button class="btn sm md-notedel" data-act="md-note-del" title="Delete the note (Ctrl+Z brings it back)">${IC.trash}Delete note</button></div>`
+      : `<button class="btn sm md-noteadd" data-act="md-note-add">📝 Add note</button>`}
+  </div>`; }
+// a day cell's look in the calendars: the mood colours, or one scale as shades of its colour
+function mdCellStyle(d){ const u=MUI(), x=state.mood.days[d];
+  if(u.show==='mood'){ const p=mdParts(d); return p.length&&mdBg(p)?`background:${mdBg(p)}`:''; }
+  const v=x?.s?.[u.show], c=MSC(u.show); return v?`background:color-mix(in srgb, ${c.color} ${12+v*17}%, var(--field))`:''; }
+const mdHasNote = d => !!state.mood.days[d]?.html;
+function mdShowSeg(){ const u=MUI(), sc=mdScalesOn(); if(!sc.length) return '';
+  return `<div class="seg md-showseg" role="group" aria-label="Show"><button data-act="md-show" data-id="mood" aria-pressed="${u.show==='mood'}">Mood</button>${sc.map(c=>`<button data-act="md-show" data-id="${c.id}" aria-pressed="${u.show===c.id}" title="Show ${esc(c.name)} 1–5">${esc(c.emoji||c.name)}${c.emoji?' '+esc(c.name):''}</button>`).join('')}</div>`; }
+function mdPixels(){ const u=MUI(), y=u.y, td=today(), M='JFMAMJJASOND';
+  let h=`<span></span>${[...M].map((l,i)=>`<span class="h" title="${new Date(y,i,1).toLocaleDateString('en-GB',{ month:'long' })}">${l}</span>`).join('')}`;
+  for(let dd=1; dd<=31; dd++){ h+=`<span class="h n">${dd}</span>`; for(let mo=1; mo<=12; mo++){ const ym=`${y}-${pad(mo)}`, d=`${ym}-${pad(dd)}`;
+      if(dd>monthDays(ym)){ h+='<span class="c x"></span>'; continue; } const p=mdParts(d);
+      const sv=u.show!=='mood'?state.mood.days[d]?.s?.[u.show]:0;
+      h+=`<button class="c ${d===u.day?'sel':''} ${d===td?'tod':''} ${d>td?'fut':''} ${mdHasNote(d)?'nt':''}" data-mday="${d}" data-act="md-sel" data-id="${d}" style="${mdCellStyle(d)}" aria-label="${esc(mdTip(d))}">${u.show==='mood'?esc(mdMarks(p)):sv||''}</button>`; } }
+  return `<div class="md-pxwrap"><div class="md-px">${h}</div></div>`; }
+function mdMonth(){ const u=MUI(), m=u.m, td=today(), first=`${m}-01`, lead=(new Date(startOfIso(first)).getDay()-almWS()+7)%7, n=monthDays(m);
+  const wd=[...Array(7)].map((_,k)=>WD[(k+almWS())%7]);
+  let h=wd.map(w=>`<span class="h">${w}</span>`).join('')+'<span></span>'.repeat(lead);
+  for(let dd=1; dd<=n; dd++){ const d=`${m}-${pad(dd)}`, p=mdParts(d), x=state.mood.days[d], sc=mdScalesOn().filter(c=>x?.s?.[c.id]);
+    h+=`<button class="c ${d===u.day?'sel':''} ${d===td?'tod':''} ${d>td?'fut':''} ${mdHasNote(d)?'nt':''}" data-mday="${d}" data-act="md-sel" data-id="${d}" style="${mdCellStyle(d)}" aria-label="${esc(mdTip(d))}"><b>${dd}</b>
+      <span>${u.show==='mood'?p.map(q=>esc(MC(q.c).emoji||'')).join(''):x?.s?.[u.show]?`${x.s[u.show]}/5${x.hr?.[u.show]?` · ${x.hr[u.show]}h`:''}`:''}</span>
+      ${u.show==='mood'&&sc.length?`<span class="md-mbars">${sc.map(c=>`<i style="width:${x.s[c.id]*20}%;background:${c.color}"></i>`).join('')}</span>`:''}</button>`; }
+  return `<div class="md-cal">${h}</div>
+    <label class="tr-f md-mnote"><span class="lbl">End of ${new Date(startOfIso(first)).toLocaleDateString('en-GB',{ month:'long' })}: do you see any patterns?</span><textarea class="field" rows="2" data-mmnote="${m}" placeholder="What lifted the days, what drained them…">${esc(state.mood.months[m]||'')}</textarea></label>`; }
+function mdPeriod(){ const u=MUI(), r=u.r, off=u.off||0, td=today();
+  if(r==='week'){ const s0=addDays(mondayOf(td),7*off); return { r, from:s0, to:addDays(s0,6), label:`${fmtDate(s0)} – ${fmtDate(addDays(s0,6))}` }; }
+  if(r==='month'){ const t=new Date(startOfIso(td)); t.setDate(1); t.setMonth(t.getMonth()+off); const from=isoDay(t); t.setMonth(t.getMonth()+1); t.setDate(0); return { r, from, to:isoDay(t), label:new Date(startOfIso(from)).toLocaleDateString('en-GB',{ month:'long', year:'numeric' }) }; }
+  if(r==='year'){ const y=new Date().getFullYear()+off; return { r, from:`${y}-01-01`, to:`${y}-12-31`, label:String(y) }; }
+  const all=Object.keys(state.mood.days).sort(); return { r:'all', from:all[0]||td, to:td, label:'All time' }; }
+// share of each mood over some days: { cid: days }, counting a mixed day by its percents
+function mdShares(from, to){ const out={}, mk={}; let n=0; for(const [d,x] of Object.entries(state.mood.days)){ if(d<from || d>to) continue; x.p.forEach(q=>{ if(mdIsMark(MC(q.c))) mk[q.c]=(mk[q.c]||0)+1; }); const p=mdCp(x.p); if(!p.length) continue; n++; p.forEach(q=>{ out[q.c]=(out[q.c]||0)+q.v/100; }); } return { by:out, mk, n }; }
+function mdScaleAvg(from, to){ const out={}; mdScalesOn().forEach(c=>{ let n=0, t=0, hn=0, ht=0; for(const [d,x] of Object.entries(state.mood.days)){ if(d<from||d>to) continue; if(x.s?.[c.id]){ n++; t+=x.s[c.id]; } if(x.hr?.[c.id]){ hn++; ht+=x.hr[c.id]; } } out[c.id]={ n, avg:n?t/n:0, hn, havg:hn?ht/hn:0 }; }); return out; }
+function mdSummary(){ const u=MUI(), P=mdPeriod(), bs=buckets(P), S=mdShares(P.from,P.to), SA=mdScaleAvg(P.from,P.to), anyS=Object.values(SA).some(v=>v.n||v.hn), cats=state.mood.cats.filter(c=>S.by[c.id]).sort((a,b)=>S.by[b.id]-S.by[a.id]);
+  const days=daysBetween(P.from, P.to>today()?today():P.to)+1;
+  const col=b=>{ const X=mdShares(b.from,b.to); if(!X.n) return `<div class="md-col none" title="${esc(b.label)}: nothing marked" ${b.from===b.to?`data-act="md-sel" data-id="${b.from}" data-mday="${b.from}"`:''}></div>`;
+    return `<div class="md-col" ${b.from===b.to?`data-act="md-sel" data-id="${b.from}" data-mday="${b.from}"`:''} title="${esc(b.label)}${X.n>1?` (${X.n} days)`:''}: ${state.mood.cats.filter(c=>X.by[c.id]).map(c=>`${c.name.split(',')[0]} ${Math.round(X.by[c.id]/X.n*100)}%`).join(', ')}">${state.mood.cats.filter(c=>X.by[c.id]).map(c=>{ const pc=X.by[c.id]/X.n*100; return `<i style="height:${pc.toFixed(1)}%;background:${c.color||'var(--well)'}">${pc>=16&&bs.length<=16?Math.round(pc)+'%':''}</i>`; }).join('')}</div>`; };
+  return `<div class="plate"><h2>Mood over time</h2><span class="right"><div class="seg" role="group" aria-label="Range">${[['week','Week'],['month','Month'],['year','Year'],['all','All']].map(([k,l])=>`<button data-act="md-r" data-id="${k}" aria-pressed="${P.r===k}">${l}</button>`).join('')}</div>
+    ${P.r!=='all'?`<button class="ib" data-act="md-off" data-id="-1" aria-label="Earlier">${IC.left}</button><span class="dayname">${esc(P.label)}</span><button class="ib" data-act="md-off" data-id="1" aria-label="Later" ${(u.off||0)>=0?'disabled':''}>${IC.right}</button>`:`<span class="dayname">${P.label}</span>`}</span></div>
+    ${anyS?`<div class="scards md-scards">${mdScalesOn().filter(c=>SA[c.id].n||SA[c.id].hn).map(c=>`<div class="scard" style="--c:${c.color}"><b>${SA[c.id].n?SA[c.id].avg.toFixed(1)+'<small>/5</small>':'—'}${SA[c.id].hn?` · ${(Math.round(SA[c.id].havg*10)/10).toLocaleString('en-GB')}<small> h</small>`:''}</b><span>${esc(c.emoji)} ${esc(c.name)}, average of ${SA[c.id].n||SA[c.id].hn} day${(SA[c.id].n||SA[c.id].hn)>1?'s':''}</span></div>`).join('')}</div>`:''}
+    ${S.n||anyS?`<div class="md-colwrap"><div class="md-cols">${bs.map(col).join('')}</div>${mdLines(bs)}</div><div class="md-lbls">${bs.map((b,i)=>`<span>${bs.length<=16||i%Math.ceil(bs.length/16)===0?esc(b.label):''}</span>`).join('')}</div>
+      ${S.n?`<div class="md-stack">${cats.map(c=>`<i style="width:${(S.by[c.id]/S.n*100).toFixed(2)}%;background:${c.color||'var(--well)'}" title="${esc(c.name)} ${Math.round(S.by[c.id]/S.n*100)}%"></i>`).join('')}</div>
+      <div class="sxproj">${cats.map(c=>`<div class="sx-row"><div class="sx-head" style="cursor:default"><span class="sx-name"><i style="background:${c.color||'transparent'}"></i>${c.emoji?esc(c.emoji)+' ':''}${esc(c.name)}</span><span class="sx-bar"><span style="width:${(S.by[c.id]/S.by[cats[0].id]*100).toFixed(1)}%;background:${c.color||'var(--muted)'}"></span></span><b>${(Math.round(S.by[c.id]*10)/10).toLocaleString('en-GB')} d</b><small>${Math.round(S.by[c.id]/S.n*100)}%</small></div></div>`).join('')}</div>
+      ${Object.keys(S.mk).length?`<div class="md-marks">${state.mood.cats.filter(c=>S.mk[c.id]).map(c=>`<span title="${esc(c.name)}">${esc(c.emoji)} ${esc(c.name.split(',')[0])} <b>${S.mk[c.id]}</b> day${S.mk[c.id]>1?'s':''}</span>`).join('')}</div>`:''}
+      <p class="hint">${S.n} of ${Math.max(S.n,days)} days have a colour. A mixed day counts by its percents.${anyS?' Lines: average of each scale (top = 5).':''}</p>`:''}`
+    :`<div class="empty"><b>No moods marked ${P.r==='all'?'yet':'in this period'}</b>Click a mood above for today, or pick a day in the calendar.</div>`}`; }
+// one line per scale over the columns, 1 at the bottom and 5 at the top
+function mdLines(bs){ const sc=mdScalesOn(); let out='', dots='';
+  sc.forEach(c=>{ const pts=[]; bs.forEach((b,i)=>{ const a=mdScaleAvg(b.from,b.to)[c.id]; if(a?.n) pts.push([(i+0.5)/bs.length*100, 100-(a.avg-1)/4*92-4, a.avg]); });
+    if(!pts.length) return; if(pts.length>1) out+=`<polyline points="${pts.map(q=>`${(q[0]*bs.length/100).toFixed(2)},${q[1].toFixed(1)}`).join(' ')}" fill="none" stroke="${c.color}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+    if(bs.length<=40) dots+=pts.map(q=>`<i class="md-dot" style="left:${q[0].toFixed(2)}%;top:${q[1].toFixed(1)}%;background:${c.color}"></i>`).join(''); });
+  return out||dots?`<div class="md-lines">${out?`<svg viewBox="0 0 ${bs.length} 100" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`:''}${dots}</div>`:''; }
+function moodHistory(){ const u=MUI();
+  return `<div class="plate"><h2>Mood calendar</h2><span class="right"><div class="seg" role="group" aria-label="View"><button data-act="md-view" data-id="year" aria-pressed="${u.view==='year'}">Year in pixels</button><button data-act="md-view" data-id="month" aria-pressed="${u.view==='month'}">Month</button></div>
+    ${u.view==='year'?`<button class="ib" data-act="md-y" data-id="-1" aria-label="Year before">${IC.left}</button><span class="dayname">${u.y}</span><button class="ib" data-act="md-y" data-id="1" aria-label="Next year" ${u.y>=+today().slice(0,4)?'disabled':''}>${IC.right}</button>`
+      :`<button class="ib" data-act="md-m" data-id="-1" aria-label="Month before">${IC.left}</button><span class="dayname">${new Date(startOfIso(u.m+'-01')).toLocaleDateString('en-GB',{ month:'long', year:'numeric' })}</span><button class="ib" data-act="md-m" data-id="1" aria-label="Next month">${IC.right}</button>`}</span></div>
+    ${mdShowSeg()}${u.view==='year'?mdPixels():mdMonth()}
+    <p class="tip">Point at a day to see it, click it to mark it above. Drag a mood from above onto any day to add it to that day.${u.show!=='mood'?` Brighter = higher ${esc(MSC(u.show).name.toLowerCase())}.`:''}</p>
+    <div class="md-legend">${state.mood.cats.map(c=>`<span><i style="background:${c.color||'transparent'}">${c.color?'':esc(c.emoji)}</i>${c.color&&c.emoji?esc(c.emoji)+' ':''}${esc(c.name)}</span>`).join('')}</div>`; }
+function moodCatsDlg(){ const cs=state.mood.cats;
+  $('#dlg').dataset.mode='mood';
+  $('#dlgBody').innerHTML=`<h2>Moods</h2><p class="hint" style="margin-top:6px">Each mood has a colour, an emoji, or both. A mood without a colour (like “Present” or “Waiting”) shows as its emoji on top of the day’s colours. The emojis are also in the emoji picker (<kbd>Ctrl</kbd>+<kbd>;</kbd>) under 🎭, to put into any text.</p>
+    <div class="md-edit">${cs.map((c,i)=>`<div class="md-erow" data-mcid="${c.id}">
+      <input type="color" class="md-color" data-mcf="color" data-id="${c.id}" value="${c.color||'#888888'}" ${c.color?'':'disabled'} aria-label="Colour" title="Colour">
+      <label class="md-nocol" title="No colour: only the emoji"><input type="checkbox" data-mcf="nocol" data-id="${c.id}" ${c.color?'':'checked'}> no colour</label>
+      <input data-emo class="field md-emo" data-mcf="emoji" data-id="${c.id}" value="${esc(c.emoji||'')}" placeholder="🙂" aria-label="Emoji">
+      <input class="field" data-mcf="name" data-id="${c.id}" value="${esc(c.name)}" aria-label="Name">
+      <button class="ib" data-act="md-cat-up" data-id="${c.id}" ${i?'':'disabled'} aria-label="Move up" title="Move up">${IC.up||'↑'}</button>
+      <button class="ib" data-act="md-cat-del" data-id="${c.id}" aria-label="Delete" title="Delete (days keep it until you undo… or forget)">${IC.trash}</button></div>`).join('')}</div>
+    <form class="inline" data-form="md-cat-add" style="margin-top:10px"><input class="field" name="n" placeholder="New mood, e.g. Grateful" autocomplete="off" required><button class="btn sm">${IC.plus}Add</button></form>
+    <h3 class="dh" style="margin-top:18px">Scales 1–5</h3><p class="hint" style="margin-top:4px">Rated each day next to the mood. “Hours” adds a field for a number of hours, like for sleep.</p>
+    <div class="md-edit">${state.mood.scales.map(c=>`<div class="md-erow md-srow">
+      <input type="color" class="md-color" data-mscf="color" data-id="${c.id}" value="${c.color}" aria-label="Colour" title="Colour">
+      <input data-emo class="field md-emo" data-mscf="emoji" data-id="${c.id}" value="${esc(c.emoji||'')}" placeholder="⚡" aria-label="Emoji">
+      <input class="field" data-mscf="name" data-id="${c.id}" value="${esc(c.name)}" aria-label="Name">
+      <input class="field" data-mscf="lo" data-id="${c.id}" value="${esc(c.lo)}" placeholder="1 means…" aria-label="What 1 means">
+      <input class="field" data-mscf="hi" data-id="${c.id}" value="${esc(c.hi)}" placeholder="5 means…" aria-label="What 5 means">
+      <label class="md-nocol"><input type="checkbox" data-mscf="hours" data-id="${c.id}" ${c.hours?'checked':''}> hours</label>
+      <label class="md-nocol" title="Hide it from the day box and views; the numbers stay"><input type="checkbox" data-mscf="hidden" data-id="${c.id}" ${c.hidden?'checked':''}> hide</label>
+      <button class="ib" data-act="md-sc-del" data-id="${c.id}" aria-label="Delete" title="Delete">${IC.trash}</button></div>`).join('')}</div>
+    <form class="inline" data-form="md-sc-add" style="margin-top:10px"><input class="field" name="n" placeholder="New scale, e.g. Stress" autocomplete="off" required><button class="btn sm">${IC.plus}Add</button></form>
+    <div class="dlg-foot"><span class="sum"></span><button type="button" class="btn soul" data-act="dlg-close">Done</button></div>`;
+  if(!$('#dlg').open) $('#dlg').showModal(); }
 function viewHabits(){
   if(state.ui.habitOpen && HAB(state.ui.habitOpen)) return habitDetail(HAB(state.ui.habitOpen));
+  return `<div class="mood-top">${moodTop()}</div>${habitsList()}<div class="mood-hist"><div>${moodHistory()}</div><div>${mdSummary()}</div></div>`; }
+function habitsList(){
   const days=[...Array(7)].map((_,k)=>addDays(today(),k-6)), hs=state.habits.filter(h=>!h.archived);
   return `<div class="plate"><h2>Habits</h2><span class="right"><button class="btn sm soul" data-act="hab-new">${IC.plus}Habit</button></span></div>
   ${hs.length?`<div class="hgrid" style="--cols:${days.length}">
@@ -3306,6 +3554,26 @@ const A_ = {
     state.pcats=state.pcats.filter(x=>x.id!==id); state.projects.forEach(p=>{ if(p.pcat===id) p.pcat=''; }); if(state.ui.statCat===id) state.ui.statCat='';
     commit(); openPcats(); toast(`Category “${c.name}” removed${n?`, ${n} project${n>1?'s are':' is'} now without a category`:''}. Ctrl+Z brings it back`, true); },
   'hab-new': ()=> habitEditor(null),
+  'md-pick': (el,id,sub,e)=>{ const u=MUI(); if(!MC(id)) return; mdPick(u.day, id, sub==='mix' || !!(e&&(e.shiftKey||e.ctrlKey))); commit(); },
+  'md-sel': (el,d)=>{ const u=MUI(); u.day=d; u.noteOpen=''; mdTipHide(); commit(); document.querySelector('.mood-top')?.scrollIntoView({ block:'nearest', behavior:'smooth' }); },
+  'md-day': (el,n)=>{ const u=MUI(); u.noteOpen=''; u.day = +n===0 ? today() : addDays(u.day, +n); if(u.day>today()) u.day=today(); commit(); },
+  'md-view': (el,v)=>{ MUI().view=v; commit(); },
+  'md-y': (el,n)=>{ const u=MUI(); u.y=Math.min(+today().slice(0,4), u.y+ +n); commit(); },
+  'md-m': (el,n)=>{ const u=MUI(); u.m=almAddMonths(u.m+'-01', +n).slice(0,7); commit(); },
+  'md-r': (el,r)=>{ const u=MUI(); u.r=r; u.off=0; commit(); },
+  'md-off': (el,n)=>{ const u=MUI(); u.off=Math.min(0,(u.off||0)+ +n); commit(); },
+  'md-cats': ()=> moodCatsDlg(),
+  'md-sc': (el,id,n)=>{ const u=MUI(), x=mdDayRec(u.day); n=+n; if(x.s[id]===n) delete x.s[id]; else x.s[id]=n; mdTidy(u.day); commit(); },
+  'md-note-add': ()=>{ const u=MUI(); u.noteOpen=u.day; renderAll(); setTimeout(()=>document.querySelector(`[data-rich="md:${u.day}"]`)?.focus(),0); },
+  'md-note-del': ()=>{ const u=MUI(), x=state.mood.days[u.day]; u.noteOpen=''; if(x){ x.html=''; mdTidy(u.day); } commit(); toast('Note deleted. Ctrl+Z brings it back'); },
+  'md-show': (el,v)=>{ MUI().show=v; commit(); },
+  'md-sc-del': (el,id)=>{ const c=MSC(id); if(!c) return; const used=Object.values(state.mood.days).filter(x=>x.s?.[id]||x.hr?.[id]).length;
+    if(used && !arm(el, `Used on ${used} day${used>1?'s':''}. Delete?`)) return; state.mood.scales=state.mood.scales.filter(x=>x!==c);
+    Object.entries(state.mood.days).forEach(([d,x])=>{ delete x.s?.[id]; delete x.hr?.[id]; mdTidy(d); }); if(MUI().show===id) MUI().show='mood'; commit(); moodCatsDlg(); toast(`“${c.name}” deleted. Ctrl+Z brings it back`); },
+  'md-cat-up': (el,id)=>{ const cs=state.mood.cats, i=cs.findIndex(c=>c.id===id); if(i>0){ [cs[i-1],cs[i]]=[cs[i],cs[i-1]]; } commit(); moodCatsDlg(); },
+  'md-cat-del': (el,id)=>{ const c=MC(id); if(!c) return; const used=Object.values(state.mood.days).filter(x=>x.p.some(q=>q.c===id)).length;
+    if(used && !arm(el, `Used on ${used} day${used>1?'s':''}. Delete?`)) return;
+    state.mood.cats=state.mood.cats.filter(x=>x!==c); Object.entries(state.mood.days).forEach(([d,x])=>{ const n=x.p.length; x.p=x.p.filter(q=>q.c!==id); if(x.p.length!==n) mdFix(x.p); mdTidy(d); }); commit(); moodCatsDlg(); toast(`“${c.name}” deleted. Ctrl+Z brings it back`); },
   'hab-edit': (el,id)=> habitEditor(HAB(id)),
   'hab-open': (el,id)=>{ state.ui.habitOpen=id; commit(); },
   'hab-back': ()=>{ state.ui.habitOpen=null; commit(); },
@@ -3442,6 +3710,10 @@ const A_ = {
 
 const newQuest = (pid, parentId, title, est) => ({ id:uid(), projectId:pid, parentId, title, est:est||null, jira:'', note:'', done:false, frozen:false, days:{}, order:nextOrder(), createdAt:now() });
 const FORMS = {
+  'md-sc-add': f=>{ const n=(f.elements.n.value||'').trim().slice(0,40); if(!n) return; const used=new Set(state.mood.scales.map(c=>c.color));
+    const color=Object.values(QCOL).find(k=>!used.has(k))||'#8ab8ff'; state.mood.scales.push({ id:uid(), name:n, emoji:'', color, lo:'', hi:'', hours:false, hidden:false }); commit(); moodCatsDlg(); setTimeout(()=>document.querySelector('.md-srow:last-child .md-emo')?.focus(),0); },
+  'md-cat-add': f=>{ const n=(f.elements.n.value||'').trim().slice(0,60); if(!n) return; const used=new Set(state.mood.cats.map(c=>c.color));
+    const color=Object.values(QCOL).find(k=>!used.has(k))||'#8ab8ff'; state.mood.cats.push({ id:uid(), name:n, color, emoji:'' }); commit(); moodCatsDlg(); setTimeout(()=>document.querySelector('.md-erow:last-child .md-emo')?.focus(),0); },
   'pcat-add': f=>{ const name=(f.elements.n.value||'').trim(); if(!name){ f.elements.n.focus(); return; }
     if(state.pcats.some(c=>c.name.toLowerCase()===name.toLowerCase())){ toast('There is a category with that name already'); return; }
     const used=new Set(state.pcats.map(c=>c.color)), color=Object.keys(QCOL).find(k=>!used.has(k))||'bone';
@@ -3534,6 +3806,7 @@ function onChange(e){
   if(plkChange(el)) return;
   if(nrefChange(el)) return;
   if(trChange(el)) return;
+  if(moodChange(el)) return;
   if(d.pcatf!==undefined){ const c=PCAT(d.id); if(!c) return; const v=el.value.trim();
     if(d.pcatf==='name'){ if(v) c.name=v.slice(0,40); else el.value=c.name; } else c.emoji=firstGrapheme(v)||''; commit(); return; }
   if(d.passign!==undefined){ const i=+d.passign; A.assign[i]=el.value; A.active=i; renderHarvest(); return; }
@@ -3650,6 +3923,7 @@ function richChanged(ed){
   else if(key.startsWith('quest:')){ const q=Q(key.slice(6)); if(!q) return; q.note=h; }
   else if(key.startsWith('tx:')){ const x=TX(key.slice(3)); if(!x) return; x.html=h; }
   else if(key.startsWith('ev:')){ const x=AEV(key.slice(3)); if(!x) return; x.html=h; }
+  else if(key.startsWith('md:')){ const d=key.slice(3); const x=mdDayRec(d); x.html=hasRich(h)?h:''; mdTidy(d); }
   save();
 }
 // Chrome drops the caret at the start of the line after list commands, so we put it back where it was
@@ -3876,6 +4150,7 @@ function dropTarget(node){
     } else { const bd=node.closest('#boardDrop'); if(bd && q.frozen && !P(q.projectId)?.frozen) return { el:bd, type:'thaw' }; }
   }
   if(kind==='z'){ const row=node.closest('.slot[data-sid]'); return row && row.dataset.sid!==id ? { el:row, type:'zsort', id:row.dataset.sid } : null; }
+  if(kind==='y'){ const c=node.closest('[data-mday]'); return c && c.dataset.mday<=today() ? { el:c, type:'mday', id:c.dataset.mday } : null; }
   if(kind==='h'){ const row=node.closest('.hg-row[data-hid]'); return row && row.dataset.hid!==id ? { el:row, type:'hsort', id:row.dataset.hid } : null; }
   if(kind==='s'){ const card=node.closest('.step[data-sid]'), g=state.goals.find(x=>x.items.some(i=>i.id===id)); return card && g && card.dataset.gid===g.id && card.dataset.sid!==id ? { el:card, type:'step', id:card.dataset.sid, gid:g.id } : null; }
   if(kind==='l'){ const pn=node.closest('#ritual,#harvest'); return pn && pn.id!==id ? { el:pn, type:'panel', id:pn.id } : null; }
@@ -3893,11 +4168,11 @@ const clearHi = () => document.querySelectorAll('.drop-hi,.drop-before,.drop-aft
 document.addEventListener('dragstart', e=>{
   const el=e.target.closest?.('[data-drag]'); if(!el) return;
   const [kind,id]=el.dataset.drag.split(':'); dragging={kind,id};
-  e.dataTransfer.effectAllowed='copyMove'; e.dataTransfer.setData('text/plain', kind==='q'?Q(id)?.title||'':kind==='p'?P(id)?.name||'':kind==='n'||kind==='t'||kind==='d'||kind==='l'||kind==='s'||kind==='h'||kind==='z'?'':'time'); if(kind==='n'){ const card=el.closest('.note'); try{ e.dataTransfer.setDragImage(card,20,20); }catch{} }
+  e.dataTransfer.effectAllowed='copyMove'; e.dataTransfer.setData('text/plain', kind==='q'?Q(id)?.title||'':kind==='p'?P(id)?.name||'':kind==='n'||kind==='t'||kind==='d'||kind==='l'||kind==='s'||kind==='h'||kind==='z'||kind==='y'?'':'time'); if(kind==='n'){ const card=el.closest('.note'); try{ e.dataTransfer.setDragImage(card,20,20); }catch{} }
   el.closest('.q,.chunk,.frozen,.project,.note,.deck')?.classList.add('dragging');
   document.body.classList.add('is-dragging', 'drag-'+kind);
 });
-document.addEventListener('dragend', ()=>{ dragging=null; clearHi(); document.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging')); document.body.classList.remove('is-dragging','drag-c','drag-q','drag-p','drag-n','drag-t','drag-d','drag-l','drag-s','drag-h','drag-z','drag-e','drag-k','drag-w'); });
+document.addEventListener('dragend', ()=>{ dragging=null; clearHi(); document.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging')); document.body.classList.remove('is-dragging','drag-c','drag-q','drag-p','drag-n','drag-t','drag-d','drag-l','drag-s','drag-h','drag-z','drag-y','drag-e','drag-k','drag-w'); });
 document.addEventListener('dragover', e=>{ const t=dropTarget(e.target); clearHi(); if(t){ e.preventDefault(); e.dataTransfer.dropEffect = t.type==='give'||t.type==='strip'||t.type==='chunk' ? 'copy' : 'move'; if(t.type==='note'||t.type==='tab'){ const r=t.el.getBoundingClientRect(); t.el.classList.add(e.clientX<r.left+r.width/2?'drop-before':'drop-after'); }
   else if(t.type==='deck'||t.type==='step'||t.type==='qsort'||t.type==='hsort'||t.type==='psort'||t.type==='zsort'){ const r=t.el.getBoundingClientRect(); t.el.classList.add(e.clientY<r.top+r.height/2?'drop-above':'drop-below'); } else t.el.classList.add('drop-hi'); }
   else if(!dragging && e.dataTransfer?.types?.includes('Files') && e.target.closest?.('.rich')) e.preventDefault(); });
@@ -3918,6 +4193,7 @@ function onDrop(e){
   else if(t.type==='tab'){ const r=t.el.getBoundingClientRect(), o=tabOrder(true).filter(k=>k!==id); o.splice(o.indexOf(t.id)+(e.clientX<r.left+r.width/2?0:1),0,id); state.ui.tabOrder=o; commit(); }
   else if(t.type==='psort'){ const r=t.el.getBoundingClientRect(), before=e.clientY<r.top+r.height/2, ps=state.projects, pp=P(id); snap(); ps.splice(ps.indexOf(pp),1); ps.splice(ps.indexOf(P(t.id))+(before?0:1),0,pp); commit(); }
   else if(t.type==='zsort'){ const r=t.el.getBoundingClientRect(), before=e.clientY<r.top+r.height/2, sl=FM().slots, a=sl.find(x=>x.id===id); sl.splice(sl.indexOf(a),1); sl.splice(sl.findIndex(x=>x.id===t.id)+(before?0:1),0,a); commit(); }
+  else if(t.type==='mday'){ const x=state.mood.days[t.id]; if(!x?.p.some(q=>q.c===id)) mdPick(t.id, id, !!x?.p.length); MUI().day=t.id; commit(); }
   else if(t.type==='hsort'){ const r=t.el.getBoundingClientRect(), before=e.clientY<r.top+r.height/2, hs=state.habits, hh=HAB(id); hs.splice(hs.indexOf(hh),1); hs.splice(hs.indexOf(HAB(t.id))+(before?0:1),0,hh); commit(); }
   else if(t.type==='qsort'){ const r=t.el.getBoundingClientRect(), before=e.clientY<r.top+r.height/2, q=Q(id), tg=Q(t.id); snap();
     if(!q.parentId && tg.projectId!==q.projectId){ moveQuestToProject(q, tg.projectId); }
@@ -6454,7 +6730,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.16.1';
+const APP_VER='2.17.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -6813,15 +7089,17 @@ function emoPlace(anchor){ const el=EP?.el; if(!el) return; const r=anchor.getBo
   el.style.left=x+'px'; el.style.top=y+'px'; }
 function emoRender(){ const rec=state.ui.emoRecent||[];
   EP.el.innerHTML=`<div class="ep-head"><input class="field ep-q" type="search" placeholder="Search: cat, heart, coffee…" value="${esc(EP.q)}" aria-label="Search emoji" autocomplete="off"><button class="ib" data-ep-close aria-label="Close">${IC.x}</button></div>
-    <div class="ep-tabs" role="tablist">${rec.length?`<button data-ep-cat="recent" aria-pressed="${EP.cat==='recent'}" title="Recently used">🕘</button>`:''}${EMOJI_CATS.map(([c])=>`<button data-ep-cat="${c}" aria-pressed="${EP.cat===c}" title="${c}">${EMO_ICONS[c]}</button>`).join('')}</div>
+    <div class="ep-tabs" role="tablist">${rec.length?`<button data-ep-cat="recent" aria-pressed="${EP.cat==='recent'}" title="Recently used">🕘</button>`:''}${state.mood?.cats.some(c=>c.emoji)?`<button data-ep-cat="mood" aria-pressed="${EP.cat==='mood'}" title="Your moods">🎭</button>`:''}${EMOJI_CATS.map(([c])=>`<button data-ep-cat="${c}" aria-pressed="${EP.cat===c}" title="${c}">${EMO_ICONS[c]}</button>`).join('')}</div>
     <div class="ep-grid"></div><div class="ep-foot"></div>`; emoGrid(); }
 function emoGrid(){ const g=EP.el.querySelector('.ep-grid'), foot=EP.el.querySelector('.ep-foot'), q=EP.q.trim().toLowerCase();
   let list;
-  if(q){ const words=q.split(/\s+/); list=emoList().filter(x=>words.every(w=>x.k.includes(w))).sort((a,b)=>(b.n.startsWith(q)?1:0)-(a.n.startsWith(q)?1:0)); }
+  if(q){ const words=q.split(/\s+/); list=emoList().filter(x=>words.every(w=>x.k.includes(w))).sort((a,b)=>(b.n.startsWith(q)?1:0)-(a.n.startsWith(q)?1:0));
+    const mine=(state.mood?.cats||[]).filter(c=>c.emoji && words.every(w=>c.name.toLowerCase().includes(w))).map(c=>({ e:c.emoji, n:c.name })); if(mine.length) list=[...mine, ...list.filter(x=>!mine.some(m=>m.e===x.e))]; }
   else if(EP.cat==='recent'){ const all=emoList(); list=(state.ui.emoRecent||[]).map(e=>all.find(x=>x.e===e)||{ e, n:'' }); }
+  else if(EP.cat==='mood'){ list=state.mood.cats.filter(c=>c.emoji).map(c=>({ e:c.emoji, n:c.name })); }
   else list=emoList().filter(x=>x.c===EP.cat);
   g.innerHTML = list.length ? list.slice(0,400).map(x=>`<button data-e="${x.e}" title="${esc(x.n)}" aria-label="${esc(x.n)}">${x.e}</button>`).join('') : `<p class="sub">Nothing called “${esc(EP.q)}”. Try an English word: smile, dog, star…</p>`;
-  foot.textContent = q ? `${list.length} found` : EP.cat==='recent' ? 'Recently used' : EP.cat; }
+  foot.textContent = q ? `${list.length} found` : EP.cat==='recent' ? 'Recently used' : EP.cat==='mood' ? 'Your moods (Habits › Moods…)' : EP.cat; }
 function emoPick(e, keep){ if(!EP) return; const { target, mode }=EP; const rec=(state.ui.emoRecent ||= []); const i=rec.indexOf(e); if(i>=0) rec.splice(i,1); rec.unshift(e); rec.length=Math.min(rec.length,32); save();
   if(!target.isConnected){ emoClose(); return; }
   if(mode==='field'){ target.value=e; target.dispatchEvent(new Event('input',{ bubbles:true })); target.dispatchEvent(new Event('change',{ bubbles:true })); emoClose(); return; }
