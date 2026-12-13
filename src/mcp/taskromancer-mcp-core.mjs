@@ -18,7 +18,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-export const VERSION = '2.1.0';
+export const VERSION = '2.2.0';
 const argData = (() => { const i = process.argv.indexOf('--data'); return i > 0 ? process.argv[i + 1] : null; })();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = argData || process.env.TASKROMANCER_DATA ||
@@ -206,9 +206,15 @@ function randomizer(s, a) {
   const r = s.rnd, deckOf = id => r.decks.find(d => d.id === id);
   const slotName = sl => sl.label || (sl.kind === 'img' ? 'Images' : sl.kind === 'emo' ? (sl.cat || 'Emoji') : deckOf(sl.deck)?.name || '(missing deck)');
   return { current_formula: r.formulas.find(f => f.id === r.curFormula)?.name || null,
+    settings: { fresh_draws: r.fresh !== false, more_often_never: r.weights !== false, no_shared_words: r.noOverlap !== false },
+    syntax: 'Inside a deck item, {Deck name} is replaced by a random item of that deck (nested up to 6 levels) and (a|b|c) by one of the choices.',
     formulas: r.formulas.map(f => ({ id: f.id, formula: f.name, emoji: f.emoji, template: f.template || undefined, slots: f.slots.map(sl => ({ slot: slotName(sl), kind: sl.kind, deck: sl.kind === 'deck' ? deckOf(sl.deck)?.name : undefined, amount: sl.amount ?? 1 })),
       last_result: f.id === r.curFormula ? f.slots.map(sl => ({ slot: slotName(sl), picked: (r.results?.[sl.id] || []).map(t => t.t) })) : undefined })),
     decks: r.decks.filter(d => !a.deck || d.name.toLowerCase().includes(String(a.deck).toLowerCase()) || d.id === a.deck).map(d => ({ id: d.id, deck: d.name, size: d.items.length, from_file: d.path || undefined,
+      one_per_line: d.lines ? true : undefined,
+      more_often: Object.keys(d.w || {}).filter(k => d.w[k] > 1).length ? Object.keys(d.w).filter(k => d.w[k] > 1) : undefined,
+      never: Object.keys(d.w || {}).filter(k => d.w[k] === 0).length ? Object.keys(d.w).filter(k => d.w[k] === 0) : undefined,
+      uses_decks: (() => { const u = new Set(); d.items.forEach(t => { for (const m of String(t).matchAll(/\{([^{}]+)\}/g)) u.add(m[1].trim()); }); return u.size ? [...u] : undefined; })(),
       items: a.deck || a.with_items ? d.items : d.items.slice(0, 12).concat(d.items.length > 12 ? [`… ${d.items.length - 12} more (pass deck to see all)`] : []) })) };
 }
 function timerStatus(s) {
@@ -254,7 +260,7 @@ export const TOOLS = [
   { name: 'list_events', description: 'Calendar (Almanac) events in a period, repeating ones expanded into dates. Default: the next 30 days.',
     inputSchema: { type: 'object', properties: { from: str('YYYY-MM-DD or today, this_week, next… (as in time_summary). Default today.'), to: str('End day YYYY-MM-DD; default 30 days after from.'), query: str('Words in the title or notes.'), category: str('Calendar category, e.g. Birthdays.'), limit: { type: 'number' } } }, read: true, run: (s, a) => listEvents(s, a) },
   { name: 'calendar_categories', description: 'Calendar categories (Birthdays, Events, Work…) and shared calendars, for add_event.', inputSchema: { type: 'object', properties: {} }, read: true, run: s => calendarInfo(s) },
-  { name: 'randomizer', description: 'Randomizer formulas (their slots and sentence template, the last roll of the current one) and decks with their items.',
+  { name: 'randomizer', description: 'Randomizer formulas (their slots and sentence template, the last roll of the current one), settings, and decks with their items. A deck item can hold {Other deck} (filled with a random item of that deck) and (a|b|c) (one of the choices), so small decks build whole phrases. Items marked more_often come up about twice as often, never ones not at all.',
     inputSchema: { type: 'object', properties: { deck: str('Show all items of this deck.'), with_items: { type: 'boolean', description: 'All items of every deck.' } } }, read: true, run: (s, a) => randomizer(s, a) },
   { name: 'time_log', description: 'Every time entry of one day with start/end times, quest and project.',
     inputSchema: { type: 'object', properties: { day: str('YYYY-MM-DD, today or yesterday. Default today.') } }, read: true, run: (s, a) => timeLog(s, a) },
@@ -329,11 +335,17 @@ export const TOOLS = [
       remind_days_before: { type: 'number' }, count: { type: 'string', enum: ['none', 'to', 'since'] }, skip_date: str('Leave out this one date of a repeating event.') } }, op: 'update_event' },
   { name: 'delete_event', description: 'Delete a calendar event (all its repeats). Ctrl+Z in the app brings it back'+W,
     inputSchema: { type: 'object', required: ['event'], properties: { event: str('Event id or title.') } }, op: 'delete_event' },
-  { name: 'roll', description: 'Roll a randomizer formula, like the Roll button: gives the filled-in sentence and what each slot picked'+W,
-    inputSchema: { type: 'object', properties: { formula: str('Formula name or id; default the current one.') } }, op: 'roll' },
-  { name: 'update_deck', description: 'Add or remove items of a randomizer deck, replace all items, rename it, or create a new deck'+W,
+  { name: 'roll', description: 'Roll a randomizer formula, like the Roll button: gives the filled-in sentence and what each slot picked. Or pass text to try a phrase with {Deck name} and (a|b) parts a few times without changing anything (good for testing a new deck line)'+W,
+    inputSchema: { type: 'object', properties: { formula: str('Formula name or id; default the current one.'), text: str('Instead of a formula: a phrase like "(old|young) {Animal} {Place}" to fill in.'), times: { type: 'number', description: 'With text: how many versions, 1-10 (default 3).' } } }, op: 'roll' },
+  { name: 'randomizer_settings', description: 'Turn randomizer options on or off: fresh draws (recent items wait until the rest of the deck had a turn), More often / Never marks, no shared words; or start the fresh-draw round over'+W,
+    inputSchema: { type: 'object', properties: { fresh_draws: { type: 'boolean' }, more_often_never: { type: 'boolean', description: 'Off: every item has the same chance (marks are kept).' }, no_shared_words: { type: 'boolean' },
+      start_over: str('Deck name or id (or "all"): forget which items were drawn this round.') } }, op: 'randomizer_settings' },
+  { name: 'update_deck', description: 'Add or remove items of a randomizer deck, replace all items, rename it (other decks that use {Old name} are updated), create a new deck, or mark items More often / Never. Items may use {Other deck} and (a|b|c)'+W,
     inputSchema: { type: 'object', required: ['deck'], properties: { deck: str('Deck name or id.'), create: { type: 'boolean', description: 'Make the deck if there is none with that name.' }, name: str('New name.'),
-      add: { type: 'array', items: { type: 'string' } }, remove: { type: 'array', items: { type: 'string' } }, items: { type: 'array', items: { type: 'string' }, description: 'Replace all items.' } } }, op: 'update_deck' },
+      add: { type: 'array', items: { type: 'string' } }, remove: { type: 'array', items: { type: 'string' } }, items: { type: 'array', items: { type: 'string' }, description: 'Replace all items.' },
+      one_per_line: { type: 'boolean', description: 'Items may contain commas (otherwise a comma splits an item in two).' },
+      more_often: { type: 'array', items: { type: 'string' }, description: 'Items to come up about twice as often.' }, never: { type: 'array', items: { type: 'string' }, description: 'Items that should not come up (kept in the deck).' },
+      normal: { type: 'array', items: { type: 'string' }, description: 'Take the More often / Never mark off these items.' } } }, op: 'update_deck' },
   { name: 'delete_deck', description: 'Delete a randomizer deck. Ctrl+Z in the app brings it back'+W, inputSchema: { type: 'object', required: ['deck'], properties: { deck: str('Deck name or id.') } }, op: 'delete_deck' },
   { name: 'new_formula', description: 'Make a randomizer formula from decks'+W,
     inputSchema: { type: 'object', required: ['name'], properties: { name: str('Formula name.'), decks: { type: 'array', items: { type: 'string' } }, template: str('Sentence with {Deck name} places, e.g. "Draw a {Creature} in {Place}".') } }, op: 'new_formula' },

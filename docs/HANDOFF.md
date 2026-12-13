@@ -1,6 +1,15 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.17.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.18.0**.
+
+## 2.18.0 (Dec 13): Randomizer: fresh draws, More often / Never, decks inside tokens (MCP core 2.2.0)
+- **Fresh draws** (`rnd.fresh`, default on, "Fresh draws" box under the mix): a bag per deck, `rnd.seen[deckId] = {token lowercased: times drawn}`. A token waits until the rest of the deck had its turn (a favoured one gets 2 turns per round); when all are used up the round starts over. `drawOrder(v)` orders tokens (fresh first, weighted random), `markSeen`. Emoji slots use key `e:<slotId>`. Deck editor shows "N of M not drawn yet this round" + Start over (`deck-fresh`).
+- **More often / Never** (`rnd.weights`, default on, "★ More often / ⊘ Never" box): `deck.w = {token lowercased: 2 | 0}`. ★ and ⊘ buttons on deck tokens (`tok-more`, `tok-never`; Never also rerolls that token and drops its lock). Deck editor lists the marks as chips (`deck-w` takes a mark off); card meta shows ★n ⊘n. With the box off marks are kept but ignored.
+- **Decks inside tokens**: `{Deck name}` (case-insensitive) is replaced by a token of that deck, `(a|b|c)` by one choice; nested up to 6 levels, loops stop; an unknown name stays as written and the editor warns. `expandTok`, `REF_RE`, `CHOICE_RE`, `deckByName`, `deckRefs`, `unknownRefs`. A rolled token keeps `src` (the deck line) next to `t` (the text shown); ★/⊘ act on `src`. Inner picks count as fresh draws; the same inner token is not used twice in one phrase. Renaming a deck rewrites `{Old}` in other decks (`renameRefs`, on change, `deckNameWas` from focusin). Card says "inside <deck>" when only other decks use it. Linked-file refresh also refreshes decks used inside tokens.
+- **One token per line** (`deck.lines`, `deck-lines`): commas stay inside tokens; `parseTokens(text, lines)` at every import / reload / rescan / MCP. Turning it off splits existing tokens at commas (undoable).
+- `pickToken` now returns `{t, src}`; callers use `tokOf(c)`.
+- MCP: `randomizer` read shows settings, syntax, per deck `one_per_line`, `more_often`, `never`, `uses_decks`; `update_deck` gets `one_per_line`, `more_often`, `never`, `normal` and renames update references; `roll` takes `text` (+ `times`) to try a phrase without changing anything; new `randomizer_settings` (fresh_draws, more_often_never, no_shared_words, start_over deck or "all").
+- Tests: scratchpad `t/rn.js` (36 checks).
 
 ## 2.17.0 (Dec 13): Mood tracker in Habits (part 1)
 - Inspired by the paper "Mood tracker" sheet the owner's wife fills in. Starts empty: only the 11 mood categories are pre-filled (her sheet's legend), no days are imported.
