@@ -961,6 +961,19 @@ dialog{max-height:88vh;overflow:auto}
 .ti svg{width:13px;height:13px}
 .ti[aria-pressed="true"]{color:var(--near)}
 .ti.tw{font-size:13px;line-height:1}
+.trx{display:block;font-size:11.5px;line-height:1.25;color:var(--muted);font-weight:400;margin-top:1px;cursor:text;text-align:left}
+.trx:hover{color:var(--text);text-decoration:underline dotted}
+.trx.own{color:var(--soul)}
+.trx.wait{color:var(--dim);cursor:default;text-decoration:none}
+.brief .trx.blk{margin-top:2px}
+.brief .trx.blk:first-of-type{margin-top:6px}
+.trbtn{font-weight:600;letter-spacing:-.5px}
+.trbtn[aria-pressed="true"]{border-color:var(--soul);color:var(--soul)}
+.trlang{height:30px;width:auto;padding:0 6px}
+.tred{width:340px}
+.tr-src{margin-bottom:6px;font-size:12.5px}
+.tr-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tr-note{margin:6px 0 0;font-size:11.5px}
 .ti.tpb,.ib.tpb{font-size:12px;line-height:1;color:var(--dim)}
 .gbar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 .gbar button{height:28px;padding:0 9px;font-size:12.5px;border:1px solid var(--edge);color:var(--muted);background:var(--card)}
@@ -1724,7 +1737,7 @@ function normalize(s){
   { const have=new Set(o.quotes.lists.map(l=>l.id)), rm=Array.isArray(o.quotes.removed)?o.quotes.removed:(o.quotes.removed=[]); quoteDefaults().forEach(l=>{ if(!have.has(l.id) && !rm.includes(l.id)) o.quotes.lists.push(l); }); } // lists of themes added later
   { const d=sessDefaults(), x=s.sess||{}; o.sess=Object.assign(d,x); o.sess.cfg=Object.assign(sessDefaults().cfg,x.cfg||{}); o.sess.run=Object.assign(sessDefaults().run,x.run||{});
     if(!Array.isArray(o.sess.presets)) o.sess.presets=[]; if(!Array.isArray(o.sess.log)) o.sess.log=[]; }
-  { const d=rndDefaults(); o.rnd=Object.assign(d, s.rnd||{}); ['decks','formulas','history','favs'].forEach(k=>{ if(!Array.isArray(o.rnd[k])) o.rnd[k]=[]; }); if(!o.rnd.seen || typeof o.rnd.seen!=='object') o.rnd.seen={}; { const dc=o.rnd.dice; if(!dc || typeof dc!=='object') o.rnd.dice={ pool:{}, mod:0, expr:'', adv:'', hist:[] }; else { dc.pool ||= {}; dc.mod=+dc.mod||0; dc.expr ||= ''; dc.adv ||= ''; if(!Array.isArray(dc.hist)) dc.hist=[]; } }
+  { const d=rndDefaults(); o.rnd=Object.assign(d, s.rnd||{}); ['decks','formulas','history','favs'].forEach(k=>{ if(!Array.isArray(o.rnd[k])) o.rnd[k]=[]; }); if(!o.rnd.seen || typeof o.rnd.seen!=='object') o.rnd.seen={}; { const t=o.rnd.tr; if(!t || typeof t!=='object') o.rnd.tr={ on:false, lang:'uk', mem:{} }; else { t.on=!!t.on; if(!['en','uk','ru'].includes(t.lang)) t.lang='uk'; if(!t.mem || typeof t.mem!=='object') t.mem={}; } } { const dc=o.rnd.dice; if(!dc || typeof dc!=='object') o.rnd.dice={ pool:{}, mod:0, expr:'', adv:'', hist:[] }; else { dc.pool ||= {}; dc.mod=+dc.mod||0; dc.expr ||= ''; dc.adv ||= ''; if(!Array.isArray(dc.hist)) dc.hist=[]; } }
     if(!o.rnd.results || typeof o.rnd.results!=='object') o.rnd.results={}; o.rnd.decks.forEach(d=>{ if(!Array.isArray(d.items)) d.items=[]; d.amount=Math.max(1,+d.amount||1); if(d.active==null) d.active=true; }); migrateFormulas(o.rnd); if(!(o.rnd.fmt>=2)) migrateDash(o.rnd); }
   if((o.notesV||0)<2){ o.notes.forEach(n=>{ if(n.html==null) n.html=textToHtml(n.text||''); });
     o.quests.forEach(q=>{ if(q.note && !/<\/?(b|i|u|s|br|div|p|ul|li|img|strong|em)\b/i.test(q.note)) q.note=textToHtml(q.note); }); o.notesV=2; }
@@ -2007,17 +2020,18 @@ function viewRnd(){
     </div>
     <div class="toolbar">
       <div class="seg" role="group" aria-label="Layout"><button data-act="rnd-layout" data-id="line" aria-pressed="${r.layout==='line'}">Line</button><button data-act="rnd-layout" data-id="column" aria-pressed="${r.layout==='column'}">Column</button></div>
+      <button class="btn sm trbtn" data-act="tr-tog" aria-pressed="${!!r.tr?.on}" title="${r.tr?.on?'Hide translations':'Show a translation under every token (Google Translate; only the tokens are sent, nothing else). Click a translation to fix it.'}">文A</button>${r.tr?.on?`<select class="field trlang" data-rnd-trlang aria-label="Translate into">${TR_LANGS.map(([k,l])=>`<option value="${k}" ${r.tr.lang===k?'selected':''}>${l}</option>`).join('')}</select>`:''}
       <span style="flex:1"></span>
       <select class="field" data-rnd="sep" aria-label="Separator for Copy all">${[['; ','a; b'],[', ','a, b'],['\n','one per line'],[' ','a b']].map(([v,l])=>`<option value="${esc(v)}" ${r.sep===v?'selected':''}>${l}</option>`).join('')}</select>
       <button class="btn sm" data-act="rnd-copyall" ${mixGroups().length?'':'disabled'}>${IC.copy}Copy all</button>
     </div>
-    ${modRow(fm)}${(()=>{ const bt=briefAll(fm, r.results); return bt && mixGroups().length ? `<div class="brief"><span>${esc(bt)}</span><button class="ib" data-act="brief-copy" title="Copy the brief" aria-label="Copy the brief">${IC.copy}</button><button class="ib" data-act="brief-board" title="Open it on a board, with the images" aria-label="Open on a board">${IC.expand}</button></div>` : ''; })()}
+    ${modRow(fm)}${(()=>{ const bt=briefAll(fm, r.results); return bt && mixGroups().length ? `<div class="brief"><span>${esc(bt)}${r.tr?.on?bt.split('\n').map(l=>trHtml(l,true)).join(''):''}</span><button class="ib" data-act="brief-copy" title="Copy the brief" aria-label="Copy the brief">${IC.copy}</button><button class="ib" data-act="brief-board" title="Open it on a board, with the images" aria-label="Open on a board">${IC.expand}</button></div>` : ''; })()}
     <div class="results ${r.layout}">${groups.length ? groups.map(d=>modHeadHtml(d)+((d)=>{ const toks=r.results[d.id]||[];
       if(d.kind==='img') return `<div class="rg"><div class="rg-head"><span>🖼 ${esc(d.name)}</span><button class="ib" data-act="tok-add" data-id="${d.id}" title="One more image" aria-label="Add image">${IC.plus}</button></div><div class="toks imgtoks">${toks.length?toks.map((x,i)=>`<span class="tok timg ${x.locked?'locked':''}"><img src="${esc(imgUrl(x.img))}" alt="" title="${esc(x.t)}"><span class="ti-bar"><button class="ti" data-act="tok-reroll" data-id="${d.id}" data-sub="${i}" title="Another image" aria-label="Another image">${IC.reload}</button><button class="ti" data-act="tok-lock" data-id="${d.id}" data-sub="${i}" aria-pressed="${x.locked}" title="${x.locked?'Unlock':'Lock'}" aria-label="Lock">${x.locked?IC.lock:IC.unlock}</button><button class="ti" data-act="tok-open" data-id="${d.id}" data-sub="${i}" title="Open in viewer" aria-label="Open">${IC.expand}</button><button class="ti" data-act="tok-del" data-id="${d.id}" data-sub="${i}" title="Remove" aria-label="Remove">${IC.x}</button></span></span>`).join(''):'<span class="sub">not rolled yet</span>'}</div></div>`;
       return `<div class="rg${d.kind==='emo'?' rg-emo':''}">
         <div class="rg-head"><span>${esc(d.name)}</span><button class="ib tpb" data-act="tok-pick" data-id="${d.id}" data-sub="-1" title="Choose a token yourself" aria-label="Choose a token">▾</button><button class="ib" data-act="tok-add" data-id="${d.id}" title="Add one more token" aria-label="Add token">${IC.plus}</button></div>
         <div class="toks">${toks.length ? toks.map((x,i)=>`<span class="tok ${x.locked?'locked':''}">
-          <button class="tt" data-act="tok-reroll" data-id="${d.id}" data-sub="${i}" title="${x.locked?'Locked':'Click to reroll'}">${esc(x.t)}</button>
+          <button class="tt" data-act="tok-reroll" data-id="${d.id}" data-sub="${i}" title="${x.locked?'Locked':'Click to reroll'}">${esc(x.t)}${trHtml(x.t)}</button>
           <button class="ti tpb" data-act="tok-pick" data-id="${d.id}" data-sub="${i}" title="Choose it yourself (the rest rolls around it)" aria-label="Choose">▾</button>
           <button class="ti" data-act="tok-lock" data-id="${d.id}" data-sub="${i}" aria-pressed="${x.locked}" title="${x.locked?'Unlock':'Lock, rolls keep it'}" aria-label="Lock">${x.locked?IC.lock:IC.unlock}</button>
           ${r.weights && d.kind==='deck' ? `<button class="ti tw" data-act="tok-more" data-id="${d.id}" data-sub="${i}" aria-pressed="${tokW(srcDeck(d),x.src||x.t)>1}" title="${tokW(srcDeck(d),x.src||x.t)>1?'Comes up more often; click for normal':'More often: comes up about twice as often'}" aria-label="More often">★</button><button class="ti tw" data-act="tok-never" data-id="${d.id}" data-sub="${i}" title="Never: ${x.src?'this line of the deck':'this token'} won’t come up again (bring it back in the deck’s editor)" aria-label="Never">⊘</button>` : ''}
@@ -2578,7 +2592,7 @@ function applyLayout(){
   document.body.classList.toggle('canvas-full', !!BOARDWIN || (!!state.ui.fullView && ['boards','atlas','treasury'].includes(state.ui.tab)));
   document.body.classList.toggle('compact', isCompact()); if(!isCompact()) document.body.classList.remove('harvest-pop'); renderPill();
 }
-function renderAll(){ applyLayout(); renderTimer(); renderHarvest(); renderAlmWeek(); renderAhead(); renderTabs(); renderBoard(); updateScene(); $('#today').textContent = new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }
+function renderAll(){ applyLayout(); renderTimer(); renderHarvest(); renderAlmWeek(); renderAhead(); renderTabs(); renderBoard(); updateScene(); if(state.ui.tab==='rnd' && R().tr?.on) setTimeout(trFill,0); $('#today').textContent = new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }
 function commit(){ save(); renderAll(); checkAch(); }
 function markDay(){ const d=today(); state.stats.days ||= []; if(!state.stats.days.includes(d)){ state.stats.days.push(d); state.stats.days=state.stats.days.slice(-400); save(); } }
 
@@ -3537,6 +3551,8 @@ const A_ = {
   'fav-load': (el,i)=>{ const f=R().favs[+i]; if(!f) return; R().results=JSON.parse(JSON.stringify(f.results)); pushHistory(); commit(); },
   'fav-del': (el,i)=>{ snap(); R().favs.splice(+i,1); commit(); },
   'rnd-layout': (el,id)=>{ R().layout=id; commit(); },
+  'tr-tog': ()=>{ const T=R().tr; T.on=!T.on; trFailed=false; commit(); },
+  'tr-edit': (el,_,key,e)=>{ e?.stopPropagation?.(); trEdit(el,key); },
   'rnd-copyall': async ()=>{ if(await copyText(mixText())){ sfx('copy'); toast('Copied the whole mix'); } },
   'rnd-mute': ()=>{ R().muted=!R().muted; commit(); },
   'rnd-overlap': ()=>{ R().noOverlap=!R().noOverlap; commit(); },
@@ -4013,6 +4029,7 @@ function onChange(e){
   if(d.hexemo!==undefined){ const h=MP()?.hexes.find(x=>x.id===d.hexemo); if(h){ h.emoji=firstGrapheme(el.value); softCommit(); } return; }
   if(d.fe){ softCommit(); return; }
   if(d.deckGroup || d.dice){ softCommit(); return; }
+  if('rndTrlang' in d){ R().tr.lang=el.value; trFailed=false; commit(); return; }
   if(d.slLabel!==undefined){ softCommit(); return; }
   if(d.nudgeMin!==undefined){ N()[d.nudgeMin]=clamp(Math.round(+el.value)||10,2,240); save(); return; }
   if(d.cloudKeep!==undefined){ state.ui.cloudKeep=clamp(Math.round(+el.value)||30,1,999); save(); return; }
@@ -6322,6 +6339,44 @@ async function cloudBackup(force){
   catch(e){ if(force!=='quiet') toast('Cloud copy failed: '+e); }
 }
 
+/* ================= randomizer: translations (Google Translate, only for the randomizer; you can fix any translation) ================= */
+const TR_LANGS=[['en','EN'],['uk','UA'],['ru','RU']];
+let trBusy=false, trFailed=false;
+const trMem = () => { const t=R().tr; return t.mem[t.lang] ||= {}; };
+const trWorth = t => { t=String(t||'').trim(); return t.length>1 && /\p{L}/u.test(t); };
+// the translation under a token; nothing when it is the same text (already in that language) or not there yet
+function trHtml(text, block){ const T=R().tr; if(!T?.on || !trWorth(text)) return ''; const k=String(text).trim(), m=trMem()[k];
+  if(!m) return trFailed ? '' : `<span class="trx wait${block?' blk':''}">…</span>`; if(!m.t || m.t.trim().toLowerCase()===k.toLowerCase()) return '';
+  return `<span class="trx${block?' blk':''}${m.own?' own':''}" data-act="tr-edit" data-sub="${esc(k)}" title="${m.own?'Your translation':'Google Translate'} · click to fix it">${esc(m.t)}</span>`; }
+function trTexts(){ const r=R(), out=new Set(); activeDecks().filter(d=>d.kind!=='img').forEach(d=>(r.results[d.id]||[]).forEach(x=>{ if(trWorth(x.t)) out.add(String(x.t).trim()); }));
+  const bt=briefAll(FM(), r.results); if(bt) bt.split('\n').forEach(l=>{ if(trWorth(l)) out.add(l.trim()); }); return [...out]; }
+async function trAsk(list, lang){ const url=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(list.join('\n'))}`;
+  const res=await fetch(url); if(!res.ok) throw new Error('HTTP '+res.status); const j=await res.json(); const out=(j[0]||[]).map(x=>x[0]||'').join('').split('\n').map(x=>x.trim());
+  if(out.length!==list.length) throw new Error('lines'); return out; }
+async function trFill(){ const T=R().tr; if(!T?.on || trBusy || trFailed) return; const lang=T.lang, mem=trMem(); const want=trTexts().filter(k=>!(k in mem)); if(!want.length) return;
+  trBusy=true; let changed=false;
+  try{ const chunks=[]; let cur=[], len=0; want.slice(0,120).forEach(k=>{ if(len+k.length>1500 && cur.length){ chunks.push(cur); cur=[]; len=0; } cur.push(k); len+=k.length+1; }); if(cur.length) chunks.push(cur);
+    for(const c of chunks){ let out; try{ out=await trAsk(c, lang); } catch(e){ if(e.message!=='lines') throw e; out=[]; for(const k of c) out.push((await trAsk([k], lang))[0]); }
+      if(R().tr.lang!==lang) break; c.forEach((k,i)=>{ mem[k]={ t:out[i]||'' }; }); changed=true; }
+    const keys=Object.keys(mem); if(keys.length>3000) keys.filter(k=>!mem[k].own).slice(0,keys.length-3000).forEach(k=>delete mem[k]);
+  } catch(e){ trFailed=true; changed=true; toast('Google Translate did not answer. Press 文A twice to try again; your own translations still show.'); }
+  trBusy=false; if(changed){ save(); if(state.ui.tab==='rnd') renderAll(); } }
+// fix a translation: your text is kept for that language and Google is not asked about it again
+function trEdit(anchor, key){ tpClose(); const T=R().tr, m=trMem()[key]||{ t:'' }, lname=TR_LANGS.find(x=>x[0]===T.lang)[1];
+  const el=document.createElement('div'); el.className='tpick tred';
+  el.innerHTML=`<div class="sub tr-src">${esc(key)}</div><input class="field" value="${esc(m.t||'')}" aria-label="Translation (${lname})">
+    <div class="tr-acts"><button class="btn sm soul" data-v="save">Save</button><button class="btn sm" data-v="again" title="Forget this one and ask Google again">Ask Google again</button><button class="btn sm" data-v="web" title="Open it in Google Translate">Google Translate ↗</button></div>
+    <p class="sub tr-note">${m.own?'Your own translation.':'From Google Translate.'} Leave it empty to show no translation for this token.</p>`;
+  document.body.appendChild(el); TP={ el, sid:null, i:null, inp:el.querySelector('input'), items:[] };
+  const r=anchor.getBoundingClientRect(), h=el.offsetHeight, w=el.offsetWidth; el.style.left=clamp(r.left,8,innerWidth-w-8)+'px'; el.style.top=(r.bottom+h+8<innerHeight ? r.bottom+4 : Math.max(8,r.top-h-4))+'px';
+  const go=v=>{ const val=TP?.inp.value.trim(); tpClose();
+    if(v==='save') tracked('Fix a translation', ()=>{ trMem()[key]={ t:val, own:true }; });
+    else if(v==='again') tracked('Ask Google again', ()=>{ delete trMem()[key]; trFailed=false; });
+    else if(v==='web'){ openWeb(`https://translate.google.com/?sl=auto&tl=${T.lang}&text=${encodeURIComponent(key)}&op=translate`); return; }
+    commit(); };
+  TP.inp.addEventListener('keydown', e=>{ if(e.key==='Escape'){ e.preventDefault(); tpClose(); } else if(e.key==='Enter'){ e.preventDefault(); go('save'); } });
+  el.addEventListener('click', e=>{ const b=e.target.closest('button[data-v]'); if(b) go(b.dataset.v); });
+  TP.inp.focus(); TP.inp.select(); }
 /* ================= randomizer: groups, choosing tokens, dice ================= */
 const fGroups = () => [...new Set(R().formulas.map(f=>f.group||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 const dGroups = () => [...new Set(R().decks.map(d=>d.group||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -6349,7 +6404,7 @@ function tpApply(text, fromDeck){ if(!TP) return; const { sid, i }=TP; tpClose()
     const sl=curSlots().find(x=>x.id===sid); if(sl){ sl.locks=(sl.locks||[]).filter(q=>!old || q!==lockKey(old)); sl.locks.push(lockKey(tok)); if((sl.amount??1)<list.length) sl.amount=list.length; }
     rerollDependents(v.name); pushHistory(); });
   sfx('lock_on'); commit(); }
-document.addEventListener('pointerdown', e=>{ if(TP && !TP.el.contains(e.target) && !e.target.closest?.('[data-act="tok-pick"]')) tpClose(); }, true);
+document.addEventListener('pointerdown', e=>{ if(TP && !TP.el.contains(e.target) && !e.target.closest?.('[data-act="tok-pick"],[data-act="tr-edit"]')) tpClose(); }, true);
 /* dice: a pool of dice (click to add), a bonus, advantage for d20, or a typed formula like 4d6kh3 + 2d8 - 1 */
 const DIE_SIDES=[4,6,8,10,12,20,100];
 function parseDice(expr){ const s=String(expr||'').replace(/\s+/g,'').toLowerCase().replace(/[−–]/g,'-'); if(!s) return null; const terms=[], re=/([+-]?)(?:(\d*)d(\d+)(?:(kh|kl)(\d+))?|(\d+))/y; let pos=0;
@@ -7023,7 +7078,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.19.1';
+const APP_VER='2.20.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);

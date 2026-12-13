@@ -1,6 +1,13 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.19.1**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.20.0**.
+
+## 2.20.0 (Dec 13): Randomizer translations (Google Translate)
+- Button **文A** in the randomizer toolbar (`tr-tog`) shows a translation under every token and every brief line; language select EN / UA / RU (`data-rnd-trlang`). Only the randomizer: notes are never sent anywhere.
+- `rnd.tr { on, lang, mem: { lang: { text: { t, own? } } } }`. `trFill()` runs after `renderAll()` on the randomizer tab and asks only for texts not in `mem` (free `translate.googleapis.com/translate_a/single?client=gtx` endpoint, lines joined with \n, chunks of ~1500 chars; CORS allows it, CSP is null). Same-as-source translations are hidden. Up to 3000 remembered per language; own ones are never dropped.
+- Click a translation (`tr-edit` → `trEdit`) to fix it: Save (own: true, shown in the accent colour, Google is not asked again), Ask Google again, open in Google Translate, empty = no translation. Each is one undo step.
+- If Google does not answer: one toast, `trFailed` stops further asks until 文A is pressed again or the language changes; own translations still show.
+- Tests: scratchpad `t/tr.js` (11 checks, real requests).
 
 ## 2.19.1 (Dec 13): Notes: the ··· menu stays inside narrow cards
 - `.note-head`: the category select and the date can shrink (`flex:0 1 auto`, `min-width`, date ellipsis); the grip, pin and ··· buttons never shrink. Before, in narrow cards the ··· button was pushed out under the next card.
