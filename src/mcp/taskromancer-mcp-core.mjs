@@ -18,7 +18,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-export const VERSION = '2.2.0';
+export const VERSION = '2.2.1';
 const argData = (() => { const i = process.argv.indexOf('--data'); return i > 0 ? process.argv[i + 1] : null; })();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = argData || process.env.TASKROMANCER_DATA ||
@@ -211,7 +211,6 @@ function randomizer(s, a) {
     formulas: r.formulas.map(f => ({ id: f.id, formula: f.name, emoji: f.emoji, template: f.template || undefined, slots: f.slots.map(sl => ({ slot: slotName(sl), kind: sl.kind, deck: sl.kind === 'deck' ? deckOf(sl.deck)?.name : undefined, amount: sl.amount ?? 1 })),
       last_result: f.id === r.curFormula ? f.slots.map(sl => ({ slot: slotName(sl), picked: (r.results?.[sl.id] || []).map(t => t.t) })) : undefined })),
     decks: r.decks.filter(d => !a.deck || d.name.toLowerCase().includes(String(a.deck).toLowerCase()) || d.id === a.deck).map(d => ({ id: d.id, deck: d.name, size: d.items.length, from_file: d.path || undefined,
-      one_per_line: d.lines ? true : undefined,
       more_often: Object.keys(d.w || {}).filter(k => d.w[k] > 1).length ? Object.keys(d.w).filter(k => d.w[k] > 1) : undefined,
       never: Object.keys(d.w || {}).filter(k => d.w[k] === 0).length ? Object.keys(d.w).filter(k => d.w[k] === 0) : undefined,
       uses_decks: (() => { const u = new Set(); d.items.forEach(t => { for (const m of String(t).matchAll(/\{([^{}]+)\}/g)) u.add(m[1].trim()); }); return u.size ? [...u] : undefined; })(),
@@ -340,10 +339,9 @@ export const TOOLS = [
   { name: 'randomizer_settings', description: 'Turn randomizer options on or off: fresh draws (recent items wait until the rest of the deck had a turn), More often / Never marks, no shared words; or start the fresh-draw round over'+W,
     inputSchema: { type: 'object', properties: { fresh_draws: { type: 'boolean' }, more_often_never: { type: 'boolean', description: 'Off: every item has the same chance (marks are kept).' }, no_shared_words: { type: 'boolean' },
       start_over: str('Deck name or id (or "all"): forget which items were drawn this round.') } }, op: 'randomizer_settings' },
-  { name: 'update_deck', description: 'Add or remove items of a randomizer deck, replace all items, rename it (other decks that use {Old name} are updated), create a new deck, or mark items More often / Never. Items may use {Other deck} and (a|b|c)'+W,
+  { name: 'update_deck', description: 'Add or remove items of a randomizer deck, replace all items, rename it (other decks that use {Old name} are updated), create a new deck, or mark items More often / Never. Each array element is one item, written exactly as it should show (spaces, not dashes; commas allowed). Items may use {Other deck} and (a|b|c)'+W,
     inputSchema: { type: 'object', required: ['deck'], properties: { deck: str('Deck name or id.'), create: { type: 'boolean', description: 'Make the deck if there is none with that name.' }, name: str('New name.'),
       add: { type: 'array', items: { type: 'string' } }, remove: { type: 'array', items: { type: 'string' } }, items: { type: 'array', items: { type: 'string' }, description: 'Replace all items.' },
-      one_per_line: { type: 'boolean', description: 'Items may contain commas (otherwise a comma splits an item in two).' },
       more_often: { type: 'array', items: { type: 'string' }, description: 'Items to come up about twice as often.' }, never: { type: 'array', items: { type: 'string' }, description: 'Items that should not come up (kept in the deck).' },
       normal: { type: 'array', items: { type: 'string' }, description: 'Take the More often / Never mark off these items.' } } }, op: 'update_deck' },
   { name: 'delete_deck', description: 'Delete a randomizer deck. Ctrl+Z in the app brings it back'+W, inputSchema: { type: 'object', required: ['deck'], properties: { deck: str('Deck name or id.') } }, op: 'delete_deck' },

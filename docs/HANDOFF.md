@@ -1,6 +1,13 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.18.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.18.1**.
+
+## 2.18.1 (Dec 13): one way to store deck tokens (MCP core 2.2.1)
+- A token is shown exactly as stored: `tokText` no longer turns every dash into a space.
+- Once, on load (`migrateDash`, `rnd.fmt = 2`): decks written dash-for-space (`isKebab`: almost no token has a space, at least 15% have a dash) get `dekebab` (dashes in tokens without spaces become spaces; digit-digit dashes and `{Deck}` names stay) and `deck.dash = true`. Their marks (`w`), fresh draws (`seen`), slot locks, current results, history, kept combinations and daily variants are remapped. Real save check: dash decks look exactly as before; real dashes elsewhere (royal-blue, anti-gravity, хмарками-шиншилами) now show.
+- Text -> tokens: one token per line. `isCommaList` (every line has commas, pieces short: max 8 words, average 4 or less) splits at commas instead; all Token Vault files are comma lists and are read right. `readDeckText(text, d)` is used for every file read (import, reload, folder scan, linked refresh): parse + dash fix for `d.dash` decks (or new dash-style files). Files on disk are never changed; Save as .txt writes one token per line.
+- Deck editor: always one per line; pasting a comma list turns it into lines. The 2.18.0 "One token per line" box is gone (`deck.lines` still honoured if set). MCP `update_deck`: each array element is one item, `one_per_line` dropped.
+- Tests: scratchpad `t/rn2.js` (rules + migration + the real save), `t/vault.js` (every Token Vault file).
 
 ## 2.18.0 (Dec 13): Randomizer: fresh draws, More often / Never, decks inside tokens (MCP core 2.2.0)
 - **Fresh draws** (`rnd.fresh`, default on, "Fresh draws" box under the mix): a bag per deck, `rnd.seen[deckId] = {token lowercased: times drawn}`. A token waits until the rest of the deck had its turn (a favoured one gets 2 turns per round); when all are used up the round starts over. `drawOrder(v)` orders tokens (fresh first, weighted random), `markSeen`. Emoji slots use key `e:<slotId>`. Deck editor shows "N of M not drawn yet this round" + Start over (`deck-fresh`).

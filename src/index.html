@@ -1684,7 +1684,7 @@ function normalize(s){
   { const d=sessDefaults(), x=s.sess||{}; o.sess=Object.assign(d,x); o.sess.cfg=Object.assign(sessDefaults().cfg,x.cfg||{}); o.sess.run=Object.assign(sessDefaults().run,x.run||{});
     if(!Array.isArray(o.sess.presets)) o.sess.presets=[]; if(!Array.isArray(o.sess.log)) o.sess.log=[]; }
   { const d=rndDefaults(); o.rnd=Object.assign(d, s.rnd||{}); ['decks','formulas','history','favs'].forEach(k=>{ if(!Array.isArray(o.rnd[k])) o.rnd[k]=[]; }); if(!o.rnd.seen || typeof o.rnd.seen!=='object') o.rnd.seen={};
-    if(!o.rnd.results || typeof o.rnd.results!=='object') o.rnd.results={}; o.rnd.decks.forEach(d=>{ if(!Array.isArray(d.items)) d.items=[]; d.amount=Math.max(1,+d.amount||1); if(d.active==null) d.active=true; }); migrateFormulas(o.rnd); }
+    if(!o.rnd.results || typeof o.rnd.results!=='object') o.rnd.results={}; o.rnd.decks.forEach(d=>{ if(!Array.isArray(d.items)) d.items=[]; d.amount=Math.max(1,+d.amount||1); if(d.active==null) d.active=true; }); migrateFormulas(o.rnd); if(!(o.rnd.fmt>=2)) migrateDash(o.rnd); }
   if((o.notesV||0)<2){ o.notes.forEach(n=>{ if(n.html==null) n.html=textToHtml(n.text||''); });
     o.quests.forEach(q=>{ if(q.note && !/<\/?(b|i|u|s|br|div|p|ul|li|img|strong|em)\b/i.test(q.note)) q.note=textToHtml(q.note); }); o.notesV=2; }
   [...o.notes].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach((n,i)=>{ if(typeof n.order!=='number') n.order=i; n.pinned=!!n.pinned; if(n.text==null) n.text=htmlToText(n.html); if(!Array.isArray(n.refs)) n.refs=[]; });
@@ -1856,7 +1856,27 @@ function deckRefs(d, out=new Set()){ d.items.forEach(t=>{ for(const m of t.match
 function unknownRefs(d){ const out=new Set(); d.items.forEach(t=>{ for(const m of t.matchAll(REF_RE)) if(!deckByName(m[1])) out.add(m[1].trim()); }); return [...out]; }
 function renameRefs(oldN, newN){ if(!oldN || tokKey(oldN)===tokKey(newN)) return 0; let c=0; const re=new RegExp('\\{\\s*'+oldN.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\}','gi');
   R().decks.forEach(d=>{ d.items=d.items.map(t=>{ const u=t.replace(re,'{'+newN.trim()+'}'); if(u!==t) c++; return u; }); }); return c; }
-function parseTokens(text, lines){ return String(text||'').split(lines ? /[\n\r]+/ : /[,\n\r]+/).map(x=>x.trim()).filter(Boolean); }
+// One way for every deck: one token per line. A text that is plainly a comma list (all on one or two lines,
+// or every line a list of short comma-separated words, like the Token Vault files) is split at commas instead.
+function isCommaList(text){ const s=String(text||''); if(!s.includes(',')) return false; const ls=s.split(/[\n\r]+/).map(x=>x.trim()).filter(Boolean);
+  if(!ls.every(l=>l.includes(','))) return false; const w=ls.flatMap(l=>l.split(',')).map(p=>p.trim()).filter(Boolean).map(p=>p.split(/\s+/).length);
+  return w.length>1 && Math.max(...w)<=8 && w.reduce((x,y)=>x+y,0)/w.length<=4; }
+function parseTokens(text, lines){ const s=String(text||'').replace(/^\uFEFF/,''); return s.split(!lines && isCommaList(s) ? /[,\n\r]+/ : /[\n\r]+/).map(x=>x.trim()).filter(Boolean); }
+// old decks wrote spaces as dashes (rusty-pipe): a deck is like that when almost no token has a space and many have a dash
+function isKebab(items){ const n=items.length; if(!n) return false; const sp=items.filter(t=>/\s/.test(t.replace(/\{[^{}]*\}/g,''))).length, kb=items.filter(t=>!/\s/.test(t) && /[^\d\s]-|-[^\d\s]/.test(t)).length; return sp<=n*0.1 && kb>=Math.max(1,n*0.15); }
+function dekebab(t){ if(/\s/.test(t.replace(/\{[^{}]*\}/g,''))) return t; return t.replace(/\{[^{}]*\}|-/g,(m,o,str)=> m!=='-' ? m : (/\d/.test(str[o-1]||'') && /\d/.test(str[o+1]||'') ? '-' : ' ')); }
+// read a deck's text (file, import): one way, plus the dash fix for dash-style decks; the file itself is never changed
+function readDeckText(text, d){ let items=parseTokens(text, d?.lines); const dash = d ? !!d.dash || (!d.items?.length && isKebab(items)) : isKebab(items); if(dash) items=items.map(dekebab); if(d && dash) d.dash=true; return { items, dash }; }
+// once (2.18.1): convert dash-style decks and everything that remembers their tokens (locks, marks, fresh draws, last rolls, history, kept combinations, daily prompts)
+function migrateDash(r){
+  const maps={}; (r.decks||[]).forEach(d=>{ if(!Array.isArray(d.items) || !isKebab(d.items)) return; const m=new Map(); d.items=d.items.map(t=>{ const u=dekebab(t); if(u!==t) m.set(t,u); return u; }); d.dash=true; maps[d.id]=m;
+    const lk=k=>{ for(const [a,b] of m) if(a.toLowerCase()===k) return b.toLowerCase(); return k; };
+    if(d.w) d.w=Object.fromEntries(Object.entries(d.w).map(([k,v])=>[lk(k),v])); if(r.seen?.[d.id]) r.seen[d.id]=Object.fromEntries(Object.entries(r.seen[d.id]).map(([k,v])=>[lk(k),v])); });
+  const slotMap={}; (r.formulas||[]).forEach(f=>(f.slots||[]).forEach(sl=>{ const m=sl.kind==='deck' && maps[sl.deck]; if(!m || !m.size) return; slotMap[sl.id]=m; if(sl.locks) sl.locks=sl.locks.map(k=>m.get(k)||k); }));
+  const fixRes=res=>{ if(!res || typeof res!=='object') return; Object.keys(res).forEach(id=>{ const m=slotMap[id]; if(!m || !Array.isArray(res[id])) return; res[id].forEach(x=>{ if(x && typeof x.t==='string' && !x.img){ if(m.has(x.t)) x.t=m.get(x.t); if(x.src && m.has(x.src)) x.src=m.get(x.src); } }); }); };
+  fixRes(r.results); (r.history||[]).forEach(h=>fixRes(h?.results)); (r.favs||[]).forEach(f=>fixRes(f?.results)); (r.daily?.variants||[]).forEach(v=>fixRes(v?.results));
+  r.fmt=2;
+}
 function rollDeck(d){
   applyLocks(curSlots().find(x=>x.id===d.id), R().results);
   const cur=R().results[d.id]||[], n=Math.max(d.amount, cur.filter(x=>x.locked).length);
@@ -1883,7 +1903,7 @@ function addTok(did){ const d=D(did); if(!d) return; const list=R().results[did]
   if(d.kind==='img'){ pickImages({ ...d, amount:list.length+1 }, list).then(out=>{ R().results[did]=out; if(slot) slot.amount=out.length; pushHistory(); sfx(R().sound); commit(); }); return; }
   const c=pickToken(d, list); if(c==null){ sfx('missing'); toast('No clean extra token left in this deck'); return; }
   list.push(tokOf(c)); if(slot) slot.amount=list.length; pushHistory(); sfx(R().sound); commit(); }
-const tokText = t => t.replace(/-/g,' ');
+const tokText = t => t;   // since 2.18.1 a token is shown exactly as stored (old dash-for-space decks were converted once)
 function mixText(sep){ sep=sep??R().sep; return activeDecks().flatMap(d=>(R().results[d.id]||[]).map(x=>tokText(x.t))).join(sep); }
 function mixGroups(){ return activeDecks().map(d=>({ d, toks:R().results[d.id]||[] })).filter(g=>g.toks.length); }
 async function importTxt(files){
@@ -1891,10 +1911,10 @@ async function importTxt(files){
   for(const f of files){
     const buf=await f.arrayBuffer(); let text;
     try{ text=new TextDecoder('utf-8',{ fatal:true }).decode(buf); }catch{ text=new TextDecoder('windows-1251').decode(buf); }
-    const items=parseTokens(text.replace(/^\uFEFF/,''), rndReload && D(rndReload)?.lines);
+    const { items, dash }=readDeckText(text, rndReload ? { dash:false } : null);
     if(!items.length){ sfx('missing'); toast(`“${f.name}” has no tokens`); continue; }
-    if(rndReload){ const d=D(rndReload); if(d){ d.items=items; toast(`Reloaded “${d.name}”: ${items.length} tokens`); } rndReload=null; added++; continue; }
-    R().decks.push({ id:uid(), name:f.name.replace(/\.txt$/i,''), items, amount:1, active:true }); added++;
+    if(rndReload){ const d=D(rndReload); if(d){ d.items=items; if(dash) d.dash=true; else delete d.dash; toast(`Reloaded “${d.name}”: ${items.length} tokens`); } rndReload=null; added++; continue; }
+    R().decks.push({ id:uid(), name:f.name.replace(/\.txt$/i,''), items, amount:1, active:true, ...(dash?{ dash:true }:{}) }); added++;
   }
   if(added){ commit(); if(!wasReload) toast(`${added} deck${added>1?'s':''} imported`); }
 }
@@ -1966,7 +1986,7 @@ function deckCard(d){
       <button class="ib" data-act="deck-reload" data-id="${d.id}" title="Replace tokens from a .txt file" aria-label="Replace from file">${IC.reload}</button>
       <button class="ib" data-act="deck-export" data-id="${d.id}" title="Save as .txt" aria-label="Save as .txt">${IC.down}</button>
       <button class="ib" data-act="deck-del" data-id="${d.id}" title="Delete deck" aria-label="Delete deck">${IC.trash}</button></div>
-    ${editing?`<textarea class="field deck-items" data-deck-items="${d.id}" rows="7" aria-label="${d.lines?'Tokens, one per line':'Tokens, one per line or comma separated'}">${esc(d.items.join('\n'))}</textarea>${deckExtras(d)}`:''}
+    ${editing?`<textarea class="field deck-items" data-deck-items="${d.id}" rows="7" aria-label="Tokens, one per line">${esc(d.items.join('\n'))}</textarea>${deckExtras(d)}`:''}
   </div>`;
 }
 function deckExtras(d){
@@ -1974,8 +1994,7 @@ function deckExtras(d){
   const chips=(ks,lbl,t)=>ks.length?`<div class="dx-row"><span class="sub">${lbl}</span><span class="chips wrap">${ks.map(k=>`<button data-act="deck-w" data-id="${d.id}" data-sub="${esc(k)}" title="${t}">${esc(d.items.find(x=>tokKey(x)===k)||k)} ${IC.x}</button>`).join('')}</span></div>`:'';
   const elig=d.items.filter(t=>tokW(d,t)>0), seen=r.seen[d.id]||{}, left=elig.filter(t=>tokW(d,t)-(seen[tokKey(t)]||0)>0).length;
   return `<div class="dx">
-    <button class="sflag" data-act="deck-lines" data-id="${d.id}" aria-pressed="${!!d.lines}" title="Commas stay inside tokens; only a new line starts the next one"><span class="box ${d.lines?'on':''}">${PX.check}</span>One token per line (commas allowed)</button>
-    <p class="tip" style="margin:2px 0 0">${d.lines?'One token per line.':'One token per line, or separated by commas.'} <b>{Deck name}</b> puts in a token from that deck, <b>(a|b|c)</b> picks one of the choices. E.g. <i>(old|young) {Animal} {Place}</i></p>
+    <p class="tip" style="margin:2px 0 0">One token per line (pasting a comma list splits it into lines). <b>{Deck name}</b> puts in a token from that deck, <b>(a|b|c)</b> picks one of the choices. E.g. <i>(old|young) {Animal} {Place}</i></p>
     ${unk.length?`<p class="tip dx-warn" style="margin:2px 0 0">No deck called ${unk.map(x=>'<b>{'+esc(x)+'}</b>').join(', ')}: it stays as written.</p>`:''}
     ${r.weights?chips(list(true),'★ More often','Back to normal')+chips(list(false),'⊘ Never','Bring it back'):''}
     ${r.fresh&&elig.length>1&&left<elig.length?`<div class="dx-row"><span class="sub">Fresh draws: ${left} of ${elig.length} not drawn yet this round</span><button class="btn sm" data-act="deck-fresh" data-id="${d.id}" title="Forget what was drawn, every token is fresh again">Start over</button></div>`:''}
@@ -3431,7 +3450,7 @@ const A_ = {
   'deck-amt': (el,id,n)=>{ const d=D(id); d.amount=Math.max(1,d.amount+ +n); R().curFormula=''; commit(); },
   'deck-edit': (el,id)=>{ state.ui.deckEdit = state.ui.deckEdit===id ? null : id; commit(); },
   'deck-reload': async (el,id)=>{ if(!DESK){ rndReload=id; $('#txtFile').click(); return; } const d=D(id);
-    if(d && d.path){ try{ const [text,mt]=await tinvoke('read_text',{ path:d.path }); d.items=parseTokens(text,d.lines); d.mtime=mt; commit(); toast(`Reloaded “${d.name}”`); return; }catch{ sfx('missing'); toast('That file is gone, pick it again'); } }
+    if(d && d.path){ try{ const [text,mt]=await tinvoke('read_text',{ path:d.path }); d.items=readDeckText(text,d).items; d.mtime=mt; commit(); toast(`Reloaded “${d.name}”`); return; }catch{ sfx('missing'); toast('That file is gone, pick it again'); } }
     deskImportDecks(id); },
   'deck-export': (el,id)=>{ const d=D(id); saveFile(`${d.name.replace(/[\\/:*?"<>|]+/g,'_')}.txt`, d.items.join('\n'), 'text/plain'); },
   'deck-del': (el,id)=>{ const d=R().decks.find(x=>x.id===id); const n=R().formulas.filter(f=>f.slots.some(x=>x.deck===id)).length; if(!arm(el, n?`Used in ${n}! Delete?`:'Delete?')) return; snap(); R().decks=R().decks.filter(x=>x!==d); delete R().results[id]; commit(); toast(`Deck “${d.name}” deleted`, true); },
@@ -3824,6 +3843,8 @@ document.addEventListener('click', e=>{ if(document.body.classList.contains('har
 document.addEventListener('contextmenu', e=>{ const b=e.target.closest?.('[data-act="hab-tap"]'); if(!b) return; e.preventDefault(); const h=HAB(b.dataset.id); if(!h) return; h.log ||= {}; h.log[b.dataset.sub] = h.log[b.dataset.sub]===-1 ? 0 : -1; save(); renderBoard(); });
 document.addEventListener('submit', e=>{ e.preventDefault(); const f=e.target, fn=FORMS[f.dataset.form]; if(fn) tracked((f.querySelector('button:not([type=button])')?.textContent||f.dataset.form).trim(), ()=>fn(f)); });
 let deckNameWas=null;
+document.addEventListener('paste', e=>{ const t=e.target; if(!t.matches?.('textarea[data-deck-items]')) return; const tx=e.clipboardData?.getData('text/plain')||''; if(!isCommaList(tx)) return;
+  e.preventDefault(); document.execCommand('insertText', false, parseTokens(tx).join('\n')); });
 document.addEventListener('focusin', e=>{ const dn=e.target.dataset?.deckName; if(dn){ const k=R().decks.find(x=>x.id===dn); deckNameWas=k?{ id:k.id, name:k.name }:null; } });
 document.addEventListener('focusin', e=>{ const c=e.target.dataset?.calc; if(c!==undefined){ calcActive=+c; document.querySelectorAll('.crow').forEach((r,i)=>r.classList.toggle('active',i===calcActive)); } });
 
@@ -3861,7 +3882,7 @@ document.addEventListener('input', e=>{
   if(d.qname){ const l=state.quotes.lists.find(x=>x.id===d.qname); if(l){ l.name=el.value; save(); } return; }
   if(d.qitems){ const l=state.quotes.lists.find(x=>x.id===d.qitems); if(l){ l.items=el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); save(); } return; }
   if(d.deckName){ const k=D(d.deckName); if(k){ k.name=el.value; save(); } return; }
-  if(d.deckItems){ const k=D(d.deckItems); if(k){ k.items=parseTokens(el.value,k.lines); save(); const m=el.closest('.deck')?.querySelector('.deck-meta .sub'); if(m) m.textContent=`${k.items.length} tokens`; } return; }
+  if(d.deckItems){ const k=D(d.deckItems); if(k){ k.items=parseTokens(el.value,true); save(); const m=el.closest('.deck')?.querySelector('.deck-meta .sub'); if(m) m.textContent=`${k.items.length} tokens`; } return; }
   if(d.rnd==='volume'){ R().volume=(+el.value)/100; save(); return; }
   if(d.note){ const n=state.notes.find(x=>x.id===d.note); if(n){ n.text=el.value; n.updatedAt=now(); save(); } autosize(el); return; }
   if(d.catName){ const c=CAT(d.catName); if(c && el.value.trim()){ c.name=el.value.trim(); save(); } return; }
@@ -6336,7 +6357,7 @@ function formulaPanel(){
 function libraryPanel(){
   const r=R();
   return `<div class="libbar">${DESK?`<span class="sub" title="${esc(r.deckFolder||'')}">${r.deckFolder?`Folder: <b>${esc(fileName(r.deckFolder))}</b>`:'No decks folder'}</span><button class="btn sm" data-act="deck-folder">${r.deckFolder?'Change':'Set folder'}</button>${r.deckFolder?`<button class="btn sm" data-act="deck-rescan" title="Pick up new and changed .txt files">Rescan</button>`:''}`:''}
-    <span style="flex:1"></span><button class="btn sm" data-act="rnd-import" title="Import .txt files, tokens split by commas or new lines">Import .txt</button><button class="btn sm" data-act="deck-new">${IC.plus}Deck</button></div>
+    <span style="flex:1"></span><button class="btn sm" data-act="rnd-import" title="Import .txt files: one token per line, or a comma list">Import .txt</button><button class="btn sm" data-act="deck-new">${IC.plus}Deck</button></div>
     ${r.decks.length>6 ? `<input class="field libq" type="search" data-ui="deckQ" value="${esc(state.ui.deckQ||'')}" placeholder="Find a deck" aria-label="Find a deck">` : ''}
     ${r.decks.length ? `<div class="deck-list lib">${r.decks.filter(d=>!state.ui.deckQ || d.name.toLowerCase().includes(state.ui.deckQ.toLowerCase())).map(deckCard).join('')}</div>`
       : `<div class="empty"><b>No decks yet</b>Import .txt files (tokens split by commas or new lines)${DESK?', point at a folder of them,':''} or start a new deck and paste tokens into it.<div class="btns"><button class="btn sm" data-act="rnd-demo">Load example decks</button></div></div>`}`;
@@ -6346,8 +6367,8 @@ async function scanDeckFolder(quiet){
   let added=0, upd=0; const sep=r.deckFolder.includes('/')&&!r.deckFolder.includes('\\')?'/':'\\';
   for(const [name,isDir] of list){ if(isDir || !/\.txt$/i.test(name)) continue; const path=r.deckFolder.replace(/[\\/]+$/,'')+sep+name; let d=r.decks.find(x=>x.path===path);
     const m=await tinvoke('file_mtime',{ path }).catch(()=>0); if(d && d.mtime===m) continue;
-    try{ const [text,mt]=await tinvoke('read_text',{ path }); const items=parseTokens(text,d?.lines); if(!items.length) continue;
-      if(d){ d.items=items; d.mtime=mt; upd++; } else { r.decks.push({ id:uid(), name:name.replace(/\.txt$/i,''), items, amount:1, active:true, path, mtime:mt }); added++; } }catch{} }
+    try{ const [text,mt]=await tinvoke('read_text',{ path }); const { items, dash }=readDeckText(text,d); if(!items.length) continue;
+      if(d){ d.items=items; d.mtime=mt; upd++; } else { r.decks.push({ id:uid(), name:name.replace(/\.txt$/i,''), items, amount:1, active:true, path, mtime:mt, ...(dash?{ dash:true }:{}) }); added++; } }catch{} }
   if(added||upd){ commit(); } if(!quiet || added) toast(added||upd ? `${added?`${added} new deck${added>1?'s':''}`:''}${added&&upd?', ':''}${upd?`${upd} updated`:''}` : 'Decks are up to date');
 }
 
@@ -6772,13 +6793,13 @@ const MCP_OPS = {
     activeDecks().filter(d=>d.kind!=='img').forEach(rollDeck); pushHistory();
     return { formula:f.name, brief:briefFrom(f, r.results), results:f.slots.map(slotView).filter(Boolean).map(v=>({ slot:v.name, picked:(r.results[v.id]||[]).map(t=>t.img?fileName(t.img):tokText(t.t)) })), note:f.slots.some(s=>s.kind==='img')?'Picture slots are rolled only in the app.':undefined }; },
   update_deck: a=>{ let d=mcpFindDeck(a.deck); if(!d){ if(!a.create) throw `No deck “${a.deck}”. Pass create: true to make it.`; d={ id:uid(), name:String(a.deck).trim().slice(0,60)||'New deck', items:[], amount:1, active:true }; R().decks.unshift(d); }
-    if(a.one_per_line!=null) d.lines=!!a.one_per_line; const PT=x=>d.lines ? mcpList(x).map(t=>String(t).trim()).filter(Boolean) : parseTokens(mcpList(x).join('\n'));
+    const PT=x=>mcpList(x).map(t=>String(t).trim()).filter(Boolean);
     if(a.name){ const n=String(a.name).trim().slice(0,60); if(n && n!==d.name){ renameRefs(d.name, n); d.name=n; } } if(a.items) d.items=PT(a.items);
     const add=PT(a.add); add.forEach(t=>{ if(!d.items.some(x=>same(x,t))) d.items.push(t); });
     const rm=PT(a.remove); if(rm.length) d.items=d.items.filter(x=>!rm.some(t=>same(x,t)));
     const wset=(l,v)=>mcpList(l).forEach(t=>{ const k=tokKey(t); if(!k) return; d.w ||= {}; if(v==null) delete d.w[k]; else d.w[k]=v; }); wset(a.more_often,2); wset(a.never,0); wset(a.normal,null);
     const w=d.w||{}, unk=unknownRefs(d);
-    return { deck:d.name, items:d.items.length, one_per_line:!!d.lines, more_often:Object.keys(w).filter(k=>w[k]>1), never:Object.keys(w).filter(k=>w[k]===0), unknown_decks:unk.length?unk:undefined,
+    return { deck:d.name, items:d.items.length, more_often:Object.keys(w).filter(k=>w[k]>1), never:Object.keys(w).filter(k=>w[k]===0), unknown_decks:unk.length?unk:undefined,
       linked_file:d.path?'This deck is read from a file; the next reload from the file replaces these changes':undefined }; },
   randomizer_settings: a=>{ const r=R(); if(a.fresh_draws!=null) r.fresh=!!a.fresh_draws; if(a.more_often_never!=null) r.weights=!!a.more_often_never; if(a.no_shared_words!=null) r.noOverlap=!!a.no_shared_words;
     if(a.start_over){ if(String(a.start_over).toLowerCase()==='all') r.seen={}; else { const d=mcpFindDeck(a.start_over); if(!d) throw `No deck “${a.start_over}”`; delete r.seen[d.id]; } }
@@ -6813,7 +6834,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.18.0';
+const APP_VER='2.18.1';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -6875,10 +6896,10 @@ function miniCmd(c){ if(c && typeof c==='object'){ if(c.cmd==='opacity'){ state.
 async function deskImportDecks(replaceId){
   const paths=await tinvoke('pick_txt_files').catch(()=>[]); if(!paths.length) return; let n=0;
   for(const p of (replaceId?paths.slice(0,1):paths)){
-    try{ const [text,mtime]=await tinvoke('read_text',{ path:p }); const items=parseTokens(text, replaceId && D(replaceId)?.lines);
+    try{ const [text,mtime]=await tinvoke('read_text',{ path:p }); const { items, dash }=readDeckText(text, replaceId ? { dash:false } : null);
       if(!items.length){ sfx('missing'); toast(`${fileName(p)} has no tokens`); continue; }
-      if(replaceId){ const d=D(replaceId); if(d) Object.assign(d,{ items, path:p, mtime }); }
-      else R().decks.push({ id:uid(), name:fileName(p).replace(/\.txt$/i,''), items, amount:1, active:true, path:p, mtime });
+      if(replaceId){ const d=D(replaceId); if(d){ Object.assign(d,{ items, path:p, mtime }); if(dash) d.dash=true; else delete d.dash; } }
+      else R().decks.push({ id:uid(), name:fileName(p).replace(/\.txt$/i,''), items, amount:1, active:true, path:p, mtime, ...(dash?{ dash:true }:{}) });
       n++; }
     catch{ sfx('missing'); toast(`Could not read ${fileName(p)}`); }
   }
@@ -6889,7 +6910,7 @@ async function refreshLinkedDecks(){
   const used=new Set(activeDecks().map(v=>v.deckId)); activeDecks().forEach(v=>{ const d=srcDeck(v); if(d) deckRefs(d).forEach(x=>used.add(x.id)); });
   for(const d of R().decks){ if(!d.path || !used.has(d.id)) continue;
     const m=await tinvoke('file_mtime',{ path:d.path }).catch(()=>0); if(!m){ missing++; continue; }
-    if(m!==d.mtime){ try{ const [text,mt]=await tinvoke('read_text',{ path:d.path }); const items=parseTokens(text,d.lines); if(items.length){ d.items=items; d.mtime=mt; changed++; } }catch{} } }
+    if(m!==d.mtime){ try{ const [text,mt]=await tinvoke('read_text',{ path:d.path }); const items=readDeckText(text,d).items; if(items.length){ d.items=items; d.mtime=mt; changed++; } }catch{} } }
   if(missing){ sfx('missing'); toast(`${missing} linked file${missing>1?'s were':' was'} not found, using the last copy`); }
   else if(changed) toast(`${changed} deck${changed>1?'s':''} updated from disk`);
 }
