@@ -1,6 +1,12 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.20.1**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.20.2**.
+
+## 2.20.2 (Dec 13): Connector: a new deck never overwrites a similar one
+- `mcpFindDeck(ref, exact)`: `update_deck` with `create: true` now matches only an id or the whole name, so creating "D&D: Encounter: City" no longer edits "D&D: Encounter: City at night" (it did: the lookup also took any deck whose name contained the text).
+- Without `exact`, a part of a name still works but only when it fits one deck; several matches give an error listing them (protects `delete_deck`, `add_to_formula`, slots too).
+- Content (via MCP, in the owner's data, not in the repo): One-Shot rebuilt on the three-act structure + Harmon's story circle; ~25 new D&D decks distilled from the owner's PDF archive; new formula D&D · Journey Day.
+- Tests: scratchpad `t/dk.js`.
 
 ## 2.20.1 (Dec 13): Randomizer: look up pictures of a token
 - 🔍 on every token (`tok-search`) opens a picture search for it in the browser (`openWeb`); Shift+click adds the deck name without a pack prefix (`deckHint`: "D&D: Props" -> "Props"). 🔍 next to the brief (`brief-search`) searches the whole brief (lines joined with ", ").

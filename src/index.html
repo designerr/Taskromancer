@@ -6926,7 +6926,12 @@ function mcpFindEvent(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(); 
 function mcpAlmCat(name){ if(name==null || name==='') return ''; const nm=String(name).trim().toLowerCase(); const c=state.alm.cats.find(x=>x.id===name || x.name.toLowerCase()===nm) || state.alm.cats.find(x=>x.name.toLowerCase().includes(nm)); if(!c) throw `No calendar category “${name}”. There are: ${state.alm.cats.map(x=>x.name).join(', ')}`; return c.id; }
 function mcpAlmCal(name){ if(name==null || name==='' || /^(private|me|mine)$/i.test(name)) return ''; const nm=String(name).trim().toLowerCase(); const c=state.alm.cals.find(x=>x.id===name || x.name.toLowerCase()===nm) || state.alm.cals.find(x=>x.name.toLowerCase().includes(nm)); if(!c) throw `No shared calendar “${name}”`; return c.id; }
 function mcpFindFormula(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(), F=R().formulas; if(!r) return FM() || F[0] || null; return F.find(f=>f.id===r) || F.find(f=>f.name.toLowerCase()===rl) || F.find(f=>f.name.toLowerCase().includes(rl)) || null; }
-function mcpFindDeck(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(), D_=R().decks; return D_.find(d=>d.id===r) || D_.find(d=>d.name.toLowerCase()===rl) || D_.find(d=>d.name.toLowerCase().includes(rl)) || null; }
+// exact = only an id or the whole name (used when a missing deck would be created, so a similar name is never overwritten);
+// otherwise a part of the name works too, but only when it points to one deck
+function mcpFindDeck(ref, exact){ const r=String(ref||'').trim(), rl=r.toLowerCase(), D_=R().decks; if(!r) return null;
+  const hit=D_.find(d=>d.id===r) || D_.find(d=>d.name.toLowerCase()===rl); if(hit || exact) return hit || null;
+  const part=D_.filter(d=>d.name.toLowerCase().includes(rl)); if(part.length>1) throw `“${r}” fits several decks: ${part.slice(0,8).map(d=>d.name).join(', ')}${part.length>8?'…':''}. Give the full name.`;
+  return part[0] || null; }
 const mcpDay = (v, what) => { if(v==null || v==='') return ''; if(v==='today') return today(); if(v==='tomorrow') return addDays(today(),1); if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw `${what||'Date'} must be YYYY-MM-DD`; return v; };
 // replace text inside a note's html without touching its formatting, pictures or links
 function mcpReplaceInHtml(html, find, by, all){ const doc=new DOMParser().parseFromString(`<body>${html}</body>`,'text/html'); let n=0;
@@ -7046,7 +7051,7 @@ const MCP_OPS = {
     orderByNeeds(activeDecks().filter(d=>d.kind!=='img')).forEach(d=>rollDeck(d)); picked.forEach(id=>(r.results[id]||[]).forEach(t=>{ t.locked=false; })); pushHistory();
     const modOf = id => modsOf(f).find(m=>m.slots.some(x=>x.id===id));
     return { formula:f.name, brief:briefAll(f, r.results), add_ons:modsOf(f).map(m=>m.name), results:views().map(v=>({ slot:(modOf(v.id)?`+${modOf(v.id).name} / `:'')+v.name, picked:(r.results[v.id]||[]).map(t=>t.img?fileName(t.img):tokText(t.t)) })), note:curSlots().some(s=>s.kind==='img')?'Picture slots are rolled only in the app.':undefined }; },
-  update_deck: a=>{ let d=mcpFindDeck(a.deck); if(!d){ if(!a.create) throw `No deck “${a.deck}”. Pass create: true to make it.`; d={ id:uid(), name:String(a.deck).trim().slice(0,60)||'New deck', items:[], amount:1, active:true }; R().decks.unshift(d); }
+  update_deck: a=>{ let d=mcpFindDeck(a.deck, !!a.create); if(!d){ if(!a.create) throw `No deck “${a.deck}”. Pass create: true to make it.`; d={ id:uid(), name:String(a.deck).trim().slice(0,60)||'New deck', items:[], amount:1, active:true }; R().decks.unshift(d); }
     const PT=x=>mcpList(x).map(t=>String(t).trim()).filter(Boolean);
     if(a.name){ const n=String(a.name).trim().slice(0,60); if(n && n!==d.name){ renameRefs(d.name, n); d.name=n; } } if(a.items) d.items=PT(a.items);
     const add=PT(a.add); add.forEach(t=>{ if(!d.items.some(x=>same(x,t))) d.items.push(t); });
@@ -7093,7 +7098,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.20.1';
+const APP_VER='2.20.2';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
