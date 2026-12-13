@@ -1,6 +1,17 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.18.1**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.19.0**.
+
+## 2.19.0 (Dec 13): Randomizer: groups, choosing tokens, linked slots, cards, dice, add-ons (MCP core 2.3.0)
+- **Groups**: `formula.group`, `deck.group` (free text, datalist). Group bar over the formula chips (`fGroups`, `state.ui.fGroup`, '~' = no group) and over the library (`dGroups`, `dGroupBar`, `state.ui.dGroup`); formula search `state.ui.fQ` when there are more than 10. Slot deck select uses optgroups. Daily settings get "Whole groups" chips (`daily-g` turns daily on/off for every formula of the group).
+- **Choose a token yourself**: ▾ on a token (or in the slot head) opens `.tpick` (`tpOpen`/`tpFill`/`tpApply`, `TP`): search the deck or type your own text. The pick is locked (also in `slot.locks`), then `rerollDependents`. One undo step ("Choose a token").
+- **Linked slots**: `{=Label}` in a deck line is replaced by what the slot with that label got in the same roll (`SLOTREF_RE`, `ctxFrom`, `curCtx`). `{A|B}` = deck A, else deck B (`refValue`). So `{Names: {=Race}|Names: Any}`. Rolls go in dependency order (`slotNeeds`, `orderByNeeds`); rerolling/choosing/Never on a slot rerolls the unlocked tokens of slots that use it.
+- **Dice and numbers in tokens**: `{3d6}`, `{d20+2}`, `{4d6kh3}`, `{18-60}` (`DICE_RE`, `RANGE_RE`, `diceValue`, `rollTerm`). Rolled once with the token (templates do not roll dice; put them in a deck line).
+- **Cards**: a template with several lines gives a multi-line brief; a line whose places are all empty is dropped (`briefFrom(f, results, extra)`). Brief / daily text use `white-space:pre-line`; Save to notes keeps the lines; the top line and the daily journal join them with " · ".
+- **Add-ons (modules)**: `f.module` (+ `f.modFor` = group offering it, '' = all) ; a formula keeps switched-on add-ons in `f.mods`. Chips "Add-ons" under the Roll row (`modRow`, `mod-tog`), add-on tokens under a "+ Name" header (`modHeadHtml`). `curSlots()` = the formula's slots + its add-ons' slots, so rolling, locks, picks, rerolls work for them; `briefAll(f, results)` = own brief + one per add-on (add-on templates and decks can use the formula's slots). Add-ons are never daily prompts themselves; the daily prompt of a formula includes its add-ons (`rollFormulaAlone`).
+- **Dice tab** (third tab of the left panel, `dicePanel`): click dice into a pool (Shift+click removes), bonus, Normal / Advantage / Disadvantage (each single d20 rolled twice), or type a formula (`parseDice`, `rollDiceExpr`: `2d6 + 1d20 + 3`, `4d6kh3`, `2d20kl1`). Result: total, every die (highest face green, ones red, dropped struck), natural 20 / 1, copy; earlier rolls re-roll on click. Stored in `rnd.dice { pool, mod, expr, adv, hist[30] }`.
+- MCP: `roll` gets `pick` ({"Race":"Dwarf"}) and `modules`; output brief is the full card with add-ons. `new_formula` / new `update_formula`: group, emoji, template, daily, module, module_for, modules, slots [{deck, amount, label}], add_slots, remove_slots. `update_deck`: group. `randomizer` read: groups, add-on info, syntax help. New `roll_dice` (worked out in the core, no app needed; times, advantage).
+- Tests: scratchpad `t/rn3.js` (33 checks).
 
 ## 2.18.1 (Dec 13): one way to store deck tokens (MCP core 2.2.1)
 - A token is shown exactly as stored: `tokText` no longer turns every dash into a space.
