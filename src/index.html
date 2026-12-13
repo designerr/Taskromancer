@@ -974,6 +974,9 @@ dialog{max-height:88vh;overflow:auto}
 .tr-src{margin-bottom:6px;font-size:12.5px}
 .tr-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tr-note{margin:6px 0 0;font-size:11.5px}
+.ti.tsr,.ib.tsr{font-size:11px;line-height:1;filter:grayscale(1);opacity:.75}
+.ti.tsr:hover,.ib.tsr:hover{filter:none;opacity:1}
+.srchsel{height:28px;width:auto;padding:0 6px}
 .ti.tpb,.ib.tpb{font-size:12px;line-height:1;color:var(--dim)}
 .gbar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 .gbar button{height:28px;padding:0 9px;font-size:12.5px;border:1px solid var(--edge);color:var(--muted);background:var(--card)}
@@ -2025,7 +2028,7 @@ function viewRnd(){
       <select class="field" data-rnd="sep" aria-label="Separator for Copy all">${[['; ','a; b'],[', ','a, b'],['\n','one per line'],[' ','a b']].map(([v,l])=>`<option value="${esc(v)}" ${r.sep===v?'selected':''}>${l}</option>`).join('')}</select>
       <button class="btn sm" data-act="rnd-copyall" ${mixGroups().length?'':'disabled'}>${IC.copy}Copy all</button>
     </div>
-    ${modRow(fm)}${(()=>{ const bt=briefAll(fm, r.results); return bt && mixGroups().length ? `<div class="brief"><span>${esc(bt)}${r.tr?.on?bt.split('\n').map(l=>trHtml(l,true)).join(''):''}</span><button class="ib" data-act="brief-copy" title="Copy the brief" aria-label="Copy the brief">${IC.copy}</button><button class="ib" data-act="brief-board" title="Open it on a board, with the images" aria-label="Open on a board">${IC.expand}</button></div>` : ''; })()}
+    ${modRow(fm)}${(()=>{ const bt=briefAll(fm, r.results); return bt && mixGroups().length ? `<div class="brief"><span>${esc(bt)}${r.tr?.on?bt.split('\n').map(l=>trHtml(l,true)).join(''):''}</span><button class="ib tsr" data-act="brief-search" title="Look up pictures for the whole brief" aria-label="Search pictures">🔍</button><button class="ib" data-act="brief-copy" title="Copy the brief" aria-label="Copy the brief">${IC.copy}</button><button class="ib" data-act="brief-board" title="Open it on a board, with the images" aria-label="Open on a board">${IC.expand}</button></div>` : ''; })()}
     <div class="results ${r.layout}">${groups.length ? groups.map(d=>modHeadHtml(d)+((d)=>{ const toks=r.results[d.id]||[];
       if(d.kind==='img') return `<div class="rg"><div class="rg-head"><span>🖼 ${esc(d.name)}</span><button class="ib" data-act="tok-add" data-id="${d.id}" title="One more image" aria-label="Add image">${IC.plus}</button></div><div class="toks imgtoks">${toks.length?toks.map((x,i)=>`<span class="tok timg ${x.locked?'locked':''}"><img src="${esc(imgUrl(x.img))}" alt="" title="${esc(x.t)}"><span class="ti-bar"><button class="ti" data-act="tok-reroll" data-id="${d.id}" data-sub="${i}" title="Another image" aria-label="Another image">${IC.reload}</button><button class="ti" data-act="tok-lock" data-id="${d.id}" data-sub="${i}" aria-pressed="${x.locked}" title="${x.locked?'Unlock':'Lock'}" aria-label="Lock">${x.locked?IC.lock:IC.unlock}</button><button class="ti" data-act="tok-open" data-id="${d.id}" data-sub="${i}" title="Open in viewer" aria-label="Open">${IC.expand}</button><button class="ti" data-act="tok-del" data-id="${d.id}" data-sub="${i}" title="Remove" aria-label="Remove">${IC.x}</button></span></span>`).join(''):'<span class="sub">not rolled yet</span>'}</div></div>`;
       return `<div class="rg${d.kind==='emo'?' rg-emo':''}">
@@ -2033,6 +2036,7 @@ function viewRnd(){
         <div class="toks">${toks.length ? toks.map((x,i)=>`<span class="tok ${x.locked?'locked':''}">
           <button class="tt" data-act="tok-reroll" data-id="${d.id}" data-sub="${i}" title="${x.locked?'Locked':'Click to reroll'}">${esc(x.t)}${trHtml(x.t)}</button>
           <button class="ti tpb" data-act="tok-pick" data-id="${d.id}" data-sub="${i}" title="Choose it yourself (the rest rolls around it)" aria-label="Choose">▾</button>
+          <button class="ti tsr" data-act="tok-search" data-id="${d.id}" data-sub="${i}" title="Look up pictures of it (Shift+click: together with the deck name)" aria-label="Search pictures">🔍</button>
           <button class="ti" data-act="tok-lock" data-id="${d.id}" data-sub="${i}" aria-pressed="${x.locked}" title="${x.locked?'Unlock':'Lock, rolls keep it'}" aria-label="Lock">${x.locked?IC.lock:IC.unlock}</button>
           ${r.weights && d.kind==='deck' ? `<button class="ti tw" data-act="tok-more" data-id="${d.id}" data-sub="${i}" aria-pressed="${tokW(srcDeck(d),x.src||x.t)>1}" title="${tokW(srcDeck(d),x.src||x.t)>1?'Comes up more often; click for normal':'More often: comes up about twice as often'}" aria-label="More often">★</button><button class="ti tw" data-act="tok-never" data-id="${d.id}" data-sub="${i}" title="Never: ${x.src?'this line of the deck':'this token'} won’t come up again (bring it back in the deck’s editor)" aria-label="Never">⊘</button>` : ''}
           <button class="ti" data-act="tok-copy" data-id="${d.id}" data-sub="${i}" title="Copy" aria-label="Copy">${IC.copy}</button>
@@ -2051,6 +2055,7 @@ function viewRnd(){
       <button class="sflag" data-act="rnd-overlap" aria-pressed="${r.noOverlap}" title="Within one deck, never pick tokens that share a word"><span class="box ${r.noOverlap?'on':''}">${PX.check}</span>No shared words</button>
       <button class="sflag" data-act="rnd-fresh" aria-pressed="${!!r.fresh}" title="Tokens you got recently wait until the rest of the deck has had a turn, like drawing cards until the deck is empty"><span class="box ${r.fresh?'on':''}">${PX.check}</span>Fresh draws</button>
       <button class="sflag" data-act="rnd-weights" aria-pressed="${!!r.weights}" title="★ and ⊘ buttons on tokens: More often and Never"><span class="box ${r.weights?'on':''}">${PX.check}</span>★ More often / ⊘ Never</button>
+      <label class="vol" title="Where 🔍 on a token looks for pictures">🔍 <select class="field srchsel" data-rnd-search aria-label="Search pictures on">${SEARCH_SITES.map(([k,l])=>`<option value="${k}" ${(r.search||'gimg')===k?'selected':''}>${l}</option>`).join('')}</select></label>
     </div>
     ${r.favs.length?`<div class="favs"><div class="sub">Kept combinations</div>${r.favs.map((f,i)=>`<div class="fav"><button class="fav-t" data-act="fav-load" data-id="${i}" title="Bring this combination back">${esc(f.text)}</button><button class="ib" data-act="fav-del" data-id="${i}" aria-label="Remove">${IC.x}</button></div>`).join('')}</div>`:''}
   </section></div>`;
@@ -3551,6 +3556,8 @@ const A_ = {
   'fav-load': (el,i)=>{ const f=R().favs[+i]; if(!f) return; R().results=JSON.parse(JSON.stringify(f.results)); pushHistory(); commit(); },
   'fav-del': (el,i)=>{ snap(); R().favs.splice(+i,1); commit(); },
   'rnd-layout': (el,id)=>{ R().layout=id; commit(); },
+  'tok-search': (el,id,i,e)=>{ const v=D(id), x=(R().results[id]||[])[+i]; if(!v||!x) return; const hint=deckHint(srcDeck(v)?.name||v.name); searchPics(e?.shiftKey && hint ? `${x.t} ${hint}` : x.t); },
+  'brief-search': ()=>{ const t=briefAll(FM(),R().results); searchPics(t.replace(/\n/g,', ')); },
   'tr-tog': ()=>{ const T=R().tr; T.on=!T.on; trFailed=false; commit(); },
   'tr-edit': (el,_,key,e)=>{ e?.stopPropagation?.(); trEdit(el,key); },
   'rnd-copyall': async ()=>{ if(await copyText(mixText())){ sfx('copy'); toast('Copied the whole mix'); } },
@@ -4029,6 +4036,7 @@ function onChange(e){
   if(d.hexemo!==undefined){ const h=MP()?.hexes.find(x=>x.id===d.hexemo); if(h){ h.emoji=firstGrapheme(el.value); softCommit(); } return; }
   if(d.fe){ softCommit(); return; }
   if(d.deckGroup || d.dice){ softCommit(); return; }
+  if('rndSearch' in d){ R().search=el.value; save(); return; }
   if('rndTrlang' in d){ R().tr.lang=el.value; trFailed=false; commit(); return; }
   if(d.slLabel!==undefined){ softCommit(); return; }
   if(d.nudgeMin!==undefined){ N()[d.nudgeMin]=clamp(Math.round(+el.value)||10,2,240); save(); return; }
@@ -6339,6 +6347,13 @@ async function cloudBackup(force){
   catch(e){ if(force!=='quiet') toast('Cloud copy failed: '+e); }
 }
 
+/* ================= randomizer: look up pictures of a token ================= */
+const SEARCH_SITES=[['gimg','Google Images'],['pin','Pinterest'],['wiki','Wikipedia'],['art','ArtStation']];
+function searchUrl(q, site){ const e=encodeURIComponent(String(q).replace(/\s+/g,' ').trim());
+  return site==='pin' ? `https://www.pinterest.com/search/pins/?q=${e}` : site==='wiki' ? `https://en.wikipedia.org/w/index.php?search=${e}` : site==='art' ? `https://www.artstation.com/search?sort_by=relevance&query=${e}` : `https://www.google.com/search?tbm=isch&q=${e}`; }
+// the deck name without a pack prefix like "D&D: " or "Char: "
+const deckHint = name => String(name||'').replace(/^[^:]{1,12}:\s*/,'').trim();
+function searchPics(q){ q=String(q||'').trim(); if(!q) return; openWeb(searchUrl(q, R().search||'gimg')); }
 /* ================= randomizer: translations (Google Translate, only for the randomizer; you can fix any translation) ================= */
 const TR_LANGS=[['en','EN'],['uk','UA'],['ru','RU']];
 let trBusy=false, trFailed=false;
@@ -7078,7 +7093,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.20.0';
+const APP_VER='2.20.1';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);

@@ -1,6 +1,11 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.20.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.20.1**.
+
+## 2.20.1 (Dec 13): Randomizer: look up pictures of a token
+- 🔍 on every token (`tok-search`) opens a picture search for it in the browser (`openWeb`); Shift+click adds the deck name without a pack prefix (`deckHint`: "D&D: Props" -> "Props"). 🔍 next to the brief (`brief-search`) searches the whole brief (lines joined with ", ").
+- Where to search: `rnd.search` = gimg (Google Images, default) / pin (Pinterest) / wiki (Wikipedia) / art (ArtStation), select in the randomizer settings row (`data-rnd-search`, `SEARCH_SITES`, `searchUrl`). Searches use the original token text, not the translation.
+- Tests: scratchpad `t/sr.js`.
 
 ## 2.20.0 (Dec 13): Randomizer translations (Google Translate)
 - Button **文A** in the randomizer toolbar (`tr-tog`) shows a translation under every token and every brief line; language select EN / UA / RU (`data-rnd-trlang`). Only the randomizer: notes are never sent anywhere.
