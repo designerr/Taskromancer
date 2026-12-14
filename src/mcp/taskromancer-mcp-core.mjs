@@ -18,7 +18,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-export const VERSION = '2.3.0';
+export const VERSION = '2.4.0';
 const argData = (() => { const i = process.argv.indexOf('--data'); return i > 0 ? process.argv[i + 1] : null; })();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = argData || process.env.TASKROMANCER_DATA ||
@@ -83,6 +83,21 @@ const findGoal = (s, ref) => { const r = String(ref || '').trim(), rl = r.toLowe
 const linkOut = l => l.u ? { title: l.t || undefined, url: l.u } : { title: l.label, path: l.path || l.rel, kind: l.kind };
 
 // ---------- read tools ----------
+// the week plan (Campaigns tab): hours planned per project for a week vs time given to its quests that week
+function weekPlan(s, a) {
+  const td = isoDay(), ref = !a.week || a.week === 'this_week' ? td : a.week === 'last_week' ? addDays(td, -7) : a.week === 'next_week' ? addDays(td, 7) : a.week;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ref)) throw new Error(`Unknown week "${a.week}". Use this_week, last_week, next_week or any day YYYY-MM-DD of that week.`);
+  const mon = monday(ref), end = addDays(mon, 6), plan = (s.wplan || {})[mon] || {}, spent = {};
+  for (const q of s.quests) for (const [d, ms] of Object.entries(q.days)) if (d >= mon && d <= end) spent[q.projectId] = (spent[q.projectId] || 0) + ms;
+  const name = pid => s.projects.find(p => p.id === pid)?.name;
+  const planned = Object.entries(plan).filter(([pid]) => name(pid)).map(([pid, min]) => { const pm = min * 60000, sp = spent[pid] || 0;
+    return { project: name(pid), planned: fmt(pm), planned_hours: hours(pm), spent: fmt(sp), spent_hours: hours(sp), left: pm > sp ? fmt(pm - sp) : '0m', over: sp > pm ? fmt(sp - pm) : '0m' }; });
+  const outside = Object.entries(spent).filter(([pid, ms]) => !(pid in plan) && name(pid) && ms >= 60000).sort((x, y) => y[1] - x[1]).map(([pid, ms]) => ({ project: name(pid), spent: fmt(ms), spent_hours: hours(ms) }));
+  const sum = (arr, f) => arr.reduce((x, r) => x + f(r), 0);
+  const pl = sum(Object.entries(plan).filter(([pid]) => name(pid)), ([, m]) => m * 60000), on = sum(Object.keys(plan), pid => spent[pid] || 0), off = sum(outside, r => spent[s.projects.find(p => p.name === r.project).id]);
+  return { week: `${mon} – ${end}`, planned_total: fmt(pl), on_plan: fmt(on), outside_plan: fmt(off), total: fmt(on + off), planned, outside_the_plan: outside,
+    note: 'The plan is separate from quest estimates. Time counts when it is given to a quest of the project (harvested time not yet given to quests is not counted).' };
+}
 function timeSummary(s, a) {
   const [from, to] = range(a.from, a.to), inR = d => d >= from && d <= to;
   const byProj = new Map(), byQuest = new Map(), byDay = new Map(); let total = 0;
@@ -269,6 +284,8 @@ const W = ' (needs "Read and change").';
 export const TOOLS = [
   { name: 'time_summary', description: 'Time tracked in Taskromancer for a day or period: total, per project category (Work, Personal…), per project with its quests, and per day. Use for daily/weekly/monthly reports.',
     inputSchema: { type: 'object', properties: { from: str('Start: YYYY-MM-DD or today, yesterday, this_week, last_week, this_month, last_month, this_year. Default today.'), to: str('End day YYYY-MM-DD (only with a date in "from").'), category: str('Only count projects in this category, e.g. "Work".') } }, read: true, run: (s, a) => timeSummary(s, a) },
+  { name: 'week_plan', description: 'The week plan (top of the Campaigns tab): hours planned per project for a week, time actually given to each that week, what is left or over, and projects that took time outside the plan.',
+    inputSchema: { type: 'object', properties: { week: str('this_week (default), last_week, next_week, or any day YYYY-MM-DD of the week.') } }, read: true, run: (s, a) => weekPlan(s, a) },
   { name: 'list_projects', description: 'Projects with their category, links and quests (ids, done, time spent, estimate, objectives). Use the ids with the other tools.',
     inputSchema: { type: 'object', properties: { project: str('Only this project (name or id).'), include_done: { type: 'boolean' }, include_frozen: { type: 'boolean' } } }, read: true, run: (s, a) => listProjects(s, a) },
   { name: 'get_quest', description: 'Everything about one quest: note, estimate, time spent (total and recent days), objectives, links, campaigns it belongs to.',
@@ -383,6 +400,10 @@ export const TOOLS = [
       add_slots: { type: 'array', items: { type: 'object', properties: { deck: str('Deck'), amount: { type: 'number' }, label: str('Label') }, required: ['deck'] } }, remove_slots: { type: 'array', items: { type: 'string' }, description: 'Slot labels to take out.' } } }, op: 'update_formula' },
   { name: 'add_to_formula', description: 'Add a deck slot to a randomizer formula'+W,
     inputSchema: { type: 'object', required: ['formula', 'deck'], properties: { formula: str('Formula name or id.'), deck: str('Deck name or id.'), amount: { type: 'number', description: 'How many items to pick.' }, label: str('Slot label (used in the template).') } }, op: 'add_to_formula' },
+  { name: 'set_week_plan', description: 'Set planned hours per project for a week in the week plan (Campaigns tab)'+W+' Hours are usually 4 (half a day) or 8 (a day) per project per day, added up for the week. Projects not listed keep their plan unless replace is true.',
+    inputSchema: { type: 'object', required: ['plan'], properties: { week: str('this_week (default), last_week, next_week, or any day YYYY-MM-DD of the week.'),
+      plan: { type: 'object', additionalProperties: { anyOf: [{ type: 'number' }, { type: 'string' }] }, description: 'Project name or id -> hours for the week (number like 16, or text like "12h30m"); 0 or "" takes the project out of the plan.' },
+      replace: { type: 'boolean', description: 'Clear the rest of that week\'s plan first.' } } }, op: 'set_week_plan' },
   { name: 'set_project_category', description: 'Put a project into a category, creating the category if needed (needs "Read and change"). Use an empty category to remove it.',
     inputSchema: { type: 'object', required: ['project', 'category'], properties: { project: str('Project name or id.'), category: str('Category name, e.g. Work.') } }, op: 'set_project_category' },
 ];

@@ -1,6 +1,13 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.20.2**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.21.0**.
+
+## 2.21.0 (Dec 14): Week plan on top of Campaigns
+- Why: work is planned per week in a spreadsheet (4h / 8h blocks per project), then managers' asks and old projects eat the time. The owner wants to see planned vs given per project for the week, separate from quest estimates.
+- `state.wplan = { monday: { projectId: minutes } }` (normalize cleans bad weeks/values; every week keeps its own plan). Panel `wpPanel()` at the top of Campaigns: week arrows (`ui.wpOff`), fold (`ui.wpOpen`), per project: hours field (`data-wp`, parseDur), −4h/+4h/+8h, bar spent/plan with an even-pace mark (Mon–Fri, by end of today, current week only), "left / not used / over". "Outside the plan": projects with time that week but no plan. Add a project (`data-wpadd`, starts at 8h), Copy last week's plan, Copy report (`wpReport`). Harvested time of that week not given to quests is shown as a hint (it is not counted until given).
+- Spent = sum of `q.days` of the project's quests in Mon–Sun, so it moves the moment harvest is allocated. Over-plan uses the amber `--near` colour, not red.
+- MCP core 2.4.0: `week_plan` (read) and `set_week_plan` (op; hours as number or "12h30m", 0 removes, `replace`).
+- Tests: scratchpad `t/wp.js`.
 
 ## 2.20.2 (Dec 13): Connector: a new deck never overwrites a similar one
 - `mcpFindDeck(ref, exact)`: `update_deck` with `create: true` now matches only an id or the whole name, so creating "D&D: Encounter: City" no longer edits "D&D: Encounter: City at night" (it did: the lookup also took any deck whose name contained the text).

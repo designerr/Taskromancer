@@ -232,6 +232,38 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* ---------- campaigns ---------- */
 .goal-add{display:grid;grid-template-columns:64px 1fr 160px auto;gap:8px;margin-bottom:12px}
+.wp{border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);background:var(--card);padding:10px 14px 12px;margin-bottom:18px}
+.wp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wp-head h3{margin:0;font:500 16px var(--f-px)}
+.wp-tog{background:none;border:0;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:8px;padding:0}
+.wp-tog i{font-style:normal;color:var(--muted);font-size:12px;width:12px}
+.wp-week{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:13px}
+.wp-week b{color:var(--text);font-weight:500;min-width:120px;text-align:center}
+.wp-sum{margin-left:auto;display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.wp-sum b{color:var(--text);font-weight:500}
+.wp-sum .over b,.wp-row .over{color:var(--near)}
+.wp-rows{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.wp-row{display:grid;grid-template-columns:minmax(120px,210px) 74px auto minmax(120px,1fr) 150px 26px;gap:8px;align-items:center;font-size:13px}
+.wp-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wp-row .field{padding:4px 6px;text-align:center}
+.wp-chips{display:flex;gap:3px}
+.wp-chips button{font-size:11.5px;padding:3px 6px;border:1px solid var(--edge);background:var(--well);color:var(--muted);cursor:pointer}
+.wp-chips button:hover{color:var(--text);border-color:var(--edge-hi)}
+.wp-bar{position:relative;height:14px;background:var(--well);box-shadow:inset 0 0 0 1px var(--edge);overflow:hidden}
+.wp-bar span{position:absolute;left:0;top:0;bottom:0;background:var(--soul-dim);transition:width .4s}
+.wp-bar span.full{background:var(--ok)}
+.wp-bar span.ov{background:var(--near)}
+.wp-bar em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bone);opacity:.7}
+.wp-num{white-space:nowrap;text-align:right;color:var(--muted)}
+.wp-num b{color:var(--text);font-weight:500}
+.wp-num small{display:block;font-size:11.5px}
+.wp-num small.left{color:var(--muted)} .wp-num small.ok{color:var(--ok)} .wp-num small.over{color:var(--near)}
+.wp-out{margin-top:10px;padding-top:8px;border-top:1px dashed var(--edge)}
+.wp-out h4{margin:0 0 4px;font-size:13px;font-weight:500;color:var(--near)}
+.wp-out .wp-row{grid-template-columns:minmax(120px,1fr) 150px}
+.wp-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.wp-foot .hint{margin:0;font-size:12px;color:var(--dim)}
+@media (max-width:760px){ .wp-row{grid-template-columns:1fr 70px 1fr 26px} .wp-chips,.wp-bar{display:none} }
 .goal-add select{font-size:18px;text-align:center}
 .goals{display:flex;flex-direction:column;gap:10px}
 .bar{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border:2px solid var(--abyss);box-shadow:inset 0 0 0 1px var(--edge);background:repeating-linear-gradient(135deg,var(--card) 0 8px,var(--well) 8px 16px);overflow:hidden;text-align:left}
@@ -1709,7 +1741,7 @@ const pcatDefaults = () => [{ id:'work', name:'Work', emoji:'💼', color:'blue'
 function fresh(){
   return { v:1, updatedAt:0,
     timer:{ state:'idle', acc:0, runStart:null, segStart:null },
-    pending:[], projects:[], quests:[], goals:[], notes:[], focus:null,
+    pending:[], projects:[], quests:[], goals:[], notes:[], focus:null, wplan:{},
     pcats:pcatDefaults(), tr:trDefaults(), alm:almDefaults(),
     cats:[{id:'idea',emoji:'💡',name:'Ideas'},{id:'work',emoji:'📌',name:'Work'},{id:'learn',emoji:'🧠',name:'Learning'},{id:'life',emoji:'🏠',name:'Personal'}],
     calc:['',''], dayTimed:{ day:'', ms:0 }, sess:sessDefaults(), rnd:rndDefaults(), quotes:{ active:'auto', lists:quoteDefaults() }, roots:[], boards:[], maps:[], tiles:{}, ach:{}, log:[], habits:[],
@@ -1731,6 +1763,9 @@ function normalize(s){
   if(!Array.isArray(o.boards)) o.boards=[];
   if(!Array.isArray(o.maps)) o.maps=[]; o.maps.forEach(m=>{ if(!Array.isArray(m.hexes)) m.hexes=[]; m.view ||= { x:0, y:0, z:1 }; if(!Array.isArray(m.routes)) m.routes=[]; if(!Array.isArray(m.marks)) m.marks=[]; m.inv ||= {}; });
   if(!Array.isArray(o.log)) o.log=[];
+  // week plan: { monday: { projectId: minutes } }, kept for every week
+  if(!o.wplan || typeof o.wplan!=='object' || Array.isArray(o.wplan)) o.wplan={};
+  for(const [w,m] of Object.entries(o.wplan)){ if(!/^\d{4}-\d\d-\d\d$/.test(w) || !m || typeof m!=='object'){ delete o.wplan[w]; continue; } for(const k of Object.keys(m)){ const v=Math.round(+m[k]); if(!(v>=0)) delete m[k]; else m[k]=v; } }
   if(!Array.isArray(o.habits)) o.habits=[]; o.habits.forEach(h=>{ h.log ||= {}; h.freq ||= { n:1, per:1 }; });
   o.mood = normMood(s.mood);
   if(!o.tiles || typeof o.tiles!=='object') o.tiles={}; if(!o.ach || typeof o.ach!=='object') o.ach={}; if(!Array.isArray(o.stats.days)) o.stats.days=[];
@@ -2772,7 +2807,7 @@ function viewCampaigns(){
     color:(a,b)=>(a.colorMode+(a.colorMode==='custom'?a.color:'')).localeCompare(b.colorMode+(b.colorMode==='custom'?b.color:''))||by.deadline(a,b),
     icon:(a,b)=>ICONS.indexOf(a.icon)-ICONS.indexOf(b.icon)||by.deadline(a,b), cat:(a,b)=>{ const i=g=>{ const k=state.pcats.findIndex(c=>c.id===g.pcat); return k<0?99:k; }; return i(a)-i(b)||by.deadline(a,b); }, manual:()=>0 };
   const gs=[...state.goals.filter(g=>(!ui.goalIcon||g.icon===ui.goalIcon) && inGcat(g,ui.goalCat))].sort(by[ui.goalSort]||by.deadline);
-  return `<div class="plate"><h2>${T.campaigns}</h2><span class="sub">long goals with a fixed deadline</span><span class="right legend">colour by progress <i></i></span></div>
+  return `${wpPanel()}<div class="plate"><h2>${T.campaigns}</h2><span class="sub">long goals with a fixed deadline</span><span class="right legend">colour by progress <i></i></span></div>
   <form class="goal-add" data-form="goal-add">
     <select class="field" name="i" aria-label="Icon">${ICONS.map(i=>`<option>${i}</option>`).join('')}</select>
     <input class="field" name="t" placeholder="Campaign, e.g. Launch the portfolio" required autocomplete="off" aria-label="Campaign name">
@@ -4005,6 +4040,7 @@ function onChange(e){
   const el=e.target, d=el.dataset;
   if(d.ui){ state.ui[d.ui]=el.value; softCommit(); return; }
   if(almChange(el)) return;
+  if(wpChange(el)) return;
   if(plkChange(el)) return;
   if(nrefChange(el)) return;
   if(trChange(el)) return;
@@ -7051,6 +7087,14 @@ const MCP_OPS = {
     orderByNeeds(activeDecks().filter(d=>d.kind!=='img')).forEach(d=>rollDeck(d)); picked.forEach(id=>(r.results[id]||[]).forEach(t=>{ t.locked=false; })); pushHistory();
     const modOf = id => modsOf(f).find(m=>m.slots.some(x=>x.id===id));
     return { formula:f.name, brief:briefAll(f, r.results), add_ons:modsOf(f).map(m=>m.name), results:views().map(v=>({ slot:(modOf(v.id)?`+${modOf(v.id).name} / `:'')+v.name, picked:(r.results[v.id]||[]).map(t=>t.img?fileName(t.img):tokText(t.t)) })), note:curSlots().some(s=>s.kind==='img')?'Picture slots are rolled only in the app.':undefined }; },
+  set_week_plan: a=>{ const td=today(), w=a.week, ref=!w||w==='this_week'?td:w==='last_week'?addDays(td,-7):w==='next_week'?addDays(td,7):String(w);
+    if(!/^\d{4}-\d\d-\d\d$/.test(ref)) throw `Unknown week “${w}”. Use this_week, last_week, next_week or a day YYYY-MM-DD`; const mon=mondayOf(ref);
+    const plan=a.plan && typeof a.plan==='object' ? a.plan : null; if(!plan) throw 'Give plan: { "Project": hours }';
+    const set=[]; for(const [ref2,v] of Object.entries(plan)){ const p=mcpFindProject(ref2); if(!p) throw `No project “${ref2}”`;
+      const min = typeof v==='number' ? Math.round(v*60) : (String(v).trim()==='' ? 0 : (/^\d+(?:[.,]\d+)?$/.test(String(v).trim()) ? Math.round(parseFloat(String(v).replace(',','.'))*60) : parseDur(v)));
+      if(min==null) throw `Could not read hours “${v}” for ${p.name}`; set.push([p.id,min]); }
+    if(a.replace) delete state.wplan[mon]; set.forEach(([pid,min])=>wpSet(mon,pid,min>0?min:null));
+    const m=state.wplan[mon]||{}; return { week:`${mon} – ${addDays(mon,6)}`, plan:Object.entries(m).map(([pid,min])=>({ project:P(pid)?.name, hours:Math.round(min/60*100)/100 })) }; },
   update_deck: a=>{ let d=mcpFindDeck(a.deck, !!a.create); if(!d){ if(!a.create) throw `No deck “${a.deck}”. Pass create: true to make it.`; d={ id:uid(), name:String(a.deck).trim().slice(0,60)||'New deck', items:[], amount:1, active:true }; R().decks.unshift(d); }
     const PT=x=>mcpList(x).map(t=>String(t).trim()).filter(Boolean);
     if(a.name){ const n=String(a.name).trim().slice(0,60); if(n && n!==d.name){ renameRefs(d.name, n); d.name=n; } } if(a.items) d.items=PT(a.items);
@@ -7098,7 +7142,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.20.2';
+const APP_VER='2.21.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -8000,6 +8044,72 @@ function sceneStep(){ const t=performance.now(), dt=Math.min(250, scLast ? t-scL
   const raf=()=>{ if(document.body.classList.contains('bg-still') || document.hidden){ setTimeout(()=>requestAnimationFrame(fr),250); return; } requestAnimationFrame(fr); };
   const fr=t=>{ if(t>=next-2){ next=Math.max(next+1000/SCENE_FPS, t-1000/SCENE_FPS/2); sceneStep(); } raf(); };
   raf(); })();
+/* ================= week plan: hours planned per project this week vs time actually given to it (top of Campaigns) ================= */
+// state.wplan[monday][projectId] = planned minutes. Separate from quest estimates; every week keeps its own plan.
+const wpMon = off => addDays(mondayOf(today()), 7*(off||0));
+const wpPlan = mon => state.wplan[mon] || {};
+function wpSpent(mon){ const end=addDays(mon,6), out={}; state.quests.forEach(q=>{ for(const [d,ms] of Object.entries(q.days||{})) if(d>=mon && d<=end) out[q.projectId]=(out[q.projectId]||0)+ms; }); return out; }
+function wpHarvest(mon){ const end=addDays(mon,6); let ms=state.pending.filter(c=>c.day>=mon && c.day<=end).reduce((a,c)=>a+(c.ms||0),0);
+  const t=state.timer; if(mon===wpMon(0) && t.state!=='idle') ms+=(t.acc||0)+(t.state==='running'&&t.runStart?now()-t.runStart:0); return ms; }
+const wpH = min => { const h=Math.floor(min/60), m=min%60; return h&&m?`${h}h ${m}m`:h?`${h}h`:`${m}m`; };
+function wpData(off){
+  const mon=wpMon(off), plan=wpPlan(mon), spent=wpSpent(mon);
+  const rows=Object.entries(plan).map(([pid,min])=>({ p:P(pid), pid, plan:min*MIN, spent:spent[pid]||0 })).filter(r=>r.p);
+  const out=Object.entries(spent).filter(([pid,ms])=>!(pid in plan) && ms>=MIN).map(([pid,ms])=>({ p:P(pid), pid, spent:ms })).filter(r=>r.p).sort((a,b)=>b.spent-a.spent);
+  const sum=k=>a=>a.reduce((x,r)=>x+r[k],0);
+  return { mon, end:addDays(mon,6), rows, out, planMs:sum('plan')(rows), onPlan:sum('spent')(rows), outMs:sum('spent')(out), harvest:wpHarvest(mon) };
+}
+function wpPanel(){
+  const ui=state.ui, off=ui.wpOff||0, D=wpData(off), open=ui.wpOpen!==false, cur=off===0, past=off<0;
+  // a mark for where an even pace through Mon–Fri would be by the end of today
+  const wd=(new Date(startOfIso(today())).getDay()+6)%7, pace=cur?Math.min(5,wd+1)/5:null;
+  const projName = p => `${p.emoji?esc(p.emoji)+' ':''}${esc(p.name)}`;
+  const diff = r => { const d=r.plan-r.spent; if(Math.abs(d)<MIN) return `<small class="ok">on plan</small>`; return d>0 ? `<small class="left">${fmtHM(d)} ${past?'not used':'left'}</small>` : `<small class="over">+${fmtHM(-d)} over</small>`; };
+  const row = r => { const f=r.plan?r.spent/r.plan:(r.spent?2:0), w=Math.min(1,f);
+    return `<div class="wp-row" data-wpp="${r.pid}">
+      <span class="wp-name" title="${esc(r.p.name)}">${projName(r.p)}</span>
+      <input class="field" data-wp="${r.pid}" value="${wpH(Math.round(r.plan/MIN))}" aria-label="Planned for ${esc(r.p.name)}" title="Planned this week, e.g. 16h or 12h30m">
+      <span class="wp-chips"><button data-act="wp-add" data-id="${r.pid}" data-sub="-240" title="4 hours less">−4h</button><button data-act="wp-add" data-id="${r.pid}" data-sub="240" title="Half a day more">+4h</button><button data-act="wp-add" data-id="${r.pid}" data-sub="480" title="A day more">+8h</button></span>
+      <span class="wp-bar" title="${fmtHM(r.spent)} of ${fmtHM(r.plan)}"><span class="${f>1.001?'ov':f>=0.999?'full':''}" style="width:${(w*100).toFixed(1)}%"></span>${pace!=null&&r.plan?`<em style="left:${(pace*100).toFixed(1)}%" title="Even pace through Mon–Fri, by the end of today"></em>`:''}</span>
+      <span class="wp-num"><b>${fmtHM(r.spent)}</b> / ${fmtHM(r.plan)}${diff(r)}</span>
+      <button class="ib" data-act="wp-del" data-id="${r.pid}" title="Take out of this week's plan" aria-label="Remove from plan">${IC.x}</button></div>`; };
+  const free=state.projects.filter(p=>!p.frozen && !(p.id in wpPlan(D.mon)));
+  const prev=wpPlan(addDays(D.mon,-7)), canCopy=Object.keys(prev).some(k=>P(k) && !(k in wpPlan(D.mon)));
+  const total=D.onPlan+D.outMs;
+  return `<div class="wp">
+    <div class="wp-head">
+      <button class="wp-tog" data-act="wp-toggle" aria-expanded="${open}"><i>${open?'▾':'▸'}</i><h3>Week plan</h3></button>
+      <span class="wp-week"><button class="ib" data-act="wp-week" data-sub="-1" title="Previous week" aria-label="Previous week">◀</button><b>${fmtDate(D.mon)} – ${fmtDate(D.end)}</b><button class="ib" data-act="wp-week" data-sub="1" title="Next week" aria-label="Next week">▶</button>${cur?'':`<button class="btn sm" data-act="wp-week" data-sub="0">This week</button>`}</span>
+      <span class="wp-sum"><span>Planned <b>${fmtHM(D.planMs)}</b></span><span>On plan <b>${fmtHM(D.onPlan)}</b></span><span class="${D.outMs>=MIN?'over':''}">Outside the plan <b>${fmtHM(D.outMs)}</b></span><span>Total <b>${fmtHM(total)}</b></span></span>
+    </div>
+    ${open?`<div class="wp-rows">${D.rows.map(row).join('') || `<p class="empty-note">No plan for this week yet. Add the projects you were given hours for, then the time you give to quests fills them in.</p>`}</div>
+    ${D.out.length?`<div class="wp-out"><h4>Outside the plan: ${fmtHM(D.outMs)}</h4>${D.out.map(r=>`<div class="wp-row"><span class="wp-name">${projName(r.p)}</span><span class="wp-num"><b>${fmtHM(r.spent)}</b></span></div>`).join('')}</div>`:''}
+    <div class="wp-foot">
+      <select class="field" data-wpadd="1" aria-label="Add a project to the plan"><option value="">+ Add a project (8h)…</option>${free.map(p=>`<option value="${p.id}">${projName(p)}</option>`).join('')}</select>
+      ${canCopy?`<button class="btn sm" data-act="wp-copy" title="Add last week's projects and hours">Copy last week's plan</button>`:''}
+      <button class="btn sm" data-act="wp-report" title="A short text report of this week to paste in a chat">${IC.copy||''}Copy report</button>
+      ${D.harvest>=MIN?`<span class="hint">${fmtHM(D.harvest)} cut from the timer is not given to quests yet</span>`:''}
+    </div>`:''}
+  </div>`;
+}
+function wpSet(mon, pid, min){ const m=(state.wplan[mon] ||= {}); if(min==null){ delete m[pid]; if(!Object.keys(m).length) delete state.wplan[mon]; } else m[pid]=Math.max(0,Math.min(200*60,Math.round(min))); }
+function wpChange(el){ const d=el.dataset, mon=wpMon(state.ui.wpOff||0);
+  if(d.wp){ const v=parseDur(el.value); if(v==null){ toast('Write hours like 16h, 12h30m or 6:30'); renderBoard(); return true; } wpSet(mon, d.wp, v); commit(); return true; }
+  if(d.wpadd!==undefined){ if(el.value) { wpSet(mon, el.value, 480); commit(); } return true; }
+  return false; }
+function wpReport(off){ const D=wpData(off), L=[`Week ${fmtDate(D.mon)} – ${fmtDate(D.end)}`];
+  D.rows.forEach(r=>{ const d=r.plan-r.spent; L.push(`${r.p.name}: ${fmtHM(r.spent)} of ${fmtHM(r.plan)} planned${Math.abs(d)<MIN?'':d>0?` (${fmtHM(d)} ${off<0?'not used':'left'})`:` (+${fmtHM(-d)} over)`}`); });
+  if(D.out.length){ L.push(`Outside the plan: ${fmtHM(D.outMs)}`); D.out.forEach(r=>L.push(`  ${r.p.name}: ${fmtHM(r.spent)}`)); }
+  L.push(`Total: ${fmtHM(D.onPlan+D.outMs)} (planned ${fmtHM(D.planMs)})`); return L.join('\n'); }
+Object.assign(A_, {
+  'wp-toggle': ()=>{ state.ui.wpOpen = state.ui.wpOpen===false; softCommit(); renderBoard(); },
+  'wp-week': (el,id,sub)=>{ state.ui.wpOff = sub==='0' ? 0 : (state.ui.wpOff||0)+(+sub); softCommit(); renderBoard(); },
+  'wp-add': (el,pid,sub)=>{ const mon=wpMon(state.ui.wpOff||0); wpSet(mon, pid, (wpPlan(mon)[pid]||0)+(+sub)); commit(); },
+  'wp-del': (el,pid)=>{ wpSet(wpMon(state.ui.wpOff||0), pid, null); commit(); },
+  'wp-copy': ()=>{ const mon=wpMon(state.ui.wpOff||0), prev=wpPlan(addDays(mon,-7)); let n=0; for(const [pid,min] of Object.entries(prev)) if(P(pid) && !(pid in wpPlan(mon))){ wpSet(mon,pid,min); n++; } commit(); toast(`${n} project${n===1?'':'s'} copied from last week`); },
+  'wp-report': async ()=>{ if(await copyText(wpReport(state.ui.wpOff||0))){ sfx('copy'); toast('Week report copied'); } },
+});
+
 /* ================= tick ================= */
 let lastClock='', lastS='', ticks=0;
 function tick(){
