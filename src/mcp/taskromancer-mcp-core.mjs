@@ -18,7 +18,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-export const VERSION = '2.4.0';
+export const VERSION = '2.4.1';
 const argData = (() => { const i = process.argv.indexOf('--data'); return i > 0 ? process.argv[i + 1] : null; })();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = argData || process.env.TASKROMANCER_DATA ||
@@ -92,11 +92,13 @@ function weekPlan(s, a) {
   const name = pid => s.projects.find(p => p.id === pid)?.name;
   const planned = Object.entries(plan).filter(([pid]) => name(pid)).map(([pid, min]) => { const pm = min * 60000, sp = spent[pid] || 0;
     return { project: name(pid), planned: fmt(pm), planned_hours: hours(pm), spent: fmt(sp), spent_hours: hours(sp), left: pm > sp ? fmt(pm - sp) : '0m', over: sp > pm ? fmt(sp - pm) : '0m' }; });
-  const outside = Object.entries(spent).filter(([pid, ms]) => !(pid in plan) && name(pid) && ms >= 60000).sort((x, y) => y[1] - x[1]).map(([pid, ms]) => ({ project: name(pid), spent: fmt(ms), spent_hours: hours(ms) }));
+  const skip = new Set(Array.isArray(s.wpSkip) ? s.wpSkip : ['personal']), counts = pid => { const p = s.projects.find(x => x.id === pid); return !skip.has(catOf(s, p) ? p.pcat : ''); };
+  const outside = Object.entries(spent).filter(([pid, ms]) => !(pid in plan) && name(pid) && ms >= 60000 && counts(pid)).sort((x, y) => y[1] - x[1]).map(([pid, ms]) => ({ project: name(pid), spent: fmt(ms), spent_hours: hours(ms) }));
   const sum = (arr, f) => arr.reduce((x, r) => x + f(r), 0);
   const pl = sum(Object.entries(plan).filter(([pid]) => name(pid)), ([, m]) => m * 60000), on = sum(Object.keys(plan), pid => spent[pid] || 0), off = sum(outside, r => spent[s.projects.find(p => p.name === r.project).id]);
   return { week: `${mon} – ${end}`, planned_total: fmt(pl), on_plan: fmt(on), outside_plan: fmt(off), total: fmt(on + off), planned, outside_the_plan: outside,
-    note: 'The plan is separate from quest estimates. Time counts when it is given to a quest of the project (harvested time not yet given to quests is not counted).' };
+    not_counted_categories: [...skip].map(k => k ? (s.pcats.find(c => c.id === k)?.name || k) : 'No category'),
+    note: 'Projects in not_counted_categories are left out of outside_the_plan unless planned. The plan is separate from quest estimates. Time counts when it is given to a quest of the project (harvested time not yet given to quests is not counted).' };
 }
 function timeSummary(s, a) {
   const [from, to] = range(a.from, a.to), inR = d => d >= from && d <= to;

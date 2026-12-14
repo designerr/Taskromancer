@@ -1,6 +1,11 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.21.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.21.1**.
+
+## 2.21.1 (Dec 15): Week plan leaves out chosen categories; 24-hour time fields
+- `state.wpSkip` (project category ids, '' = no category; default `['personal']`, also for old saves): their projects do not show in "Outside the plan" or its totals; a project you plan always counts. Chips "Count time of …" under the week plan (`wp-cat`, undoable) + "Edit categories…". MCP core 2.4.1: `week_plan` applies it and lists `not_counted_categories`.
+- The browser's `<input type="time">` follows Windows and showed AM/PM. Replaced by `clockField()` text fields (Time tab "Add time" start, treasury reminder time) read by `parseClock()`: 14:30, 1430, 930, 9, 9.05, 21-45, 9:30pm → "HH:MM"; tidied on change.
+- Tests: scratchpad `t/wp2.js`.
 
 ## 2.21.0 (Dec 14): Week plan on top of Campaigns
 - Why: work is planned per week in a spreadsheet (4h / 8h blocks per project), then managers' asks and old projects eat the time. The owner wants to see planned vs given per project for the week, separate from quest estimates.
