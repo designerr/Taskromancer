@@ -1,6 +1,16 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.21.1**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.22.0**.
+
+## 2.22.0 (Dec 17): the data folder can move to another drive (MCP core 2.5.0)
+- Why: drive C is full; the data folder held ~460 MB (boards 371 MB, backups 88 MB). Next release (Hall of Deeds, prototype in `../hall-prototype`) will add a pictures folder, also not on C.
+- `%AppData%\com.taskromancer.app\location.json` = `{ dir, old }`. `dir` empty = data in the app folder (as before). `data_dir()` reads it on every call; a missing folder (unplugged drive) or a damaged location.json is an error, never a silent return to the app folder, which may still hold an old copy.
+- Settings → Data folder: path, Open, Move… (`move_data`, async, off the main thread): copies `data.json`, `backups`, `boards`, `mcp` into the picked folder (or `<picked>\Taskromancer Data` when it is not empty), checks every file's size and `data.json` byte for byte, only then writes location.json; on failure removes what it copied and changes nothing. Progress as event `data-move` (percent). Saving waits during the copy (`dataMoving`, then one save into the new folder). Picking the app folder itself moves back.
+- The old copy stays until "Delete old copy" (`forget_old_data(keep:false)`: deletes only those four items + `data.json.tmp`, and the folder if then empty; two clicks) or "Keep it" (`keep:true`, just forgets it). A new move is refused while an old copy is pending.
+- Board pictures: the asset protocol scope is extended at runtime (`allow_directory(<data>\boards)`) at start and after a move; the static `$APPDATA/boards/**` in tauri.conf.json stays.
+- Claude connector: its two script files stay in the app folder (Claude's settings point there); its inbox/outbox move with the data. Core 2.5.0 finds the data through location.json on every call (next to itself, then in %AppData%), before the old "data.json next to me" rule, so a move made while Claude runs is followed at once.
+- Not moved: WebView2's own folder (`%LocalAppData%\com.taskromancer.app\EBWebView`, ~100 MB; it holds the localStorage copy). Possible later.
+- Tests: fake-desktop copy of the page (scratchpad `trtest/fake.js`): move with progress, no save during the copy and the next save into the new folder, failed move changes nothing, delete old copy (two clicks), connector paths. Connector: a node test with an old data.json next to the core and location.json pointing elsewhere reads the new place. The Rust side was not compiled locally (no Rust toolchain on this computer).
 
 ## 2.21.1 (Dec 15): Week plan leaves out chosen categories; 24-hour time fields
 - `state.wpSkip` (project category ids, '' = no category; default `['personal']`, also for old saves): their projects do not show in "Outside the plan" or its totals; a project you plan always counts. Chips "Count time of …" under the week plan (`wp-cat`, undoable) + "Edit categories…". MCP core 2.4.1: `week_plan` applies it and lists `not_counted_categories`.

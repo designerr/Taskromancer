@@ -8,7 +8,8 @@
 // No dependencies, only Node.js 18+. Claude starts it as:  node taskromancer-mcp.mjs
 //
 // How it talks to the app:
-//   reading  -> it reads %APPDATA%\com.taskromancer.app\data.json, which the app keeps saved;
+//   reading  -> it reads data.json in the data folder (%APPDATA%\com.taskromancer.app, or wherever
+//               Settings -> Data folder moved it; location.json in the app folder says where), which the app keeps saved;
 //   changing -> it drops a request into ...\mcp\inbox\, the running app carries it out (so undo,
 //               backups and the screen stay right) and answers in ...\mcp\outbox\.
 // Settings -> "Claude access" in the app decides: Off, Read only, or Read and change.
@@ -18,21 +19,26 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-export const VERSION = '2.4.1';
+export const VERSION = '2.5.0';
 const argData = (() => { const i = process.argv.indexOf('--data'); return i > 0 ? process.argv[i + 1] : null; })();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = argData || process.env.TASKROMANCER_DATA ||
+const APP_DIR = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'com.taskromancer.app');
+// the app's folder holds location.json when the data was moved to another folder; read on every call, so a move
+// made while Claude is running is followed at once
+const pointed = dir => { try { const l = JSON.parse(fs.readFileSync(path.join(dir, 'location.json'), 'utf8').replace(/^\uFEFF/, '')); return l.dir || dir; } catch { return null; } };
+const dataDir = () => argData || process.env.TASKROMANCER_DATA || pointed(HERE) ||
   (fs.existsSync(path.join(HERE, 'data.json')) ? HERE : null) ||   // the app puts this file next to its data
-  path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'com.taskromancer.app');
-const DATA_FILE = path.join(DATA_DIR, 'data.json');
-const INBOX = path.join(DATA_DIR, 'mcp', 'inbox');
-const OUTBOX = path.join(DATA_DIR, 'mcp', 'outbox');
+  pointed(APP_DIR) || APP_DIR;
+const DATA_FILE = () => path.join(dataDir(), 'data.json');
+const INBOX = () => path.join(dataDir(), 'mcp', 'inbox');
+const OUTBOX = () => path.join(dataDir(), 'mcp', 'outbox');
 
 // ---------- data ----------
 function load() {
   let raw;
-  try { raw = fs.readFileSync(DATA_FILE, 'utf8'); }
-  catch { throw new Error(`Taskromancer data not found at ${DATA_FILE}. Open the Taskromancer desktop app once so it saves its data.`); }
+  const file = DATA_FILE();
+  try { raw = fs.readFileSync(file, 'utf8'); }
+  catch { throw new Error(`Taskromancer data not found at ${file}. Open the Taskromancer desktop app once so it saves its data.`); }
   const s = JSON.parse(raw.replace(/^﻿/, ''));
   for (const k of ['projects', 'quests', 'notes', 'cats', 'pcats', 'log', 'pending', 'goals']) if (!Array.isArray(s[k])) s[k] = [];
   s.ui ||= {}; s.quests.forEach(q => { q.days ||= {}; });
@@ -267,8 +273,8 @@ function timerStatus(s) {
 async function viaApp(op, args) {
   const s = load(); mustRead(s);
   if (access(s) !== 'write') throw new Error('Taskromancer allows reading only. To let Claude add quests, notes or time, open Settings -> Claude access -> "Read and change".');
-  fs.mkdirSync(INBOX, { recursive: true }); fs.mkdirSync(OUTBOX, { recursive: true });
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), inF = path.join(INBOX, id + '.json'), outF = path.join(OUTBOX, id + '.json');
+  const inbox = INBOX(), outbox = OUTBOX(); fs.mkdirSync(inbox, { recursive: true }); fs.mkdirSync(outbox, { recursive: true });
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), inF = path.join(inbox, id + '.json'), outF = path.join(outbox, id + '.json');
   fs.writeFileSync(inF + '.tmp', JSON.stringify({ id, op, args, at: Date.now() })); fs.renameSync(inF + '.tmp', inF);
   for (let i = 0; i < 60; i++) {
     await new Promise(r => setTimeout(r, 250));

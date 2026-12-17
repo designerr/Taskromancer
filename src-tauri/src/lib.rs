@@ -27,10 +27,235 @@ fn err<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
 }
 
-fn data_dir(app: &AppHandle) -> Result<PathBuf, String> {
+// ---------- where the data lives ----------
+// The data can live in any folder (Settings → Data folder → Move…), e.g. on another drive. The app's own folder
+// in %AppData% then keeps only location.json, which says where the data is, plus the Claude connector files
+// and the window positions. Without location.json the data is in the app's own folder, as before.
+
+const POINTER: &str = "location.json";
+/// What a data folder holds; only these are copied when it moves and deleted with the old copy.
+const DATA_ITEMS: [&str; 4] = ["data.json", "backups", "boards", "mcp"];
+
+#[derive(serde::Serialize, serde::Deserialize, Default, Clone)]
+struct Location {
+    /// the data folder; empty = the app's own folder
+    #[serde(default)]
+    dir: String,
+    /// the folder the data was moved away from, kept until the owner deletes or keeps it
+    #[serde(default)]
+    old: String,
+}
+
+/// The app's own folder in %AppData%.
+fn base_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app.path().app_data_dir().map_err(err)?;
     fs::create_dir_all(&dir).map_err(err)?;
     Ok(dir)
+}
+
+/// A broken location.json is an error, never a silent return to the old folder (that could hold an old copy).
+fn read_location(base: &Path) -> Result<Location, String> {
+    let path = base.join(POINTER);
+    if !path.exists() {
+        return Ok(Location::default());
+    }
+    let text = fs::read_to_string(&path).map_err(err)?;
+    serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| format!("{} is damaged: {e}", path.display()))
+}
+
+fn write_location(base: &Path, loc: &Location) -> Result<(), String> {
+    let path = base.join(POINTER);
+    if loc.dir.is_empty() && loc.old.is_empty() {
+        if path.exists() {
+            fs::remove_file(&path).map_err(err)?;
+        }
+        return Ok(());
+    }
+    let tmp = base.join("location.json.tmp");
+    fs::write(&tmp, serde_json::to_string_pretty(loc).map_err(err)?).map_err(err)?;
+    fs::rename(&tmp, &path).map_err(err)
+}
+
+fn data_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let base = base_dir(app)?;
+    let loc = read_location(&base)?;
+    if loc.dir.is_empty() {
+        return Ok(base);
+    }
+    let dir = PathBuf::from(&loc.dir);
+    // never create it here: a missing folder means an unplugged drive, and saving somewhere else would split the data
+    if dir.is_dir() {
+        Ok(dir)
+    } else {
+        Err(format!("the data folder {} cannot be found. Is that drive connected?", loc.dir))
+    }
+}
+
+/// Paths compared the Windows way: case and the last slash do not matter.
+fn path_key(p: &Path) -> String {
+    let s = p.to_string_lossy().replace('/', "\\").to_lowercase();
+    s.trim_end_matches('\\').to_string()
+}
+fn same_path(a: &Path, b: &Path) -> bool {
+    path_key(a) == path_key(b)
+}
+fn inside(child: &Path, parent: &Path) -> bool {
+    path_key(child).starts_with(&(path_key(parent) + "\\"))
+}
+
+#[derive(serde::Serialize)]
+struct LocationInfo {
+    dir: String,
+    base: String,
+    old: String,
+    ok: bool,
+}
+
+#[tauri::command]
+fn data_location(app: AppHandle) -> Result<LocationInfo, String> {
+    let base = base_dir(&app)?;
+    let loc = read_location(&base)?;
+    let dir = if loc.dir.is_empty() { base.clone() } else { PathBuf::from(&loc.dir) };
+    Ok(LocationInfo { ok: dir.is_dir(), dir: dir.to_string_lossy().to_string(), base: base.to_string_lossy().to_string(), old: loc.old })
+}
+
+fn list_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
+    for entry in fs::read_dir(dir).map_err(err)? {
+        let path = entry.map_err(err)?.path();
+        if path.is_dir() {
+            list_files(&path, out)?;
+        } else {
+            out.push(path);
+        }
+    }
+    Ok(())
+}
+
+/// Copies the data to a new folder, checks every file, and only then points the app there.
+/// The old copy stays where it was until the owner deletes it (delete_old_data).
+#[tauri::command]
+async fn move_data(app: AppHandle, target: String) -> Result<String, String> {
+    let handle = app.clone();
+    tauri::async_runtime::spawn_blocking(move || move_data_now(&handle, &target)).await.map_err(err)?
+}
+
+fn move_data_now(app: &AppHandle, target: &str) -> Result<String, String> {
+    let base = base_dir(app)?;
+    let mut loc = read_location(&base)?;
+    if !loc.old.is_empty() && Path::new(&loc.old).exists() {
+        return Err(format!("the old copy in {} is still there. Delete it or keep it first.", loc.old));
+    }
+    let src = data_dir(app)?;
+    let picked = PathBuf::from(target.trim());
+    if !picked.is_absolute() || !picked.is_dir() {
+        return Err("pick a folder that exists".into());
+    }
+    let home = same_path(&picked, &base);
+    let empty = |d: &Path| fs::read_dir(d).map(|mut r| r.next().is_none()).unwrap_or(false);
+    let dest = if home || empty(&picked) { picked.clone() } else { picked.join("Taskromancer Data") };
+    if same_path(&dest, &src) {
+        return Err("the data is already in that folder".into());
+    }
+    if inside(&dest, &src) || inside(&src, &dest) {
+        return Err("pick a folder outside the current data folder".into());
+    }
+    if !home && dest.exists() && !empty(&dest) {
+        return Err(format!("{} already has files in it. Pick an empty folder.", dest.display()));
+    }
+    let created = !dest.exists();
+    fs::create_dir_all(&dest).map_err(err)?;
+
+    // what to copy: the data file, backups, board pictures and the connector's inbox
+    let mut files = Vec::new();
+    for name in DATA_ITEMS {
+        let p = src.join(name);
+        if p.is_dir() {
+            list_files(&p, &mut files)?;
+        } else if p.is_file() {
+            files.push(p);
+        }
+    }
+    let total: u64 = files.iter().map(|f| fs::metadata(f).map(|m| m.len()).unwrap_or(0)).sum();
+    let mut done: u64 = 0;
+    let mut last_pct = 0;
+    let mut copy_all = || -> Result<(), String> {
+        for f in &files {
+            let rel = f.strip_prefix(&src).map_err(err)?;
+            let to = dest.join(rel);
+            if let Some(parent) = to.parent() {
+                fs::create_dir_all(parent).map_err(err)?;
+            }
+            fs::copy(f, &to).map_err(|e| format!("could not copy {}: {e}", rel.display()))?;
+            done += fs::metadata(f).map(|m| m.len()).unwrap_or(0);
+            let pct = if total > 0 { done * 100 / total } else { 100 };
+            if pct != last_pct {
+                last_pct = pct;
+                let _ = app.emit("data-move", pct);
+            }
+        }
+        // check: every file is there with the same size, and the data file is the same byte for byte
+        for f in &files {
+            let rel = f.strip_prefix(&src).map_err(err)?;
+            let a = fs::metadata(f).map_err(err)?.len();
+            let b = fs::metadata(dest.join(rel)).map_err(|_| format!("{} is missing in the new folder", rel.display()))?.len();
+            if a != b {
+                return Err(format!("{} did not copy completely", rel.display()));
+            }
+        }
+        if src.join("data.json").exists() && fs::read(src.join("data.json")).map_err(err)? != fs::read(dest.join("data.json")).map_err(err)? {
+            return Err("the data file did not copy correctly".into());
+        }
+        Ok(())
+    };
+    if let Err(e) = copy_all() {
+        // nothing has switched; take back what this move copied (into the app's own folder it only overwrote its own files)
+        if !home {
+            for name in DATA_ITEMS {
+                let p = dest.join(name);
+                let _ = if p.is_dir() { fs::remove_dir_all(&p) } else { fs::remove_file(&p) };
+            }
+            if created {
+                let _ = fs::remove_dir(&dest);
+            }
+        }
+        return Err(format!("{e}. Nothing was changed, your data is where it was."));
+    }
+
+    loc.dir = if home { String::new() } else { dest.to_string_lossy().to_string() };
+    loc.old = src.to_string_lossy().to_string();
+    write_location(&base, &loc)?;
+    let _ = app.asset_protocol_scope().allow_directory(dest.join("boards"), true);
+    Ok(dest.to_string_lossy().to_string())
+}
+
+/// After a move: delete the old copy (keep = false) or keep it as it is and stop asking (keep = true).
+#[tauri::command]
+fn forget_old_data(app: AppHandle, keep: bool) -> Result<(), String> {
+    let base = base_dir(&app)?;
+    let mut loc = read_location(&base)?;
+    if loc.old.is_empty() {
+        return Ok(());
+    }
+    let old = PathBuf::from(&loc.old);
+    if !keep && old.exists() {
+        if same_path(&old, &data_dir(&app)?) {
+            return Err("that is the folder in use now".into());
+        }
+        // only what the app itself put there; anything else in that folder stays
+        for name in DATA_ITEMS.iter().chain(["data.json.tmp"].iter()) {
+            let p = old.join(name);
+            if p.is_dir() {
+                fs::remove_dir_all(&p).map_err(err)?;
+            } else if p.is_file() {
+                fs::remove_file(&p).map_err(err)?;
+            }
+        }
+        if !same_path(&old, &base) {
+            let _ = fs::remove_dir(&old); // only if it is empty now
+        }
+    }
+    loc.old.clear();
+    write_location(&base, &loc)
 }
 
 fn mtime_ms(path: &Path) -> u64 {
@@ -683,6 +908,11 @@ pub fn run() {
             }
             tray.build(app)?;
 
+            // board pictures are shown straight from disk; when the data lives elsewhere, allow that folder too
+            if let Ok(dir) = data_dir(app.handle()) {
+                let _ = app.asset_protocol_scope().allow_directory(dir.join("boards"), true);
+            }
+
             // started by Windows at login: open minimised instead of in the face
             if std::env::args().any(|a| a == "--autostart") {
                 if let Some(w) = app.get_webview_window("main") {
@@ -703,6 +933,9 @@ pub fn run() {
             load_state,
             save_state,
             reveal_data,
+            data_location,
+            move_data,
+            forget_old_data,
             read_text,
             file_mtime,
             pick_txt_files,

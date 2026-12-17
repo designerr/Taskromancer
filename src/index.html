@@ -6943,12 +6943,13 @@ function openUpdate(){
 // mcp/taskromancer-mcp.mjs is a small MCP server Claude starts with Node. It reads data.json by itself;
 // for changes it drops a request into <data>\mcp\inbox, we carry it out here (one undo step each) and answer in <data>\mcp\outbox.
 let mcpDir=null, mcpBusy=false, mcpSeen=new Set();
-async function mcpPaths(){ if(!mcpDir){ const b=await tinvoke('board_dir'); const data=b.replace(/[\\/]boards[\\/]?$/,''); mcpDir={ data, root:data+'\\mcp', script:data+'\\taskromancer-mcp.mjs', roaming:data.replace(/[\\/][^\\/]+$/,'') }; } return mcpDir; }
+// the connector files stay in the app's own folder (Claude's settings point there); its inbox goes with the data, wherever that lives
+async function mcpPaths(){ if(!mcpDir){ const L=await tinvoke('data_location'), base=L.base; mcpDir={ data:L.dir, root:L.dir+'\\mcp', script:base+'\\taskromancer-mcp.mjs', core:base+'\\taskromancer-mcp-core.mjs', roaming:base.replace(/[\\/][^\\/]+$/,'') }; } return mcpDir; }
 const writeText = (path, text) => tinvoke('write_bytes', new TextEncoder().encode(text), { headers:{ path:encodeURIComponent(path) } });
 // keep a fresh copy of the server script next to the data, so Claude always starts the version that matches this app
 // two files: the tools (…-core.mjs, replaced on every update and picked up by a running connector by itself) and the small server Claude starts
 async function mcpInstallScript(){ const P=await mcpPaths(), get=async f=>(await fetch('mcp/'+f)).text();
-  const core=await get('taskromancer-mcp-core.mjs'), main=await get('taskromancer-mcp.mjs'), corePath=P.data+'\\taskromancer-mcp-core.mjs';
+  const core=await get('taskromancer-mcp-core.mjs'), main=await get('taskromancer-mcp.mjs'), corePath=P.core;
   const same=async(path,text)=>{ try{ return (await tinvoke('read_text',{ path }))[0]===text; }catch{ return false; } };
   if(!await same(corePath, core)) await writeText(corePath, core); if(!await same(P.script, main)) await writeText(P.script, main);
   state.ui.mcpInstalled=true; save(); return P.script; }
@@ -7157,14 +7158,15 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.21.1';
+const APP_VER='2.22.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
 const fileName = p => String(p||'').split(/[\\/]/).pop();
-var deskLoaded=false, deskT=null, closeRemember=false, curImg=null, lastMini='';
+var deskLoaded=false, deskT=null, dataMoving=false, deskPending=false, dataLoc=null, closeRemember=false, curImg=null, lastMini='';
 function deskSave(immediate){
   if(!DESK || !deskLoaded) return Promise.resolve(); clearTimeout(deskT);
+  if(dataMoving){ deskPending=true; return Promise.resolve(); }   // the data folder is being copied: save right after, into the new folder
   const run=()=>{ const json=JSON.stringify(state); try{ localStorage.setItem(LS, json); }catch{} if(json.includes('data:image')) scheduleImgExt(); return tinvoke('save_state',{ json, day:isoDay(), hour:isoDay()+'-'+pad(new Date().getHours()) }).then(()=>setSync('Saved to disk')).catch(e=>setSync('Could not save: '+e)); };
   if(immediate) return run(); deskT=setTimeout(run,700); return Promise.resolve();
 }
@@ -7172,6 +7174,7 @@ async function deskQuit(){ clearTimeout(deskT); try{ await trSyncNow({ quiet:tru
 const deskNotify = (title, body) => { if(DESK) tinvoke('notify',{ title, body }).catch(()=>{}); };
 async function deskInit(){
   document.body.classList.add('desk'); try{ boardDir=await tinvoke('board_dir'); }catch{}
+  try{ dataLoc=await tinvoke('data_location'); if(!dataLoc.ok) toast('Your data folder '+dataLoc.dir+' cannot be found. Connect that drive and restart Taskromancer.'); }catch(e){ toast('Could not find the data folder: '+e); }
   let first=false;
   try{ const j=await tinvoke('load_state'); if(j) state=normalize(JSON.parse(j)); else if(!state.projects.length){ loadDemo(); first=true; } }
   catch(e){ toast('Could not read saved data: '+e); }
@@ -7206,8 +7209,28 @@ function desktopSettings(){
     <div class="cloud"><span>Copies in a cloud folder</span>${ui.cloudDir?`<b title="${esc(ui.cloudDir)}">${esc(fileName(ui.cloudDir))}</b><label>keep the last <input class="field" type="number" min="1" max="999" data-cloud-keep value="${ui.cloudKeep||30}"> copies</label><button class="btn sm" data-act="cloud-now">Copy now</button><button class="btn sm" data-act="cloud-dir">Change</button><button class="ib" data-act="cloud-off" aria-label="Stop cloud copies" title="Stop making copies there">${IC.x}</button>`:`<button class="btn sm" data-act="cloud-dir">Pick a folder…</button><span class="sub">a Google Drive, Dropbox or OneDrive folder: a copy goes there once a day and when you quit</span>`}</div>
     <div class="sflags"><button class="sflag" data-act="desk-autostart" aria-pressed="${!!ui.autostart}"><span class="box ${ui.autostart?'on':''}">${PX.check}</span>Start Taskromancer when Windows starts</button></div>
     <div class="toolbar" style="margin:10px 0">When you close the window<div class="seg" role="group" aria-label="When you close the window">${[['ask','Ask'],['tray','Minimize to tray'],['quit','Quit']].map(([k,l])=>`<button data-act="close-action" data-id="${k}" aria-pressed="${ca===k}">${l}</button>`).join('')}</div></div>
-    <div class="dlg-row"><button class="btn sm" data-act="upd-check">Check for updates</button><button class="btn sm" data-act="mini-open">Open mini timer</button><button class="btn sm" data-act="fullscreen">Full screen (F11)</button><button class="btn sm" data-act="data-folder">Open data folder</button></div>
-    <p class="hint" style="margin-top:8px">Your data is saved to a file on this computer. The data folder keeps a backup for every hour of the last two days and for each of the last 14 days.</p>`;
+    <div class="dlg-row"><button class="btn sm" data-act="upd-check">Check for updates</button><button class="btn sm" data-act="mini-open">Open mini timer</button><button class="btn sm" data-act="fullscreen">Full screen (F11)</button></div>
+    ${dataFolderRow()}`;
+}
+// Settings → Data folder: where the data, backups and board pictures live, and moving them (e.g. off a full drive C)
+function dataFolderRow(){ const L=dataLoc; if(!L) return '';
+  return `<h3 class="dh">Data folder</h3>
+    <div class="cloud"><b style="word-break:break-all" title="${esc(L.dir)}">${esc(L.dir)}</b><button class="btn sm" data-act="data-folder">Open</button><button class="btn sm" data-act="data-move"${dataMoving?' disabled':''}>Move…</button></div>
+    ${dataMoving?`<p class="hint" id="dataMoveProg">Copying your data… 0%. Keep Taskromancer open.</p>`:''}
+    ${L.old && !dataMoving?`<div class="cloud" style="border:1px solid var(--edge);border-radius:8px;padding:8px 10px"><span>The old copy is still in <b style="word-break:break-all">${esc(L.old)}</b>. Check that everything is in place, then delete it to free the space.</span><button class="btn sm" data-act="data-old-delete">Delete old copy</button><button class="btn sm" data-act="data-old-keep" title="Leave those files as they are and stop showing this">Keep it</button></div>`:''}
+    <p class="hint" style="margin-top:8px">Your data, backups and board pictures live here. Move… copies them to another folder, checks every file and switches over; the old copy is deleted only when you say so. To move back, pick <code style="word-break:break-all">${esc(L.base)}</code>. The folder keeps a backup for every hour of the last two days and for each of the last 14 days.</p>`; }
+async function moveData(dir){
+  clearTimeout(deskT); await deskSave(true);                 // the newest data goes along
+  dataMoving=true; deskPending=false; tinvoke('close_board_window').catch(()=>{}); openSettings();
+  const un=await window.__TAURI__.event.listen('data-move', e=>{ const p=$('#dataMoveProg'); if(p) p.textContent=`Copying your data… ${e.payload}%. Keep Taskromancer open.`; });
+  let ok=false;
+  try{ await tinvoke('move_data',{ target:dir }); ok=true; }
+  catch(e){ toast('Could not move: '+e); }
+  finally{ un(); dataMoving=false; }
+  try{ dataLoc=await tinvoke('data_location'); boardDir=await tinvoke('board_dir'); }catch{}
+  mcpDir=null; if(ok && state.ui.mcpInstalled) mcpInstallScript().catch(()=>{});
+  if(ok){ tileUrl.clear(); renderAll(); }                    // pictures are shown from the new folder from now on
+  await deskSave(true); deskPending=false; openSettings(); if(ok) toast('Moved. Taskromancer now saves to the new folder');
 }
 function pushMini(){
   if(!DESK || BOARDWIN) return; const r=state.sess.run, th=TH(), f=state.focus&&Q(state.focus);
@@ -7261,6 +7284,9 @@ const DESK_ACTIONS = {
   'mini-open': ()=>{ tinvoke('open_mini').catch(e=>toast('Could not open the mini timer: '+e)); },
   'fullscreen': ()=> tinvoke('toggle_fullscreen'),
   'data-folder': ()=> tinvoke('reveal_data').catch(e=>toast('Could not open the folder: '+e)),
+  'data-move': async ()=>{ if(dataMoving) return; const dir=await tinvoke('pick_folder').catch(()=>null); if(dir) moveData(dir); },
+  'data-old-delete': async (el)=>{ if(!arm(el,'Delete it for good?')) return; try{ await tinvoke('forget_old_data',{ keep:false }); toast('Old copy deleted'); }catch(e){ toast('Could not delete: '+e); } dataLoc=await tinvoke('data_location').catch(()=>dataLoc); openSettings(); },
+  'data-old-keep': async ()=>{ try{ await tinvoke('forget_old_data',{ keep:true }); }catch(e){ toast(''+e); } dataLoc=await tinvoke('data_location').catch(()=>dataLoc); openSettings(); },
   'img-folder': async ()=>{ const f=await tinvoke('pick_folder').catch(()=>null); if(f){ R().imgFolder=f; commit(); randomImage(); } },
   'img-random': ()=> randomImage(),
   'img-auto': ()=>{ R().imgAuto=!R().imgAuto; commit(); },
