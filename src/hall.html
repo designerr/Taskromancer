@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hall of Deeds</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{ --vw:100vw; --u:1vh; --stone:#26232b; --stone2:#1d1b22; --brass:#c9a24a; --brass-d:#7a5c22; --glow:#ffb347; --ink:#efe6d2; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0a0e;color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+#view{position:fixed;inset:0;perspective:900px;perspective-origin:50% 46%;cursor:grab;overflow:hidden}
+#view.drag{cursor:grabbing}
+#cam,#world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.pl{position:absolute;transform-style:preserve-3d;backface-visibility:visible}
+/* surfaces: painted tiles from the PSD. Across the hall a whole number of tiles fits between the walls (floor 3, ceiling 4),
+   so every tile meets the wall on its own edge and the pattern is symmetric under the lamps. Along the hall the tile
+   length is continued from section to section (the floor boards are shifted per section), so sections join without a seam. Wall rows start at the floor line. */
+.floor{background:url(hall/tex_rug.webp) 50% 0/616px 480px repeat-y,url(hall/tex_floor.webp) 0 0/33.3333% 320px repeat}
+.ceil{background:linear-gradient(#0003,#0003),url(hall/tex_ceiling.webp) 0 0/25% 240px repeat}
+.wall{background:linear-gradient(#fff1 0%,#0000 55%,#0003 100%),url(hall/tex_wall.webp) 0 100%/240px 120px repeat}
+.wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(#3b2a1d,#2a1d14);border-top:4px solid #4d3826}
+/* the thin top moulding where the wall meets the ceiling, same wood as the skirting, lit from below edge */
+.wall::before,.endwall::before{content:"";position:absolute;left:0;right:0;top:0;height:26px;z-index:1;background:linear-gradient(#22170f,#3b2a1d);border-bottom:3px solid #4d3826;box-shadow:0 6px 10px #0007}
+.endwall{background:radial-gradient(ellipse at 50% 72%,#ff9a3c40 0,#0000 50%),linear-gradient(#0007,#0007),url(hall/tex_wall.webp) 50% 0/240px 120px repeat;display:flex;align-items:flex-end;justify-content:center}
+.door{width:300px;height:420px;border-radius:150px 150px 0 0;background:radial-gradient(ellipse at 50% 80%,#ffcf7a 0,#c97a2a 30%,#3b2414 70%);box-shadow:0 0 120px 40px #c97a2a55;border:10px solid #3b2a1d}
+/* frames */
+.frame{position:absolute;padding:16px;border-radius:3px;cursor:pointer;
+  background:linear-gradient(135deg,#e7c873,#a37a2c 30%,#f0d27e 50%,#8a6424 75%,#d6b15c);
+  box-shadow:inset 0 0 0 3px #5a4118,inset 0 0 0 7px #c9a24a,0 30px 40px -10px #000c,0 0 0 2px #2a1e0c}
+.frame img{display:block;width:100%;height:100%;object-fit:cover;box-shadow:inset 0 0 0 2px #0008;background:#000}
+.frame .glass{position:absolute;inset:16px;background:linear-gradient(120deg,#fff1 0,transparent 30%,transparent 70%,#fff1);pointer-events:none}
+.frame.empty{background:none;border:6px dashed #c9a24a88;box-shadow:none;display:flex;align-items:center;justify-content:center;text-align:center;font:600 30px Georgia,serif;color:#c9a24acc;padding:40px}
+.plaque{position:absolute;left:50%;transform:translateX(-50%);bottom:-62px;min-width:200px;padding:6px 16px;text-align:center;
+  background:linear-gradient(#d8b766,#9c7530);color:#2a1d0a;border-radius:3px;box-shadow:0 4px 8px #000a,inset 0 0 0 1px #f5dc94;font:600 15px Georgia,serif;white-space:nowrap}
+.plaque small{display:block;font:500 11px "Segoe UI",sans-serif;opacity:.75}
+/* a faint warm wash around each painting: centred on the frame, fading out before the top moulding */
+.spot{position:absolute;pointer-events:none;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ffd99016 0,#ffd99008 50%,transparent 100%)}
+/* torches */
+.torch{position:absolute;width:40px;height:120px;pointer-events:none}
+.torch i{position:absolute;left:12px;bottom:0;width:16px;height:60px;background:linear-gradient(90deg,#3b2a1d,#5a4130,#3b2a1d);border-radius:3px}
+.torch b{position:absolute;left:6px;bottom:52px;width:28px;height:44px;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 70%,#fff3c4 0,#ffb347 35%,#e0591f 65%,transparent 72%);animation:flick 1.6s infinite alternate ease-in-out;transform-origin:50% 100%}
+.torch u{position:absolute;left:-130px;top:-120px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#ff9a3c2e 0,#ff9a3c10 40%,transparent 70%);animation:glow 2.3s infinite alternate}
+@keyframes flick{0%{transform:scale(1,1) skewX(0)}40%{transform:scale(.92,1.08) skewX(3deg)}100%{transform:scale(1.04,.95) skewX(-2deg)}}
+@keyframes glow{from{opacity:.75}to{opacity:1}}
+.lamp{position:absolute;width:60px;height:200px;pointer-events:none}
+/* sconces and chandeliers: flat cards set crosswise in 3D so they read as volume from any angle */
+.prop{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
+.card{position:absolute;transform-style:preserve-3d;backface-visibility:visible}
+.card img{display:block;width:100%;height:100%}
+/* flames and their light stand still: 64 flames moving all the time kept the whole hall redrawing every frame */
+.card.fire img{filter:drop-shadow(0 0 5px #ffb347) drop-shadow(0 0 14px #ff8a1f88)}
+.card.glow{border-radius:50%;background:radial-gradient(circle,#ffb35a30 0,#ff9a3c14 40%,transparent 70%)}
+/* while the window is in the background, everything that moves on its own waits */
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
+.lamp::before{content:"";position:absolute;left:29px;top:0;width:2px;height:150px;background:#0008}
+.lamp::after{content:"";position:absolute;left:10px;top:146px;width:40px;height:26px;border-radius:40px 40px 6px 6px;background:linear-gradient(#a37a2c,#5a4118);box-shadow:0 18px 50px 14px #ffbf6a55}
+/* overlays */
+#fog{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 30%,#0b0a0e99 75%,#0b0a0e 100%)}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui>*{pointer-events:auto}
+.title{position:absolute;left:28px;top:22px;font:700 13px/1 "Segoe UI";letter-spacing:.18em;color:#c9a24a;text-transform:uppercase}
+.title b{display:block;font:600 34px/1.1 Georgia,serif;letter-spacing:0;color:var(--ink);text-transform:none;margin-top:6px;text-shadow:0 2px 0 #000}
+.hint{position:absolute;right:24px;top:22px;text-align:right;font-size:12.5px;color:#a89f8c}
+/* the buttons sit bottom-left; if the bubble would reach them, they hop up above it (a step: 0 or the bubble height) */
+.nav{position:absolute;z-index:6;left:24px;bottom:calc(24px + clamp(0px, (250px - var(--vw)/2 + 40.5vh) * 1000, 21vh));display:flex;gap:8px}
+.nav button{background:#1c1a20e6;color:var(--ink);border:1px solid #c9a24a66;padding:9px 14px;border-radius:999px;font:600 13px "Segoe UI";cursor:pointer}
+.nav button:hover{border-color:#c9a24a}
+/* the guide */
+/* the guide: layers from the PSD stacked on one canvas (520x635), each part moves around its own pivot */
+/* --u: the guide and the bubble follow the window height only; the bubble just gets narrower (and taller) when the window is narrow */
+#actors{position:fixed;inset:0;z-index:3;transform-origin:50% 50%;transform:scale(var(--zs,1));transition:transform .45s ease-out}
+#ui>#actors{pointer-events:none} #actors>*{pointer-events:auto}
+#guide{position:absolute;left:calc(50% - 1.5*var(--u));bottom:calc(14.6*var(--u));height:calc(47.6*var(--u));aspect-ratio:520/635;cursor:pointer;z-index:2;
+  opacity:var(--ui,1);transition:left .7s ease,bottom .7s ease,height .7s ease,opacity .35s}
+body.near #guide{left:calc(100% - 59*var(--u));bottom:calc(1.5*var(--u));height:calc(72*var(--u))}
+body.faded #guide,body.faded #bubble{pointer-events:none}
+#guide img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#guide .rig{position:absolute;inset:0;transform-origin:50% 96%;animation:breathe 3.4s infinite ease-in-out;filter:drop-shadow(0 6px 10px #0009)}
+#guide .syr{transform-origin:41.3% 58.3%;animation:syr 3.4s infinite ease-in-out}
+#guide .fist{transform-origin:89.4% 59.8%;animation:fist 3.4s infinite ease-in-out .25s}
+#guide .eye{transform-origin:var(--o);animation:blink 5.2s infinite}
+#guide .eye.l{--o:47.1% 38.6%}#guide .eye.r{--o:57.9% 40.9%;animation-delay:.04s}
+#guide .glow{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,#ffd36a 0,#ff8a1f88 35%,transparent 70%);animation:eyes 2.6s infinite ease-in-out}
+#guide.look .eye{translate:-1.2% .4%} #guide.look .glow{translate:-6% 2%}
+#guide.wave .syr{animation:syrUp 1.1s ease-in-out} #guide.wave .fist{animation:fistUp 1.1s ease-in-out}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.006,1.016)}}
+@keyframes syr{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.6deg)}}
+@keyframes fist{0%,100%{transform:rotate(0)}50%{transform:rotate(1.4deg)}}
+@keyframes syrUp{0%,100%{transform:rotate(0)}35%,60%{transform:rotate(-7deg)}}
+@keyframes fistUp{0%,100%{transform:rotate(0)}30%{transform:rotate(6deg)}55%{transform:rotate(-3deg)}}
+@keyframes blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes eyes{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:.9;transform:scale(1.12)}}
+/* banners: sway gently from the top rod */
+.banner{position:absolute;pointer-events:none;transform-style:preserve-3d}
+.banner img{display:block;width:100%;transform-origin:50% 3%;filter:drop-shadow(0 18px 16px #000a)}
+@keyframes sway{0%,100%{transform:rotate(.7deg) skewX(-.6deg)}50%{transform:rotate(-.7deg) skewX(.6deg)}}
+#bubble{--bw:round(min(calc(81*var(--u)),calc(var(--vw) - 32px)),2px);position:absolute;z-index:3;opacity:var(--ui,1);left:round(50%,1px);bottom:round(calc(2.6*var(--u)),1px);width:var(--bw);min-height:round(calc(var(--bw)*200/892),1px);translate:-50% 0;box-sizing:border-box;
+  /* the paper is cut in 3 horizontal bands: top and bottom torn edges keep their height, only the middle stretches; no side cuts, so no seam lines */
+  border:solid transparent;border-width:round(calc(6.4*var(--u)),1px) 0 round(calc(3.2*var(--u)),1px);border-image:url(hall/bubble.webp) 70 0 35 0 fill;
+  padding:.1em calc(var(--bw)*.075);display:flex;flex-direction:column;justify-content:center;color:#2a1d0e;text-align:center;
+  filter:drop-shadow(0 0 1.5px #1a1008) drop-shadow(0 0 1.5px #1a1008) drop-shadow(0 6px 8px #0009);
+  font:500 max(12px,calc(2.15*var(--u)))/1.35 Georgia,serif;transition:opacity .25s,transform .25s}
+body.near #bubble{--bw:round(max(260px,min(calc(79*var(--u)),calc(var(--vw) - 40*var(--u) - 24px))),2px);left:auto;right:round(calc(40*var(--u)),1px);translate:0 0;bottom:round(calc(6.7*var(--u)),1px);
+  min-height:round(calc(var(--bw)*166/872),1px);border-width:round(calc(2.8*var(--u)),1px) 0;border-image:url(hall/bubble_near.webp) 30 0 fill;padding:.2em calc(var(--bw)*.065)}
+#bubble.hide{opacity:0;transform:translateY(6px)}
+#bubble small{display:block;margin-top:.3em;font:500 .68em "Segoe UI",sans-serif;color:#7a6a55}
+.puff{position:absolute;z-index:5;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#c4f0a8 0,#8fc66f 25%,#6f9a5a88 50%,transparent 70%);pointer-events:none;animation:puff 1.1s ease-out both;translate:-50% -50%}
+@keyframes puff{from{transform:scale(.25);opacity:.95}to{transform:scale(2) translateY(-18%);opacity:0}}
+/* tall or narrow windows: the buttons go up under the title so the bubble never covers them */
+@media (max-aspect-ratio:5/4){ .nav{top:96px;bottom:auto} #fps{display:none} }
+#fps{position:absolute;left:28px;bottom:70px;font:11px monospace;color:#6d6658}
+/* a note hung like a painting: parchment inside the frame */
+.frame.notef .paper{width:100%;height:100%;padding:22px 24px;display:flex;align-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#f1e6cc,#d9c69c);box-shadow:inset 0 0 30px #8a6a3a66;color:#2a1d0e;font-family:Georgia,serif;line-height:1.35}
+.frame.notef .paper p{margin:0;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+/* the museum label next to a piece you look at: what it is (the guide's bubble says what he thinks) */
+#label{position:absolute;left:28px;top:104px;max-width:min(340px,calc(var(--vw)*.3));padding:12px 16px;border-radius:6px;background:#1c1a20e0;border:1px solid #c9a24a55;color:var(--ink);opacity:var(--ui,1);transition:opacity .3s;user-select:text}
+#label b{display:block;font:600 19px/1.2 Georgia,serif}
+#label small{display:block;margin-top:3px;font-size:12px;color:#a89f8c}
+#label p{margin:8px 0 0;font-size:13.5px;line-height:1.45;max-height:40vh;overflow:auto}
+body:not(.near) #label{display:none}
+@media (max-aspect-ratio:5/4){ #label{top:auto;bottom:24px} }
+.nav button.on{border-color:#c9a24a;background:#3a2f1ce6}
+/* Edit hall: the panel on the right; the scene and the guide make room for it */
+body.editing{--vw:calc(100vw - 380px)}
+body.editing #view,body.editing #fog,body.editing #ui,body.editing #actors{right:380px}
+#editor{position:fixed;top:0;right:0;bottom:0;width:380px;z-index:20;display:flex;flex-direction:column;gap:10px;padding:16px;overflow:auto;background:#16141a;border-left:1px solid #c9a24a44;color:var(--ink);user-select:text;font-size:13px}
+#editor[hidden]{display:none}
+#editor header{display:flex;align-items:center;justify-content:space-between;font:600 20px Georgia,serif}
+#editor button{background:#24212a;color:var(--ink);border:1px solid #c9a24a55;border-radius:6px;padding:6px 10px;font:600 12.5px "Segoe UI";cursor:pointer}
+#editor button:hover:not(:disabled){border-color:#c9a24a}
+#editor button:disabled{opacity:.35;cursor:default}
+#editor button.danger{border-color:#a5433a88;color:#e8a49c}
+#editor input,#editor textarea,#editor select{width:100%;background:#0f0e12;color:var(--ink);border:1px solid #3a3540;border-radius:5px;padding:6px 8px;font:13px/1.4 "Segoe UI";resize:vertical}
+#editor input:focus,#editor textarea:focus,#editor select:focus{outline:none;border-color:#c9a24a}
+#editor label{display:block;color:#a89f8c;font-size:12px}
+#editor label>input,#editor label>textarea{margin-top:3px}
+#editor .row{display:flex;gap:8px} #editor .row select{flex:1}
+#editor .tabs{display:flex;border-bottom:1px solid #3a3540} #editor .tabs button{flex:1;border:0;border-radius:0;background:none;color:#a89f8c;border-bottom:2px solid transparent;padding:8px}
+#editor .tabs button.on{color:var(--ink);border-bottom-color:#c9a24a}
+#editor section{display:flex;flex-direction:column;gap:8px} #editor section[hidden]{display:none}
+#editor .adds{display:flex;gap:8px} #editor .adds button{flex:1}
+#editor .tip{margin:0;color:#8a8273;font-size:12px;line-height:1.45} #editor .tip code{color:#c9a24a;font-size:11.5px}
+#editor ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#edItems li{border:1px solid #3a3540;border-radius:6px;background:#1d1b22}
+#edItems li.none{padding:14px;color:#8a8273;text-align:center}
+#edItems li.dragging{opacity:.4}
+#edItems .head{display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer}
+#edItems .head button{padding:3px 7px;font-size:10px}
+#edItems .grip{cursor:grab;color:#6d6658;font-size:16px}
+#edItems .thumb{width:44px;height:32px;object-fit:cover;border-radius:3px;background:#000;flex:none}
+#edItems .thumb.n{display:grid;place-items:center;background:#d9c69c;color:#2a1d0e}
+#edItems .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edItems .more{display:none;flex-direction:column;gap:8px;padding:4px 10px 10px}
+#edItems li.open{border-color:#c9a24a88} #edItems li.open .more{display:flex}
+#edLines li{display:flex;gap:6px;align-items:flex-start} #edLines li button{padding:5px 8px}
+#editor .chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:13px} #editor .chk input{width:auto}
+#editor .dir{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#a99f8f;padding-top:10px;border-top:1px solid #3a3540}
+#editor .dir code{flex:1 1 100%;order:3;font:11px Consolas,monospace;color:#d8ccb4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#editor .dir span{flex:1}
+.frame .missing{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:600 22px Georgia,serif;color:#c9a24acc;background:#1a1416}
+#editor footer{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid #3a3540}
+</style>
+</head>
+<body>
+<div id="view"><div id="cam"><div id="world"></div></div></div>
+<div id="fog"></div>
+<div id="ui">
+  <div class="title">Taskromancer<b>Hall of Deeds</b></div>
+  <div class="hint" id="hint">Scroll up or ↑ to walk forward, down or ↓ to go back<br>Click a painting to step closer · Esc to step back</div>
+  <div id="actors">
+  <div id="guide" title="The guide">
+    <img src="hall/shadow.webp" alt="">
+    <div class="rig">
+      <img class="syr" src="hall/arm_syringe.webp" alt="">
+      <img src="hall/body.webp" alt="The guide">
+      <span class="glow" style="left:39.5%;top:31%"></span><span class="glow" style="left:50.5%;top:33.5%"></span>
+      <img class="eye l" src="hall/eye_l.webp" alt=""><img class="eye r" src="hall/eye_r.webp" alt="">
+      <img class="fist" src="hall/arm_fist.webp" alt="">
+    </div>
+  </div>
+  <div id="bubble"></div>
+  </div>
+  <div class="nav"><button id="prev">◀ Previous</button><button id="next">Next ▶</button><button id="back">Step back</button><button id="edit">✎ Edit hall</button></div>
+  <div id="fps"></div>
+  <div id="label" hidden></div>
+</div>
+<aside id="editor" hidden>
+  <header>Edit hall<button id="edClose" title="Close">✕</button></header>
+  <div class="row"><select id="edHall" title="Your halls"></select><button id="edNewHall">+ New hall</button></div>
+  <label>Hall name<input id="edName" maxlength="60"></label>
+  <div class="tabs"><button data-tab="wall" class="on">On the walls</button><button data-tab="lines">Guide lines</button></div>
+  <section id="tabWall">
+    <div class="adds"><button id="edAddPic">+ Picture</button><button id="edAddNote">+ Note</button></div>
+    <input type="file" id="edFile" accept="image/*" multiple hidden>
+    <p class="tip">Ctrl+V adds a screenshot. Drag ⠿ to change the order. Click a row to edit it and walk to it.</p>
+    <ol id="edItems"></ol>
+    <label class="chk"><input type="checkbox" id="edEmpty"> Empty frame at the end</label>
+  </section>
+  <section id="tabLines" hidden>
+    <p class="tip">What the guide says in the hall, one line per click. <code>**bold**</code> · numbers from Taskromancer: <code>{hours}</code> <code>{days}</code> <code>{since}</code> <code>{quests}</code> <code>{achievements}</code> <code>{notes}</code> <code>{campaigns}</code> <code>{top}</code> <code>{topHours}</code> <code>{second}</code> <code>{secondHours}</code> <code>{bestMonth}</code> <code>{bestMonthHours}</code> <code>{hall}</code></p>
+    <ol id="edLines"></ol>
+    <button id="edAddLine">+ Line</button>
+  </section>
+  <div class="dir"><span>Pictures folder</span><code id="edDir"></code><button id="edDirOpen">Open</button><button id="edDirMove" title="Pick another folder: the pictures move there">Change…</button></div>
+  <footer><button id="edExport" title="The hall with its pictures, in one file">Save hall to file</button><button id="edImport" title="Adds it as a new hall, with its pictures">Load from file</button><input type="file" id="edImportFile" accept=".json,application/json" hidden><button id="edDelHall" class="danger">Delete hall</button></footer>
+</aside>
+<script>
+// ---- the hall: plain HTML elements placed in 3D with CSS, no libraries ----
+// Lines for a new hall (the same as in Taskromancer's main window)
+const DEFAULT_LINES = [
+  'Welcome to your {hall}. Since {since} you have tracked **{hours} hours** over {days} days.',
+  'Most of it went to **{top}**: {topHours} hours. Then {second} ({secondHours} h).',
+  '**{bestMonth}** was your busiest month: {bestMonthHours} hours. Rest is part of the cure.',
+  '{quests} quests done, {achievements} achievements unlocked, {notes} notes written.',
+  'Each finished campaign can hang a new frame here. The empty one at the end is waiting.',
+];
+const uid = () => Math.random().toString(36).slice(2, 10);
+const newHall = name => ({ id: uid(), name, emptyFrame: true, lines: DEFAULT_LINES.slice(), items: [] });
+
+// ---- storage: the halls live in Taskromancer's data (the main window keeps them, saves them and makes each change undoable);
+// this window asks for them, and sends every change back. Pictures are files in the pictures folder (store.dir, '' = <data folder>\hall).
+const TAURI = window.__TAURI__, tinvoke = (c, a, o) => TAURI.core.invoke(c, a, o);
+let store = null, saveT = 0, lastSent = '', picDir = '', lastData;
+const hall = () => store.halls.find(h => h.id === store.current) || store.halls[0];
+const saveNow = () => { clearTimeout(saveT); saveT = 0; lastSent = JSON.stringify(store); return TAURI.event.emit('hall-push', { hall: store }).catch(e => console.warn('save failed', e)); };
+const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 400); };
+addEventListener('visibilitychange', () => { if (document.hidden && saveT) saveNow(); });
+addEventListener('blur', () => { if (saveT) saveNow(); });
+const urls = {};   // picture file -> a URL the page can show
+const fileUrl = name => urls[name] ||= TAURI.core.convertFileSrc(picDir.replace(/[\\/]+$/, '') + '\\' + name);
+async function srcOf(it) { return it.file ? fileUrl(it.file) : ''; }
+const bytesOf = async b => new Uint8Array(await b.arrayBuffer());
+// the file type from its first bytes (a picture saved by a plain web server may come without a proper type)
+async function kindOf(b) { const h = new Uint8Array(await b.slice(0, 12).arrayBuffer()), t = String.fromCharCode(...h);
+  return t.startsWith('RIFF') && t.slice(8, 12) === 'WEBP' ? 'webp' : h[0] === 0x89 && t.slice(1, 4) === 'PNG' ? 'png' : h[0] === 0xFF && h[1] === 0xD8 ? 'jpg' : t.startsWith('GIF') ? 'gif' : 'png'; }
+const savePicture = async (blob, ext) => tinvoke('save_hall_image', await bytesOf(blob), { headers: { dir: encodeURIComponent(store.dir || ''), ext } });
+// a picture or screenshot is shrunk to at most 1600 px and kept as webp, so a hall full of screenshots stays small
+async function storePicture(blob) { const bm = await createImageBitmap(blob); const k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  return savePicture(await new Promise(r => c.toBlob(r, 'image/webp', .9)), 'webp'); }
+// picture files are never deleted when something leaves the wall: Undo in Taskromancer can bring it back
+const dropPicture = () => {};
+// a button that asks once more before it acts (instead of a dialog box)
+function confirmClick(btn, ask, fn) { if (btn.dataset.armed) { delete btn.dataset.armed; clearTimeout(btn._t); btn.textContent = btn._label; return fn(); }
+  btn._label = btn.textContent; btn.dataset.armed = 1; btn.textContent = ask; btn._t = setTimeout(() => { delete btn.dataset.armed; btn.textContent = btn._label; }, 3500); }
+
+// ---- text: guide lines may use **bold** and {tokens} with real numbers from Taskromancer ----
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const month = m => m ? new Date(m + '-01').toLocaleDateString('en-GB', { month: 'long' }) : '';
+const fmtD = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+let TOK = {};
+const setStats = S => { TOK = { hours: S.hours || 0, days: S.days || 0, since: fmtD(S.since), quests: S.questsDone || 0, achievements: S.ach || 0, notes: S.notes || 0, campaigns: S.campaigns || 0,
+  top: S.top?.[0]?.[0] || '', topHours: S.top?.[0]?.[1] || 0, second: (S.top?.[1]?.[0] || '').split('|')[0].trim(), secondHours: S.top?.[1]?.[1] || 0,
+  bestMonth: month(S.bestMonth?.[0]), bestMonthHours: S.bestMonth?.[1] || 0 }; };
+const rich = s => esc(s).replace(/\{(\w+)\}/g, (m, k) => k === 'hall' ? esc(hall().name) : k in TOK ? esc(TOK[k]) : m).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+
+// ---- building the hall from the current hall's data ----
+const W = 1100, FLOOR = 300, CEIL = -360, GAP = 560, START = -420, H = 330, BACK = 900;
+// Sections are short (480): the browser decides which parts of a 3D surface are on screen, and for big surfaces that reach
+// past the camera it gets this wrong and leaves them black. Small sections are always drawn whole.
+const SEG = 480, WH = FLOOR - CEIL;
+const world = document.getElementById('world'), cam = document.getElementById('cam');
+const el = (cls, css, html) => { const d = document.createElement('div'); d.className = 'pl ' + cls; Object.assign(d.style, css); if (html) d.innerHTML = html; world.appendChild(d); return d; };
+// ---- props from the PSD: every part is a card; ry = turn around the vertical axis (0 = faces down the hall, 90 = crosswise)
+const PX = n => n.toFixed(1) + 'px';
+const card = (src, w, h, cx, top, z, ry, cls = '') => `<div class="card ${cls}" style="left:${PX(cx - w/2)};top:${PX(top)};width:${PX(w)};height:${PX(h)};transform:translateZ(${PX(z)}) rotateY(${ry}deg)">${src ? `<img src="hall/${src}" alt="">` : ''}</div>`;
+// a flame over a candle whose wax top is at (cx, waxTop): two flame cards crossed on the candle axis
+const fire = (cx, waxTop, z, S) => card('flame.png', 33*S, 51*S, cx, waxTop - 55*S, z, 0, 'fire') + card('flame.png', 33*S, 51*S, cx, waxTop - 55*S, z, 90, 'fire b');
+// wall sconce, drawn from the side (plate on the right, candle on the left). Origin = the plate's top on the wall surface.
+// The side view stands across the wall so the arm reaches into the room; the candle and flame get a second, crossed card.
+function sconceHTML(S) { const ax = -(98 - 28) * S;          // candle axis: 28 px from the sconce's left edge
+  return card('sconce.png', 98*S, 100*S, -49*S, 0, 0, 0) + card('candle.png', 58*S, 72*S, ax, 0, 0, 90) + fire(ax, 4*S, 0, S)
+       + card('', 320, 320, 0, 4*S - 160, 0, 90, 'glow'); }
+// chandelier: the drawing twice, crossed; every candle gets a flame, the candles on the crossed drawing also a crossed candle card
+function chandelierHTML(S) { const off = 133.5 * S, wax = 133 * S; let h = card('chandelier.png', 326*S, 272*S, 0, 0, 0, 0) + card('chandelier.png', 326*S, 272*S, 0, 0, 0, 90);
+  for (const d of [-off, off]) { h += fire(d, wax, 0, S);      // candles on the first drawing: flame only (a crossed candle there stood out too much)
+                                 h += card('candle.png', 58*S, 72*S, 0, wax - 4*S, d, 0) + fire(0, wax, d, S); }   // and on the crossed one
+  return h + card('', 420, 420, 0, wax - 210, 0, 0, 'glow') + card('', 420, 420, 0, wax - 210, 0, 90, 'glow'); }
+const BAN = h => `<img src="hall/banner.webp" alt="" style="height:${h}px;width:auto">`;
+const EMPTY = { kind: 'empty', title: 'Your next piece goes here' };
+// a note on parchment: the longer the text, the smaller the letters
+const noteSize = t => { const n = (t || '').length; return n < 90 ? 26 : n < 200 ? 20 : n < 400 ? 15 : 12; };
+const noteHTML = it => `<div class="paper" style="font-size:${noteSize(it.note)}px"><p>${rich(it.note)}</p></div>`;
+const plaqueHTML = it => `${esc(it.title)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}`;
+const ratioOf = url => new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth / im.naturalHeight || 1.3); im.onerror = () => r(1.3); im.src = url; });
+
+let items = [], spots = [], L = 0, ZMIN = 0, buildN = 0;
+async function build() {
+  const n = ++buildN, h = hall();
+  const urlsNow = await Promise.all(h.items.map(srcOf));
+  const ratios = await Promise.all(h.items.map((it, k) => it.kind === 'image' && urlsNow[k] ? ratioOf(urlsNow[k]) : 0));
+  if (n !== buildN) return;                                   // a newer build started meanwhile
+  items = h.items.map((it, k) => ({ ...it, url: urlsNow[k], ratio: ratios[k] })); if (h.emptyFrame) items.push(EMPTY);
+  world.innerHTML = ''; spots = [];
+  L = -START + (items.length + 1) * GAP + 700; ZMIN = Math.min(ZMAX, -L + 900);
+  // floor, ceiling and walls are cut into short sections: one very long element is not drawn to the end by the browser
+  for (let k = 0, NSEG = Math.ceil((L + BACK) / SEG); k < NSEG; k++) {
+    const z = BACK - k * SEG;
+    // the floor boards repeat every 320, which does not divide 480: each section shifts them so they run on without a seam
+    el('floor', { width: W + 'px', height: SEG + 'px', transformOrigin: '0 0', backgroundPosition: `50% 0, 0 ${-(k * SEG % 320)}px`, transform: `translate3d(${-W/2}px,${FLOOR}px,${z}px) rotateX(-90deg)` });
+    el('ceil', { width: W + 'px', height: SEG + 'px', transformOrigin: '0 0', transform: `translate3d(${-W/2}px,${CEIL}px,${z}px) rotateX(-90deg)` });
+    el('wall', { width: SEG + 'px', height: WH + 'px', transformOrigin: '0 0', transform: `translate3d(${-W/2}px,${CEIL}px,${z}px) rotateY(90deg)` });
+    el('wall', { width: SEG + 'px', height: WH + 'px', transformOrigin: '0 0', transform: `translate3d(${W/2}px,${CEIL}px,${z - SEG}px) rotateY(-90deg)` });
+  }
+  el('endwall', { width: W + 'px', height: WH + 'px', transform: `translate3d(${-W/2}px,${CEIL}px,${-L}px)` },
+    `<div class="banner" style="left:130px;top:68px">${BAN(400)}</div><div class="door"></div><div class="banner" style="right:130px;top:68px">${BAN(400)}</div>`);
+  // pictures and notes, left and right in turn, with a plaque and a faint wash of light; banners, then sconces between them
+  items.forEach((it, i) => {
+    const left = i % 2 === 0, z = START - i * GAP, x = left ? -W/2 + 2 : W/2 - 2;
+    const w = it.kind === 'empty' ? H * 1.2 : it.kind === 'note' ? 270 : Math.min(760, Math.round(H * (it.ratio || 1.3)));
+    const html = it.kind === 'empty' ? esc(it.title)
+      : (it.kind === 'note' ? noteHTML(it) : !it.url ? '<div class="missing">Picture missing.<br>Replace it in Edit hall.</div>' : `<img src="${esc(it.url)}" alt="${esc(it.title)}" draggable="false"><span class="glass"></span>`) + `<div class="plaque">${plaqueHTML(it)}</div>`;
+    const f = el('frame' + (it.kind === 'empty' ? ' empty' : it.kind === 'note' ? ' notef' : ''), { width: w + 'px', height: H + 'px', left: (-w/2) + 'px', top: (-H/2) + 'px',
+      transform: `translate3d(${x}px,-40px,${z}px) rotateY(${left ? 90 : -90}deg)` }, html);
+    f.onclick = e => { e.stopPropagation(); if (dragMoved > 4) return; focus === i ? setZoom(zoom > .5 ? 0 : 1) : focusOn(i); };
+    el('spot', { width: (w + 260) + 'px', height: '520px', left: (-(w + 260)/2) + 'px', top: '-300px', transform: `translate3d(${x + (left ? 1 : -1)}px,0,${z}px) rotateY(${left ? 90 : -90}deg)` });
+    spots.push({ i, z, left, el: f });
+    if (i < 2) el('banner', { left: '-115px', top: '0', transform: `translate3d(${x + (left ? 3 : -3)}px,${CEIL + 58}px,${z - GAP}px) rotateY(${left ? 90 : -90}deg)` }, BAN(400));
+    // a candle sconce halfway to the next painting; on the left wall it is turned round so the candle still points into the room
+    else el('prop', { transform: `translate3d(${left ? -W/2 + 1 : W/2 - 1}px,-170px,${z - GAP}px) rotateY(${left ? 180 : 0}deg)` }, sconceHTML(1));
+  });
+  for (let z = START - GAP / 2; z > -L + 300; z -= GAP * 2) el('prop', { transform: `translate3d(0,${CEIL + 4}px,${z}px)` }, chandelierHTML(.75));
+  document.querySelector('.title b').textContent = h.name || 'Untitled hall'; document.title = h.name && h.name !== 'Hall of Deeds' ? h.name + ' — Hall of Deeds' : 'Hall of Deeds';
+  if (focus >= items.length) unfocus(); else if (focus >= 0) focusOn(focus, true);
+  camTo.z = Math.max(ZMIN, Math.min(ZMAX, camTo.z)); go();
+}
+// a text change only touches that one frame, nothing is rebuilt
+function refreshItem(i) { const s = spots[i], it = hall().items[i]; if (!s || !it) return; Object.assign(items[i], it);
+  const p = s.el.querySelector('.plaque'); if (p) p.innerHTML = plaqueHTML(it);
+  const paper = s.el.querySelector('.paper'); if (paper) paper.outerHTML = noteHTML(it);
+  if (focus === i) focusOn(i, true); }
+
+// ---- camera: walk along the hall, turn to a painting; frames are drawn only while something moves ----
+const camNow = { x: 0, z: 420, yaw: 0 }, camTo = { ...camNow };
+const ZMAX = 420;
+let raf = 0, focus = -1, frames = 0, t0 = performance.now();
+const apply = () => { cam.style.transform = `translateZ(900px) rotateY(${camNow.yaw}deg) translate3d(${-camNow.x}px,0,${-camNow.z}px)`; };
+let last = 0;
+const tick = now => { let moving = false; const dt = Math.min(250, now - (last || now - 16)); last = now; const f = 1 - Math.exp(-dt / 170);
+  for (const k of ['x', 'z', 'yaw']) { const d = camTo[k] - camNow[k]; if (Math.abs(d) > 0.05) { camNow[k] += d * f; moving = true; } else camNow[k] = camTo[k]; }
+  apply(); frames++; const n = performance.now(); if (n - t0 > 500) { fps.textContent = `${Math.round(frames * 1000 / (n - t0))} fps while moving`; frames = 0; t0 = n; }
+  raf = moving ? requestAnimationFrame(tick) : (fps.textContent = 'idle: nothing redrawn', 0); };
+const go = () => { if (!raf) { t0 = performance.now(); frames = 0; last = 0; raf = requestAnimationFrame(tick); } };
+let zoom = 0, outPush = 0;
+const hint = document.getElementById('hint'), label = document.getElementById('label');
+const HINT_HALL = hint.innerHTML, HINT_NEAR = 'Scroll up or ↑ to zoom in, down or ↓ to step back<br>Click it to zoom · ← → next painting · Esc to step back';
+function setZoom(v) { zoom = Math.max(0, Math.min(1, v)); const s = spots[focus]; if (!s) return;
+  camTo.x = s.left ? (W/2 - 125) - zoom * 430 : -(W/2 - 125) + zoom * 430; go();
+  const ui = Math.max(0, 1 - zoom * 2.5); document.body.style.setProperty('--ui', ui); document.body.style.setProperty('--zs', 1 + zoom * 1.6); document.body.classList.toggle('faded', ui < .3); }
+// in front of a painting the same moves zoom instead of walking; pulling back past the start returns to the hall
+function zoomBy(dv) { if (dv < 0 && zoom <= 0) { if ((outPush += -dv) > .5) { outPush = 0; unfocus(); } return; } outPush = 0; setZoom(zoom + dv); }
+const walk = dz => { if (focus >= 0) return zoomBy(-dz / 900);
+   camTo.z = Math.max(ZMIN, Math.min(ZMAX, camTo.z + dz)); go(); };
+// quiet = only refresh the texts (after an edit), keep the camera and the zoom
+function focusOn(i, quiet) { const s = spots[i], it = items[i]; if (!s || !it) return;
+  if (!quiet) { focus = i; zoom = 0; outPush = 0; document.body.classList.add('near'); hint.innerHTML = HINT_NEAR; camTo.z = s.z; camTo.yaw = s.left ? -90 : 90; setZoom(0); }
+  // the museum label: what the piece is; the bubble: what the guide says about it
+  label.innerHTML = it.kind === 'empty' ? '' : `<b>${esc(it.title)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${it.desc ? `<p>${rich(it.desc)}</p>` : ''}`;
+  label.hidden = !label.innerHTML;
+  const line = it.kind === 'empty' ? 'This frame stays empty until your next campaign is done. Then your new piece hangs here.'
+    : it.guide ? rich(it.guide) : `<b>${esc(it.title)}</b>. Take a closer look.`;
+  if (!quiet || bubble.dataset.line !== line) { bubble.dataset.line = line; say(line, 'Esc or Step back to return to the hall'); } }
+function unfocus() { if (focus < 0) return; focus = -1; label.hidden = true; nextLine(); zoom = 0; document.body.style.setProperty('--ui', 1); document.body.style.setProperty('--zs', 1); document.body.classList.remove('near', 'faded'); hint.innerHTML = HINT_HALL; camTo.x = 0; camTo.yaw = 0; camTo.z = Math.min(ZMAX, camTo.z + 520); go(); }
+const view = document.getElementById('view');
+view.addEventListener('wheel', e => { e.preventDefault(); walk(e.deltaY * 1.4); }, { passive: false });
+let drag = null;
+view.addEventListener('pointerdown', e => { drag = { y: e.clientY, moved: 0 }; view.classList.add('drag'); });
+addEventListener('pointermove', e => { if (!drag) return; const dy = e.clientY - drag.y; drag.y = e.clientY; drag.moved += Math.abs(dy); if (drag.moved > 4) walk(dy * 3); });
+let dragMoved = 0;
+addEventListener('pointerup', () => { dragMoved = drag ? drag.moved : 0; drag = null; view.classList.remove('drag'); });
+const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+addEventListener('keydown', e => { if (typing(e)) return; if (e.key === 'Escape') unfocus(); if (e.code === 'ArrowUp' || e.code === 'KeyW') walk(-300); if (e.code === 'ArrowDown' || e.code === 'KeyS') walk(300); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+const step = d => focusOn(Math.max(0, Math.min(items.length - 1, (focus < 0 ? (d > 0 ? -1 : 1) + nearest() : focus) + d)));
+const nearest = () => { let b = 0, bd = 1e9; spots.forEach(s => { const dd = Math.abs(s.z - camNow.z + 400); if (dd < bd) { bd = dd; b = s.i; } }); return b; };
+document.getElementById('next').onclick = () => step(1);
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('back').onclick = unfocus;
+// ---- the guide: the hall's own lines, a new one on every click ----
+let li = -1; const bubble = document.getElementById('bubble'), fps = document.getElementById('fps');
+// the bubble's height is rounded up to whole pixels: a height like 99.19 px puts the paper between pixels and thin lines show at its edges
+function snapBubble() { bubble.style.minHeight = ''; const h = parseFloat(getComputedStyle(bubble).height); if (h % 1) bubble.style.minHeight = Math.ceil(h) + 'px'; }
+addEventListener('resize', snapBubble);
+function say(html, small) { bubble.classList.add('hide'); setTimeout(() => { bubble.innerHTML = `<span>${html}</span>` + (small ? `<small>${small}</small>` : ''); snapBubble(); bubble.classList.remove('hide'); }, 180); }
+function nextLine() { const ls = hall().lines.filter(s => s.trim()); bubble.dataset.line = '';
+  if (!ls.length) return say('…', 'Give me something to say in Edit hall'); li = (li + 1) % ls.length; say(rich(ls[li]), 'Click me for more'); }
+// a green puff of the plague doctor's smoke: drawn inside the guide, in front of him, so it follows him in every view
+function puff() { const g = document.getElementById('guide'); for (let k = 0; k < 8; k++) { const p = document.createElement('div'); p.className = 'puff';
+  Object.assign(p.style, { width: (28 + Math.random() * 26) + '%', left: (22 + Math.random() * 56) + '%', top: (18 + Math.random() * 50) + '%', animationDelay: k * 70 + 'ms' });
+  g.appendChild(p); setTimeout(() => p.remove(), 1800); } }
+const guide = document.getElementById('guide');
+guide.onclick = () => { if (focus >= 0) focusOn(focus, true); else nextLine(); puff(); guide.classList.remove('wave'); void guide.offsetWidth; guide.classList.add('wave'); };
+guide.addEventListener('animationend', e => { if (e.animationName === 'syrUp') guide.classList.remove('wave'); });
+setInterval(() => { guide.classList.add('look'); setTimeout(() => guide.classList.remove('look'), 1400); }, 7300);
+
+// ---- Edit hall: a panel on the right; every change is saved at once ----
+const $ = id => document.getElementById(id), ed = $('editor');
+let openId = null, rebuildT = 0;
+const rebuild = () => { clearTimeout(rebuildT); rebuildT = setTimeout(build, 60); };
+const changed = (structural) => { save(); if (structural) rebuild(); };
+function openEditor(on) { ed.hidden = !on; document.body.classList.toggle('editing', on); $('edit').classList.toggle('on', on); if (on) renderEditor(); }
+$('edit').onclick = () => openEditor(ed.hidden); $('edClose').onclick = () => openEditor(false);
+document.querySelectorAll('#editor .tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#editor .tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('tabWall').hidden = b.dataset.tab !== 'wall'; $('tabLines').hidden = b.dataset.tab !== 'lines'; });
+function renderEditor() { const h = hall();
+  $('edHall').innerHTML = store.halls.map(x => `<option value="${x.id}"${x.id === h.id ? ' selected' : ''}>${esc(x.name || 'Untitled hall')}</option>`).join('');
+  $('edName').value = h.name; $('edEmpty').checked = !!h.emptyFrame; $('edDelHall').disabled = store.halls.length < 2;
+  renderItems(); renderLines(); }
+const field = (lab, key, it, multi, ph = '') => `<label>${lab}${multi ? `<textarea data-k="${key}" rows="${key === 'note' ? 5 : 2}" placeholder="${ph}">${esc(it[key])}</textarea>` : `<input data-k="${key}" value="${esc(it[key])}" placeholder="${ph}">`}</label>`;
+async function renderItems() { const h = hall(), ol = $('edItems');
+  ol.innerHTML = h.items.map((it, k) => `<li data-id="${it.id}" class="${it.id === openId ? 'open' : ''}">
+    <div class="head"><span class="grip" title="Drag to change the order">⠿</span>${it.kind === 'note' ? '<span class="thumb n">✎</span>' : `<img class="thumb" alt="">`}
+      <span class="t">${esc(it.title) || '<i>Untitled</i>'}</span>
+      <button data-a="up" title="Move up"${k ? '' : ' disabled'}>▲</button><button data-a="down" title="Move down"${k < h.items.length - 1 ? '' : ' disabled'}>▼</button><button data-a="del" title="Remove from the hall">✕</button></div>
+    <div class="more">${field('Title', 'title', it)}${field('Plaque line', 'sub', it, false, 'e.g. Character · 2026')}
+      ${it.kind === 'note' ? field('Note text', 'note', it, true) : ''}${field('Description', 'desc', it, true, 'Shown on the label next to it')}
+      ${field('The guide says', 'guide', it, true, 'His line when you look at it')}
+      ${it.kind === 'image' ? '<button data-a="replace">Replace picture…</button>' : ''}</div></li>`).join('')
+    || '<li class="none">Nothing on the walls yet. Add a picture or a note.</li>';
+  h.items.forEach(async (it, k) => { const img = ol.children[k]?.querySelector('img.thumb'); if (img) img.src = await srcOf(it); }); }
+function renderLines() { $('edLines').innerHTML = hall().lines.map((s, k) => `<li><textarea data-l="${k}" rows="2">${esc(s)}</textarea><button data-a="dl" data-l="${k}" title="Delete line">✕</button></li>`).join(''); }
+const idx = li => hall().items.findIndex(it => it.id === li.dataset.id);
+const move = (from, to) => { const a = hall().items; if (to < 0 || to >= a.length || from === to) return; a.splice(to, 0, a.splice(from, 1)[0]); renderItems(); changed(true); };
+$('edItems').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (!li) return; const k = idx(li), it = hall().items[k], a = e.target.closest('button')?.dataset.a;
+  if (a === 'up') return move(k, k - 1); if (a === 'down') return move(k, k + 1);
+  if (a === 'del') return confirmClick(e.target.closest('button'), 'Remove?', () => { hall().items.splice(k, 1); dropPicture(it.src); if (openId === it.id) openId = null; renderItems(); changed(true); });
+  if (a === 'replace') { pickFor = it.id; return $('edFile').click(); }
+  if (e.target.closest('.head')) { openId = openId === it.id ? null : it.id; renderItems(); if (openId) setTimeout(() => focusOn(k), 0); } });
+$('edItems').addEventListener('input', e => { const li = e.target.closest('li[data-id]'), key = e.target.dataset.k; if (!li || !key) return; const k = idx(li), it = hall().items[k];
+  it[key] = e.target.value; if (key === 'title') li.querySelector('.t').textContent = it.title || 'Untitled'; save(); refreshItem(k); });
+// drag a row by its grip to change the order
+let dragId = null;
+$('edItems').addEventListener('pointerdown', e => { const li = e.target.closest('li[data-id]'); if (li && e.target.closest('.grip')) li.draggable = true; });
+$('edItems').addEventListener('dragstart', e => { dragId = e.target.dataset.id; e.target.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+$('edItems').addEventListener('dragend', e => { e.target.draggable = false; e.target.classList.remove('dragging'); dragId = null; });
+$('edItems').addEventListener('dragover', e => { if (!dragId) return; e.preventDefault(); const li = e.target.closest('li[data-id]'); if (!li || li.dataset.id === dragId) return;
+  const r = li.getBoundingClientRect(), a = hall().items, from = a.findIndex(x => x.id === dragId); let to = idx(li); if (e.clientY > r.top + r.height / 2) to += from < to ? 0 : 1; else to -= from < to ? 1 : 0;
+  if (to !== from) { a.splice(to, 0, a.splice(from, 1)[0]); renderItems(); requestAnimationFrame(() => $('edItems').querySelector(`[data-id="${dragId}"]`)?.classList.add('dragging')); } });
+$('edItems').addEventListener('drop', e => { e.preventDefault(); changed(true); });
+// adding pictures (file picker or Ctrl+V) and notes
+let pickFor = null;
+async function addPictures(files) { const h = hall(); let first = -1;
+  for (const f of files) { if (!f.type.startsWith('image/')) continue; const src = await storePicture(f);
+    if (pickFor) { const it = h.items.find(x => x.id === pickFor); if (it) { it.file = src; delete it.src; first = h.items.indexOf(it); } pickFor = null; continue; }
+    const name = (f.name || '').replace(/\.[^.]+$/, ''); const it = { id: uid(), kind: 'image', file: src, title: name && name !== 'image' ? name : 'Screenshot', sub: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), desc: '', guide: '' };
+    h.items.push(it); openId = it.id; if (first < 0) first = h.items.length - 1; }
+  if (first < 0) return; renderItems(); save(); clearTimeout(rebuildT); await build(); focusOn(first); }
+$('edAddPic').onclick = () => { pickFor = null; $('edFile').click(); };
+$('edFile').onchange = e => { addPictures([...e.target.files]); e.target.value = ''; };
+addEventListener('paste', e => { if (ed.hidden) return; const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/')); if (!files.length) return; e.preventDefault(); pickFor = null; addPictures(files); });
+$('edAddNote').onclick = async () => { const h = hall(), it = { id: uid(), kind: 'note', title: 'Note', sub: '', note: 'Write your note here.', desc: '', guide: '' };
+  h.items.push(it); openId = it.id; renderItems(); save(); await build(); focusOn(h.items.length - 1);
+  $('edItems').querySelector(`[data-id="${it.id}"] textarea[data-k="note"]`)?.select(); };
+// the hall itself: name, empty frame, switching, new, delete
+$('edName').oninput = e => { hall().name = e.target.value; document.querySelector('.title b').textContent = e.target.value || 'Untitled hall'; $('edHall').selectedOptions[0].textContent = e.target.value || 'Untitled hall'; save(); };
+$('edEmpty').onchange = e => { hall().emptyFrame = e.target.checked; changed(true); };
+const switchHall = id => { store.current = id; openId = null; unfocus(); camTo.z = ZMAX; li = -1; save(); renderEditor(); build().then(nextLine); };
+$('edHall').onchange = e => switchHall(e.target.value);
+$('edNewHall').onclick = () => { const h = newHall('New hall'); store.halls.push(h); switchHall(h.id); $('edName').select(); };
+$('edDelHall').onclick = e => { const h = hall(); if (store.halls.length < 2) return;
+  confirmClick(e.currentTarget, 'Delete it? Click again', () => { store.halls = store.halls.filter(x => x !== h); switchHall(store.halls[0].id); say('The hall is gone. Undo in Taskromancer brings it back.'); }); };
+// guide lines
+// while you type a line, the guide says it as it is
+$('edLines').addEventListener('input', e => { const k = +e.target.dataset.l; if (isNaN(k)) return; hall().lines[k] = e.target.value; save();
+  const sp = bubble.querySelector('span'); if (focus < 0 && sp) sp.innerHTML = rich(e.target.value) || '…'; });
+$('edLines').addEventListener('focusin', e => { const k = +e.target.dataset.l; if (isNaN(k) || focus >= 0) return; li = k - 1; nextLine(); });
+$('edLines').addEventListener('click', e => { if (e.target.dataset.a !== 'dl') return; const k = +e.target.dataset.l; hall().lines.splice(k, 1); renderLines(); save(); });
+$('edAddLine').onclick = () => { hall().lines.push(''); renderLines(); const t = $('edLines').querySelectorAll('textarea'); t[t.length - 1].focus(); save(); };
+// save to / load from a file: the hall with its pictures inside, so it can be kept safe or moved to another computer
+const toDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+$('edExport').onclick = async () => { const h = hall(), images = {}, out = { ...h, items: [] };
+  // the pictures go into the file, so the hall opens complete anywhere (the prototype reads this format too)
+  for (const it of h.items) { const o = { ...it }; delete o.file; if (it.file) { o.src = 'db:img:' + it.file;
+    if (!images[o.src]) { const b = await fetch(fileUrl(it.file)).then(r => r.ok ? r.blob() : null).catch(() => null); if (b) images[o.src] = await toDataURL(b); } } out.items.push(o); }
+  const name = (h.name || 'hall').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '.hall.json';
+  try { if (await tinvoke('save_dialog', { name, text: JSON.stringify({ app: 'hall-of-deeds', version: 1, halls: [out], images }) })) say('Saved to the file.'); }
+  catch (err) { say('Could not save the file: ' + esc(err)); } };
+$('edImport').onclick = () => $('edImportFile').click();
+$('edImportFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let data; try { data = JSON.parse(await f.text()); } catch { return say('This file is not a saved hall.'); }
+  if (data.app !== 'hall-of-deeds' || !Array.isArray(data.halls)) return say('This file is not a saved hall.');
+  // loading always adds a new hall next to yours; nothing you have is replaced. Its pictures become files in the pictures folder.
+  const keys = {}; try { for (const [k, d] of Object.entries(data.images || {})) { const b = await (await fetch(d)).blob();
+    keys[k] = await savePicture(b, await kindOf(b)); } }
+  catch (err) { return say('Could not copy the pictures: ' + esc(err)); }
+  let lastId, missing = 0; for (const h of data.halls) { const nh = { ...newHall(h.name || 'Loaded hall'), ...h, id: uid() };
+    nh.items = (h.items || []).map(it => { const o = { ...it, id: uid() }; delete o.src; if (it.kind !== 'note') { o.file = keys[it.src] || ''; if (!o.file) missing++; } return o; });
+    store.halls.push(nh); lastId = nh.id; }
+  if (lastId) { switchHall(lastId); saveNow(); if (missing) setTimeout(() => say(`${missing} picture${missing > 1 ? 's were' : ' was'} not in the file. Use Replace picture in Edit hall.`), 900); } };
+// where the pictures live: a folder you choose; changing it moves the hall's pictures there
+const allFiles = () => [...new Set(store.halls.flatMap(h => h.items.map(it => it.file).filter(Boolean)))];
+function showDir() { $('edDir').textContent = picDir; $('edDir').title = picDir; }
+$('edDirOpen').onclick = () => tinvoke('open_path', { path: picDir }).catch(err => say('Could not open it: ' + esc(err)));
+$('edDirMove').onclick = async () => { const to = await tinvoke('pick_folder').catch(() => null); if (!to) return;
+  $('edDirMove').disabled = true; say('Moving the pictures…');
+  try { picDir = await tinvoke('move_hall_images', { from: store.dir || '', to, names: allFiles() }); store.dir = to; for (const k in urls) delete urls[k]; saveNow(); showDir(); await build(); say('The pictures are in the new folder now.'); }
+  catch (err) { say('Could not move them: ' + esc(err)); }
+  $('edDirMove').disabled = false; };
+
+// pause in the background: another window is active or this one is hidden
+const setPaused = () => document.body.classList.toggle('paused', document.hidden || !document.hasFocus());
+addEventListener('blur', setPaused); addEventListener('focus', setPaused); addEventListener('visibilitychange', setPaused); setPaused();
+
+// ---- start: the halls and the numbers come from Taskromancer's main window, and again after every change there (Undo too) ----
+async function receive(p) { if (!p || !p.hall) return; setStats(p.stats || {}); const j = JSON.stringify(p.hall);
+  if (store && (j === lastSent || saveT) && p.data === lastData) return;               // our own change coming back, or we are about to send a newer one
+  const first = !store, dirChanged = !store || (store.dir || '') !== (p.hall.dir || '') || p.data !== lastData; lastData = p.data; store = p.hall; lastSent = j;
+  if (dirChanged) { try { picDir = await tinvoke('hall_dir', { dir: store.dir || '' }); } catch (e) { picDir = ''; say('The pictures folder is not reachable: ' + esc(e)); } for (const k in urls) delete urls[k]; }
+  showDir(); if (!ed.hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) renderEditor();
+  await build(); if (first) nextLine(); }
+if (!TAURI) document.body.innerHTML = '<p style="color:#ccc;font:16px sans-serif;padding:40px">The Hall of Deeds opens from Taskromancer.</p>';
+else { apply(); TAURI.event.listen('hall-data', e => receive(e.payload)); TAURI.event.emit('hall-req', {});
+  addEventListener('beforeunload', () => { if (saveT) saveNow(); TAURI.event.emit('hall-closed', {}); }); }
+</script>
+</body>
+</html>

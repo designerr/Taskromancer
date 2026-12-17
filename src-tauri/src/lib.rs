@@ -34,7 +34,7 @@ fn err<E: std::fmt::Display>(e: E) -> String {
 
 const POINTER: &str = "location.json";
 /// What a data folder holds; only these are copied when it moves and deleted with the old copy.
-const DATA_ITEMS: [&str; 4] = ["data.json", "backups", "boards", "mcp"];
+const DATA_ITEMS: [&str; 6] = ["data.json", "backups", "boards", "mcp", "hall", "decks"];
 
 #[derive(serde::Serialize, serde::Deserialize, Default, Clone)]
 struct Location {
@@ -636,6 +636,158 @@ async fn fetch_image(url: String) -> Result<tauri::ipc::Response, String> {
     Ok(tauri::ipc::Response::new(bytes.to_vec()))
 }
 
+// ---------- Hall of Deeds: a gallery window; its pictures live as files in a folder of their own ----------
+
+/// The pictures folder: `dir`, or `hall` in the data folder when empty. Made if missing and allowed for display.
+fn hall_pictures(app: &AppHandle, dir: &str) -> Result<PathBuf, String> {
+    let d = if dir.trim().is_empty() { data_dir(app)?.join("hall") } else { PathBuf::from(dir.trim()) };
+    if !d.is_absolute() {
+        return Err("the pictures folder must be a full path".into());
+    }
+    fs::create_dir_all(&d).map_err(err)?;
+    let _ = app.asset_protocol_scope().allow_directory(&d, true);
+    Ok(d)
+}
+
+fn plain_name(name: &str) -> Result<&str, String> {
+    if name.is_empty() || name.contains('/') || name.contains('\\') || name.contains("..") {
+        Err("bad file name".into())
+    } else {
+        Ok(name)
+    }
+}
+
+#[tauri::command]
+fn hall_dir(app: AppHandle, dir: String) -> Result<String, String> {
+    Ok(hall_pictures(&app, &dir)?.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn save_hall_image(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let bytes = raw_body(&request)?;
+    let dir = hall_pictures(&app, &header(&request, "dir").unwrap_or_default())?;
+    let ext: String = header(&request, "ext").unwrap_or_default().chars().filter(|c| c.is_ascii_alphanumeric()).take(5).collect();
+    let ext = if ext.is_empty() { "webp".to_string() } else { ext };
+    let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+    let n = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let name = format!("hall-{stamp}-{n}.{ext}");
+    fs::write(dir.join(&name), bytes).map_err(err)?;
+    Ok(name)
+}
+
+/// Moves the hall's pictures to another folder: the named files and every `hall-…` file there (pictures taken off the wall
+/// stay too, so Undo can bring them back). Copy, check sizes, then remove the originals.
+#[tauri::command]
+async fn move_hall_images(app: AppHandle, from: String, to: String, names: Vec<String>) -> Result<String, String> {
+    let handle = app.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        let a = hall_pictures(&handle, &from)?;
+        let b = hall_pictures(&handle, &to)?;
+        if same_path(&a, &b) {
+            return Ok(b.to_string_lossy().to_string());
+        }
+        let mut all: Vec<String> = names;
+        if let Ok(rd) = fs::read_dir(&a) {
+            for e in rd.flatten() {
+                let n = e.file_name().to_string_lossy().to_string();
+                if n.starts_with("hall-") && e.path().is_file() && !all.contains(&n) {
+                    all.push(n);
+                }
+            }
+        }
+        let mut moved = Vec::new();
+        for name in &all {
+            let n = plain_name(name)?;
+            let src = a.join(n);
+            if !src.is_file() {
+                continue;
+            }
+            let dst = b.join(n);
+            fs::copy(&src, &dst).map_err(|e| format!("could not copy {n}: {e}. Nothing was changed."))?;
+            if fs::metadata(&src).map_err(err)?.len() != fs::metadata(&dst).map_err(err)?.len() {
+                return Err(format!("{n} did not copy completely. Nothing was changed."));
+            }
+            moved.push(src);
+        }
+        for src in moved {
+            let _ = fs::remove_file(src);
+        }
+        Ok(b.to_string_lossy().to_string())
+    })
+    .await
+    .map_err(err)?
+}
+
+#[derive(serde::Deserialize)]
+struct DeckFile {
+    path: String,
+    text: String,
+}
+
+/// Copies the randomizer decks' text files into `decks` in the data folder, so they move with the data.
+/// A file that is gone is written from the deck's last copy. The originals are left where they are.
+/// Returns the new path for each deck, in the same order.
+#[tauri::command]
+async fn gather_decks(app: AppHandle, decks: Vec<DeckFile>) -> Result<Vec<String>, String> {
+    let dir = data_dir(&app)?.join("decks");
+    tauri::async_runtime::spawn_blocking(move || -> Result<Vec<String>, String> {
+        fs::create_dir_all(&dir).map_err(err)?;
+        let mut out = Vec::new();
+        for d in decks {
+            let src = PathBuf::from(&d.path);
+            if src.parent().map_or(false, |p| same_path(p, &dir)) && src.is_file() {
+                out.push(d.path);
+                continue;
+            }
+            let content = fs::read(&src).unwrap_or_else(|_| d.text.into_bytes());
+            let raw = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            let clean: String = raw.chars().map(|c| if "<>:\"/\\|?*".contains(c) || c.is_control() { '_' } else { c }).collect();
+            let clean = if clean.trim().is_empty() { "deck.txt".to_string() } else { clean };
+            let (stem, ext) = match clean.rfind('.') {
+                Some(i) if i > 0 => (clean[..i].to_string(), clean[i..].to_string()),
+                _ => (clean.clone(), String::new()),
+            };
+            // the same name taken by another file: "name (2).txt"; the very same text: reuse it
+            let mut n = 1;
+            let dst = loop {
+                let name = if n == 1 { format!("{stem}{ext}") } else { format!("{stem} ({n}){ext}") };
+                let p = dir.join(name);
+                if !p.exists() || fs::read(&p).map_or(false, |b| b == content) {
+                    break p;
+                }
+                n += 1;
+            };
+            if !dst.exists() {
+                fs::write(&dst, &content).map_err(err)?;
+            }
+            out.push(dst.to_string_lossy().to_string());
+        }
+        Ok(out)
+    })
+    .await
+    .map_err(err)?
+}
+
+#[tauri::command]
+async fn open_hall_window(app: AppHandle) -> Result<(), String> {
+    if let Some(w) = app.get_webview_window("hall") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    let w = WebviewWindowBuilder::new(&app, "hall", WebviewUrl::App("hall.html".into()))
+        .title("Hall of Deeds")
+        .inner_size(1280.0, 800.0)
+        .min_inner_size(640.0, 420.0)
+        .disable_drag_drop_handler()
+        .build()
+        .map_err(err)?;
+    let _ = w.restore_state(state_flags());
+    Ok(())
+}
+
 #[tauri::command]
 fn board_dir(app: AppHandle) -> Result<String, String> {
     Ok(boards_dir(&app)?.to_string_lossy().to_string())
@@ -936,6 +1088,11 @@ pub fn run() {
             data_location,
             move_data,
             forget_old_data,
+            hall_dir,
+            save_hall_image,
+            move_hall_images,
+            open_hall_window,
+            gather_decks,
             read_text,
             file_mtime,
             pick_txt_files,

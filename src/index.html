@@ -1580,6 +1580,7 @@ body.canvas-full .tr{padding:8px 10px 40px}
   <span class="al-ahs" id="almAhead" hidden></span><span class="topline" id="topline"><button class="quote" id="quote" data-act="quote-next" title="Click for another phrase"></button><button class="ib tl-done" id="promptDone" data-act="prompt-done" title="I drew it" aria-label="Mark the daily prompt as done" hidden>✓</button></span><button class="ib" id="quoteEdit" data-act="quote-edit" aria-label="Edit phrases" title="Edit phrases"></button>
   <span class="sync" id="sync">Saved on this device</span>
   <button class="btn sm soul" id="updBtn" data-act="upd-open" style="display:none">Update</button>
+  <button class="ib desk-only" data-act="hall-open" id="hallBtn" aria-label="Hall of Deeds" title="Hall of Deeds: a gallery of your work, with your numbers"></button>
   <button class="ib desk-only" data-act="mini-open" id="miniBtn" aria-label="Mini timer" title="Mini timer, always on top"></button>
   <button class="btn sm" data-act="undo" id="undoBtn" disabled title="Undo (Ctrl+Z)">Undo</button>
   <button class="btn sm" data-act="redo" id="redoBtn" disabled title="Redo (Ctrl+Alt+Z)">Redo</button>
@@ -1655,6 +1656,7 @@ const IC = {
   sword:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M14 4h6v6L10 20l-6-6zM7 17l-3 3M12 9l3 3"/></svg>',
   todo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><rect x="3" y="4" width="7" height="7"/><path d="m4.5 7.5 1.5 1.5 3-3M13 7.5h8M3 14h7v7H3zM13 17.5h8"/></svg>',
   dup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="8" y="8" width="12" height="12"/><path d="M16 8V4H4v12h4M14 11v6M11 14h6"/></svg>',
+  hall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 21h18M5 21V10M19 21V10M2 10l10-6 10 6z"/><rect x="9" y="13" width="6" height="8"/></svg>',
   mini:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3" y="5" width="18" height="14"/><rect x="12" y="12" width="7" height="5" fill="currentColor"/></svg>',
   folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 6h7l2 2h9v11H3z"/></svg>',
   pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>',
@@ -1775,6 +1777,7 @@ function normalize(s){
   for(const [w,m] of Object.entries(o.wplan)){ if(!/^\d{4}-\d\d-\d\d$/.test(w) || !m || typeof m!=='object'){ delete o.wplan[w]; continue; } for(const k of Object.keys(m)){ const v=Math.round(+m[k]); if(!(v>=0)) delete m[k]; else m[k]=v; } }
   if(!Array.isArray(o.habits)) o.habits=[]; o.habits.forEach(h=>{ h.log ||= {}; h.freq ||= { n:1, per:1 }; });
   o.mood = normMood(s.mood);
+  o.hall = normHall(s.hall);
   if(!o.tiles || typeof o.tiles!=='object') o.tiles={}; if(!o.ach || typeof o.ach!=='object') o.ach={}; if(!Array.isArray(o.stats.days)) o.stats.days=[];
   o.boards.forEach(b=>{ if(!Array.isArray(b.items)) b.items=[]; b.view ||= { x:0, y:0, z:1 }; });
   if(!o.ui.compact || typeof o.ui.compact!=='object') o.ui.compact={};
@@ -1791,13 +1794,27 @@ function normalize(s){
   o.goals.forEach(g=>{ g.items ||= []; g.icon ||= '💀'; g.colorMode ||= 'progress'; g.color ||= '#3b6fd6'; if(typeof g.pcat!=='string') g.pcat=''; if(!Array.isArray(g.links)) g.links=[]; g.links=g.links.filter(l=>l && typeof l==='object'); g.links.forEach(l=>{ l.id ||= uid(); l.e=l.e||'🔗'; l.t=String(l.t||''); l.u=String(l.u||''); }); });
   return o;
 }
+// Hall of Deeds (hall.html, its own window): halls of pictures and notes on the walls, the guide's lines; pictures are files in hall.dir
+// ('' = <data folder>\hall). Items: { id, kind:'image'|'note', file, title, sub, desc, guide, note }.
+const HALL_LINES = [
+  'Welcome to your {hall}. Since {since} you have tracked **{hours} hours** over {days} days.',
+  'Most of it went to **{top}**: {topHours} hours. Then {second} ({secondHours} h).',
+  '**{bestMonth}** was your busiest month: {bestMonthHours} hours. Rest is part of the cure.',
+  '{quests} quests done, {achievements} achievements unlocked, {notes} notes written.',
+  'Each finished campaign can hang a new frame here. The empty one at the end is waiting.' ];
+function normHall(h){ h = h && typeof h==='object' ? h : {}; const str=v=>typeof v==='string'?v:'';
+  const halls=(Array.isArray(h.halls)?h.halls:[]).filter(x=>x && typeof x==='object').map(x=>({ id:str(x.id)||uid(), name:str(x.name), emptyFrame:x.emptyFrame!==false,
+    lines:Array.isArray(x.lines)?x.lines.map(str):HALL_LINES.slice(),
+    items:(Array.isArray(x.items)?x.items:[]).filter(i=>i && typeof i==='object').map(i=>({ ...i, id:str(i.id)||uid(), kind:i.kind==='note'?'note':'image', file:str(i.file), title:str(i.title), sub:str(i.sub), desc:str(i.desc), guide:str(i.guide), note:str(i.note) })) }));
+  if(!halls.length) halls.push({ id:uid(), name:'Hall of Deeds', emptyFrame:true, lines:HALL_LINES.slice(), items:[] });
+  return { ...h, halls, current:halls.some(x=>x.id===h.current)?h.current:halls[0].id, dir:str(h.dir) }; }
 let state;
 try { state = normalize(JSON.parse(localStorage.getItem(LS))); } catch { state = fresh(); }
 
 /* persistence: local first, then the person's private artifact storage, split in two parts so neither hits the size cap */
 let refs=null, saveT=null, saving=false, again=false, pushed={ core:'', notes:'', rnd:'', boards:'' };
 const setSync = t => { $('#sync').textContent = t; };
-function save(){ if(BOARDWIN){ boardWinPush(); return; } state.updatedAt=now(); if(!(DESK && deskLoaded)){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch{} } clearTimeout(saveT); saveT=setTimeout(push, 800); deskSave(); boardWinMainSync(); }
+function save(){ if(BOARDWIN){ boardWinPush(); return; } state.updatedAt=now(); if(!(DESK && deskLoaded)){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch{} } clearTimeout(saveT); saveT=setTimeout(push, 800); deskSave(); boardWinMainSync(); hallWinSync(); }
 function splitState(){ const { notes, cats, rnd, boards, log, ...core } = state; return { core:JSON.stringify(core), notes:JSON.stringify({ notes, cats }), rnd:JSON.stringify({ rnd }), boards:JSON.stringify({ boards, log }) }; }
 async function push(){
   if(!refs) return; if(saving){ again=true; return; } saving=true; setSync('Saving…');
@@ -6238,6 +6255,19 @@ function boardWinMainSync(){
   if(!DESK || BOARDWIN || !boardWinId) return; const b=state.boards.find(x=>x.id===boardWinId); if(!b) return; const j=JSON.stringify([b,boardNotes(b)]);
   if(j!==lastWinBoard){ lastWinBoard=j; window.__TAURI__.event.emit('board-data',{ board:b, roots:state.roots, notes:boardNotes(b) }).catch(()=>{}); }
 }
+// ---- Hall of Deeds window: it asks for the halls and the numbers; its edits come back here, one undo step each ----
+let hallWinOpen=false, lastHall='';
+function hallStats(){ let ms=0, since=''; const days=new Set(), byP={}, byM={};
+  for(const q of state.quests) for(const [d,v] of Object.entries(q.days||{})){ if(!(v>0)) continue; ms+=v; days.add(d); if(!since || d<since) since=d; byP[q.projectId]=(byP[q.projectId]||0)+v; byM[d.slice(0,7)]=(byM[d.slice(0,7)]||0)+v; }
+  const h=v=>Math.round(v/36e5), bm=Object.entries(byM).sort((a,b)=>b[1]-a[1])[0];
+  return { hours:h(ms), days:days.size, since, questsDone:state.quests.filter(q=>q.done).length, campaigns:state.goals.length, notes:state.notes.length, ach:Object.keys(state.ach||{}).length,
+    top:Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,v])=>[P(id)?.name||'Unsorted', h(v)]), bestMonth:bm?[bm[0],h(bm[1])]:null }; }
+function hallWinSync(force){ if(!DESK || BOARDWIN || !hallWinOpen) return; const j=JSON.stringify(state.hall); if(!force && j===lastHall) return; lastHall=j;
+  window.__TAURI__.event.emit('hall-data',{ hall:state.hall, stats:hallStats(), data:dataLoc?.dir||'' }).catch(()=>{}); }
+function hallWinListen(){ const ev=window.__TAURI__.event;
+  ev.listen('hall-req', ()=>{ hallWinOpen=true; hallWinSync(true); });
+  ev.listen('hall-push', e=>{ const h=normHall(e.payload?.hall); lastHall=JSON.stringify(h); tracked('Hall of Deeds', ()=>{ state.hall=h; }); save(); });
+  ev.listen('hall-closed', ()=>{ hallWinOpen=false; }); }
 function boardWinMainListen(){
   const ev=window.__TAURI__.event;
   ev.listen('board-req', e=>{ boardWinId=e.payload.id; lastWinBoard=''; boardWinMainSync(); });
@@ -7158,7 +7188,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.22.0';
+const APP_VER='2.23.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -7190,7 +7220,7 @@ async function deskInit(){
   ev.listen('close-requested', ()=>onCloseRequested());
   ev.listen('tray-quit', ()=>deskQuit());
   ev.listen('mini-cmd', e=>miniCmd(e.payload));
-  boardWinMainListen();
+  boardWinMainListen(); hallWinListen();
   ev.listen('mini-ready', ()=>{ lastMini=''; pushMini(); tinvoke('set_mini_on_top',{ on:state.ui.miniOnTop!==false }).catch(()=>{}); });
 }
 function onCloseRequested(){ const a=state.ui.closeAction||'ask'; if(a==='tray'){ tinvoke('hide_main'); return; } if(a==='quit'){ deskQuit(); return; } openCloseDialog(); }
@@ -7218,18 +7248,35 @@ function dataFolderRow(){ const L=dataLoc; if(!L) return '';
     <div class="cloud"><b style="word-break:break-all" title="${esc(L.dir)}">${esc(L.dir)}</b><button class="btn sm" data-act="data-folder">Open</button><button class="btn sm" data-act="data-move"${dataMoving?' disabled':''}>Move…</button></div>
     ${dataMoving?`<p class="hint" id="dataMoveProg">Copying your data… 0%. Keep Taskromancer open.</p>`:''}
     ${L.old && !dataMoving?`<div class="cloud" style="border:1px solid var(--edge);border-radius:8px;padding:8px 10px"><span>The old copy is still in <b style="word-break:break-all">${esc(L.old)}</b>. Check that everything is in place, then delete it to free the space.</span><button class="btn sm" data-act="data-old-delete">Delete old copy</button><button class="btn sm" data-act="data-old-keep" title="Leave those files as they are and stop showing this">Keep it</button></div>`:''}
-    <p class="hint" style="margin-top:8px">Your data, backups and board pictures live here. Move… copies them to another folder, checks every file and switches over; the old copy is deleted only when you say so. To move back, pick <code style="word-break:break-all">${esc(L.base)}</code>. The folder keeps a backup for every hour of the last two days and for each of the last 14 days.</p>`; }
+    ${decksRow(L)}
+    <p class="hint" style="margin-top:8px">Your data, backups, board pictures and Hall of Deeds pictures live here. Move… copies them to another folder, checks every file and switches over; the old copy is deleted only when you say so. To move back, pick <code style="word-break:break-all">${esc(L.base)}</code>. The folder keeps a backup for every hour of the last two days and for each of the last 14 days.</p>`; }
+// randomizer decks read from .txt files anywhere on the computer; this copies them into <data folder>\decks so they move with the data
+const normDir = p => String(p||'').replace(/\//g,'\\').replace(/\\+$/,'').toLowerCase();
+const inDir = (p, dir) => !!dir && normDir(p).startsWith(normDir(dir)+'\\');
+function decksRow(L){ const linked=R().decks.filter(d=>d.path); if(!linked.length) return '';
+  const out=linked.filter(d=>!inDir(d.path, L.dir+'\\decks')).length;
+  return `<div class="cloud" style="margin-top:6px"><span>${out?`${out} of ${linked.length} randomizer deck file${linked.length>1?'s are':' is'} outside this folder.`:`All ${linked.length} randomizer deck files are in <code>decks</code> here.`}</span>${out?`<button class="btn sm" data-act="decks-gather" title="Copies the .txt files into the decks folder here and reads them from there. The originals stay where they are.">Copy them here</button>`:''}</div>`; }
+async function gatherDecks(){ const r=R(), list=r.decks.filter(d=>d.path); if(!list.length) return;
+  let paths; try{ paths=await tinvoke('gather_decks',{ decks:list.map(d=>({ path:d.path, text:d.items.join('\n') })) }); }catch(e){ toast('Could not copy the deck files: '+e); return; }
+  const dir=dataLoc.dir+'\\decks', folderIn=r.deckFolder && list.some(d=>inDir(d.path, r.deckFolder));
+  snap('Copy deck files'); for(let i=0;i<list.length;i++){ list[i].path=paths[i]; list[i].mtime=await tinvoke('file_mtime',{ path:paths[i] }).catch(()=>list[i].mtime); }
+  if(folderIn) r.deckFolder=dir;                              // the decks folder that was scanned now points here too
+  commit(); openSettings(); toast(`${list.length} deck file${list.length>1?'s':''} now live${list.length>1?'':'s'} next to your data. The originals were not touched.`, true); }
+// after a move, paths that pointed into the old data folder point into the new one
+function repointPaths(from, to){ if(!from || !to || normDir(from)===normDir(to)) return; const fix=p=>inDir(p, from) ? to.replace(/\\+$/,'')+String(p).slice(from.replace(/[\\/]+$/,'').length) : p;
+  R().decks.forEach(d=>{ if(d.path) d.path=fix(d.path); }); if(R().deckFolder) R().deckFolder=fix(R().deckFolder); if(state.hall.dir) state.hall.dir=fix(state.hall.dir); }
 async function moveData(dir){
   clearTimeout(deskT); await deskSave(true);                 // the newest data goes along
   dataMoving=true; deskPending=false; tinvoke('close_board_window').catch(()=>{}); openSettings();
   const un=await window.__TAURI__.event.listen('data-move', e=>{ const p=$('#dataMoveProg'); if(p) p.textContent=`Copying your data… ${e.payload}%. Keep Taskromancer open.`; });
   let ok=false;
+  const from=dataLoc?.dir;
   try{ await tinvoke('move_data',{ target:dir }); ok=true; }
   catch(e){ toast('Could not move: '+e); }
   finally{ un(); dataMoving=false; }
   try{ dataLoc=await tinvoke('data_location'); boardDir=await tinvoke('board_dir'); }catch{}
   mcpDir=null; if(ok && state.ui.mcpInstalled) mcpInstallScript().catch(()=>{});
-  if(ok){ tileUrl.clear(); renderAll(); }                    // pictures are shown from the new folder from now on
+  if(ok){ repointPaths(from, dataLoc?.dir); tileUrl.clear(); renderAll(); hallWinSync(true); }                    // pictures are shown from the new folder from now on
   await deskSave(true); deskPending=false; openSettings(); if(ok) toast('Moved. Taskromancer now saves to the new folder');
 }
 function pushMini(){
@@ -7282,10 +7329,12 @@ const DESK_ACTIONS = {
   'close-quit': ()=>{ if(closeRemember) state.ui.closeAction='quit'; save(); deskQuit(); },
   'close-action': (el,id)=>{ state.ui.closeAction=id; save(); openSettings(); },
   'mini-open': ()=>{ tinvoke('open_mini').catch(e=>toast('Could not open the mini timer: '+e)); },
+  'hall-open': ()=>{ tinvoke('open_hall_window').catch(e=>toast('Could not open the Hall of Deeds: '+e)); },
   'fullscreen': ()=> tinvoke('toggle_fullscreen'),
   'data-folder': ()=> tinvoke('reveal_data').catch(e=>toast('Could not open the folder: '+e)),
   'data-move': async ()=>{ if(dataMoving) return; const dir=await tinvoke('pick_folder').catch(()=>null); if(dir) moveData(dir); },
   'data-old-delete': async (el)=>{ if(!arm(el,'Delete it for good?')) return; try{ await tinvoke('forget_old_data',{ keep:false }); toast('Old copy deleted'); }catch(e){ toast('Could not delete: '+e); } dataLoc=await tinvoke('data_location').catch(()=>dataLoc); openSettings(); },
+  'decks-gather': ()=>gatherDecks(),
   'data-old-keep': async ()=>{ try{ await tinvoke('forget_old_data',{ keep:true }); }catch(e){ toast(''+e); } dataLoc=await tinvoke('data_location').catch(()=>dataLoc); openSettings(); },
   'img-folder': async ()=>{ const f=await tinvoke('pick_folder').catch(()=>null); if(f){ R().imgFolder=f; commit(); randomImage(); } },
   'img-random': ()=> randomImage(),
@@ -8175,7 +8224,7 @@ function tick(){
   if(DESK && ticks%2===0) pushMini();
   if(ticks%240===0 && state.ui.tab==='campaigns' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !document.activeElement?.isContentEditable && !$('#dlg').open) renderBoard();
 }
-$('#quoteEdit').innerHTML=IC.dots; $('#compactBtn').innerHTML=IC.compress; $('#miniBtn').innerHTML=IC.mini; applyTheme(); applyAccess(); pickQuote(); renderAll(); updUndo(); setInterval(tick, 250);
+$('#quoteEdit').innerHTML=IC.dots; $('#compactBtn').innerHTML=IC.compress; $('#miniBtn').innerHTML=IC.mini; $('#hallBtn').innerHTML=IC.hall; applyTheme(); applyAccess(); pickQuote(); renderAll(); updUndo(); setInterval(tick, 250);
 if(!DESK && !BOARDWIN && !state.ui.onboarded){ if(!state.quests.length && !state.notes.length) setTimeout(openSetup,500); else { state.ui.onboarded=true; save(); } }
 if(BOARDWIN) boardWinInit(); else { markDay(); if(DESK) deskInit(); setTimeout(()=>{ if(['prompt','both'].includes(state.ui.topLine) && state.rnd?.formulas?.length){ if(state.rnd.daily) dailyEnsure(); } renderQuote(); },1500); }
 </script>

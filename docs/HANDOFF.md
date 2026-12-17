@@ -1,6 +1,18 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.22.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.23.0**.
+
+## 2.23.0 (Dec 17): Hall of Deeds window; deck files can live next to the data
+
+- **Hall of Deeds** (`src/hall.html`, art in `src/hall/`): a CSS-3D gallery walk (no libraries) ported from the prototype in `hall-prototype/` outside the repo. A header button (castle icon, desktop only) opens it as its own window `hall` (`open_hall_window`, normal decorations, size remembered).
+  - Data: `state.hall = { halls:[{ id, name, emptyFrame, lines:[], items:[{ id, kind:'image'|'note', file, title, sub, desc, guide, note }] }], current, dir }`, defaults in `normHall` (one empty "Hall of Deeds" for everyone). The main window owns it: the hall window sends `hall-req`, gets `hall-data { hall, stats, data }`, and sends every edit back as `hall-push` (400 ms debounce), which the main window applies inside `tracked('Hall of Deeds')`, so each change is one Undo step; Undo sends `hall-data` back and the hall rebuilds.
+  - Live numbers for the guide's `{tokens}` come from `hallStats()` (hours from `q.days`, days, first day, top projects, busiest month, quests done, notes, campaigns, achievements).
+  - Pictures are files `hall-<ms>-<n>.<ext>` in the pictures folder: `hall.dir`, or `<data folder>\hall` when empty (`hall_dir`, `save_hall_image` raw body + `dir`/`ext` headers, asset scope allowed at runtime). Edit hall → Pictures folder → Change… moves every `hall-*` file there (`move_hall_images`: copy, check sizes, then delete the originals). Files are never deleted when something leaves the wall, so Undo can bring it back.
+  - Save hall to file / Load from file keep the prototype's format `{ app:'hall-of-deeds', version:1, halls, images:{ 'db:img:<key>': dataURL } }`; loading adds a new hall and writes the pictures as files (type sniffed from the bytes). The prototype's export now includes its sample pictures too, so re-save a prototype hall before loading it here. Pictures not in the file show "Picture missing".
+  - Dialog boxes are replaced by a second click ("Remove?", "Delete it? Click again").
+- **Deck files next to the data**: Settings → Data folder shows how many randomizer deck `.txt` files are outside the data folder; "Copy them here" (`gather_decks`) copies them into `<data folder>\decks` (a missing file is written from the deck's last copy; same name, other text → "name (2).txt"), relinks the decks and, if the scanned decks folder was among them, points it there too. Originals are not touched. One Undo step.
+- `move_data` now also carries `hall` and `decks`; after a move, deck paths, the decks folder and a custom hall folder inside the old data folder are rewritten to the new one (`repointPaths`).
+- Tested in a fake desktop (hall page with a fake main window: load, import, export, edit, Undo from the main window, two-click delete, folder change; main page: hall data, push and undo, stats, gather decks, move). Rust not compiled locally.
 
 ## 2.22.0 (Dec 17): the data folder can move to another drive (MCP core 2.5.0)
 - Why: drive C is full; the data folder held ~460 MB (boards 371 MB, backups 88 MB). Next release (Hall of Deeds, prototype in `../hall-prototype`) will add a pictures folder, also not on C.

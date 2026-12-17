@@ -11,10 +11,11 @@ Read `docs/HANDOFF.md` for the full history, every decision made so far and the 
 ```
 src/index.html          the whole app: HTML + CSS + JS in one file (~5000 lines, ~590 KB)
 src/mini.html           the mini timer window (300×96, frameless, always on top)
+src/hall.html           the Hall of Deeds window (CSS-3D gallery, art in src/hall/); its data lives in state.hall in the main window
 src/fonts/              local fonts (Rubik, Pixelify Sans, JetBrains Mono) + fonts.css
 src-tauri/src/lib.rs    every Rust command, tray, windows, plugins
 src-tauri/tauri.conf.json  version, window, updater pubkey, asset protocol scope
-src-tauri/capabilities/default.json  windows: main, mini, board
+src-tauri/capabilities/default.json  windows: main, mini, board, hall
 .github/workflows/main.yml  builds the NSIS installer on windows-latest and publishes a GitHub Release + latest.json
 docs/                   handoff notes and the original concept material
 ```
