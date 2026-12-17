@@ -658,12 +658,12 @@ fn plain_name(name: &str) -> Result<&str, String> {
 }
 
 #[tauri::command]
-fn hall_dir(app: AppHandle, dir: String) -> Result<String, String> {
+async fn hall_dir(app: AppHandle, dir: String) -> Result<String, String> {
     Ok(hall_pictures(&app, &dir)?.to_string_lossy().to_string())
 }
 
 #[tauri::command]
-fn save_hall_image(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
+async fn save_hall_image(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<String, String> {
     static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let bytes = raw_body(&request)?;
     let dir = hall_pictures(&app, &header(&request, "dir").unwrap_or_default())?;
@@ -781,10 +781,11 @@ async fn open_hall_window(app: AppHandle) -> Result<(), String> {
         .title("Hall of Deeds")
         .inner_size(1280.0, 800.0)
         .min_inner_size(640.0, 420.0)
+        .center()
         .disable_drag_drop_handler()
         .build()
         .map_err(err)?;
-    let _ = w.restore_state(state_flags());
+    let _ = w.set_focus();
     Ok(())
 }
 
@@ -1020,7 +1021,8 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_window_state::Builder::default().with_state_flags(state_flags()).build())
+        // the Hall of Deeds window is left out: restoring it maximized when it is opened again hung the whole app (2.23.0)
+        .plugin(tauri_plugin_window_state::Builder::default().with_state_flags(state_flags()).with_denylist(&["hall"]).build())
         .setup(|app| {
             let show = MenuItem::with_id(app, "show", "Show Taskromancer", true, None::<&str>)?;
             let mini = MenuItem::with_id(app, "mini", "Mini timer", true, None::<&str>)?;

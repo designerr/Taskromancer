@@ -510,8 +510,7 @@ async function receive(p) { if (!p || !p.hall) return; setStats(p.stats || {}); 
   showDir(); if (!ed.hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) renderEditor();
   await build(); if (first) nextLine(); }
 if (!TAURI) document.body.innerHTML = '<p style="color:#ccc;font:16px sans-serif;padding:40px">The Hall of Deeds opens from Taskromancer.</p>';
-else { apply(); TAURI.event.listen('hall-data', e => receive(e.payload)); TAURI.event.emit('hall-req', {});
-  addEventListener('beforeunload', () => { if (saveT) saveNow(); TAURI.event.emit('hall-closed', {}); }); }
+else { apply(); TAURI.event.listen('hall-data', e => receive(e.payload)); TAURI.event.emit('hall-req', {}); }
 </script>
 </body>
 </html>

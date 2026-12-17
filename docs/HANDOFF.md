@@ -1,6 +1,11 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.23.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.23.1**.
+
+## 2.23.1 (Dec 17): the Hall of Deeds window no longer hangs the app
+
+- 2.23.0 bug: open the hall, maximize it, close it, open it again → the whole app stopped responding (Windows logged AppHangXProcB1: the UI thread waiting on WebView2). The window-state plugin restored the runtime-created `hall` window maximized while it was being made. Now `hall` is on the plugin's denylist and is not restored: it opens 1280×800, centred; it can still be maximized by hand.
+- Also: `hall_dir` and `save_hall_image` are async (off the UI thread), and the hall page no longer sends events while it closes.
 
 ## 2.23.0 (Dec 17): Hall of Deeds window; deck files can live next to the data
 
