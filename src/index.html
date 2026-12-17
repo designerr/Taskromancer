@@ -172,6 +172,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .qbar i{display:block;height:100%}
 .qbar.ok i{background:var(--ok)}.qbar.near i{background:var(--near)}.qbar.over i{background:var(--over)}
 .t-col{display:flex;flex-direction:column;min-width:0}
+.qlinks{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.qlinks .plk{padding:1px 6px;font-size:11.5px}.qlinks .plk.missing{opacity:.5;text-decoration:line-through}
 .q-row[draggable="true"]{cursor:grab}
 .q.dragging{opacity:.4}
 .edit{padding:12px 14px 14px 40px;background:var(--well);border-bottom:1px solid var(--edge);display:grid;gap:10px}
@@ -2792,13 +2793,12 @@ function questBlock(q, child){
     <div class="q-row${tint(q)}" data-act="focus" data-id="${q.id}" data-qid="${q.id}" draggable="true" data-drag="q:${q.id}" title="Click to focus. Drag onto harvested time to allocate${child?'':', or to '+T.crypt+' to freeze'}.">
       <button class="box ${q.done?'on':''}" data-act="q-done" data-id="${q.id}" aria-label="${q.done?'Reopen':'Complete'} quest">${PX.check}</button>
       <span class="t-col"><span class="t">${PX.flame}<span class="name">${emo(q)}${esc(q.title)}</span>${allK.length?`<span class="badge">${allK.filter(c=>c.done).length}/${allK.length}</span>`:''}${hasRich(q.note)?`<button class="noteic" data-act="q-edit" data-id="${q.id}" title="${esc(htmlToText(q.note).slice(0,140))}" aria-label="Has notes">${IC.note}</button>`:''}</span>
-        ${q.est?`<span class="qbar ${es.cls}"><i style="width:${Math.min(1,es.r)*100}%"></i></span>`:''}</span>
+        ${q.est?`<span class="qbar ${es.cls}"><i style="width:${Math.min(1,es.r)*100}%"></i></span>`:''}${qlinks(q)}</span>
       <span class="num today ${td?'':'zero'}">${td?fmtHM(td):'—'}</span>
       <span class="num total">${fmtHM(sp)}${q.est?` / ${fmtHM(q.est*MIN)}`:''}</span>
       <span class="est ${es.cls}">${q.est?es.text:''}</span>
       <span class="acts">
         ${q.jira?`<a class="ib" href="${esc(q.jira)}" target="_blank" rel="noopener" data-act="noop" title="Open in Jira">${IC.link}</a>`:''}
-        ${(q.links||[]).length?`<button class="ib lk" data-act="q-links" data-id="${q.id}" title="${esc(q.links.map(l=>l.label).join(', '))}" aria-label="Linked files">📎${q.links.length>1?q.links.length:''}</button>`:''}
         ${(()=>{ const bs=state.boards.filter(b=>b.link==='q:'+q.id); return bs.length?`<button class="ib lk" data-act="board-open" data-id="${bs[0].id}" title="Open board ${esc(bs[0].name)}" aria-label="Open board">🖼</button>`:''; })()}
         ${!child && kids(q).some(c=>!c.done && (c.links||[]).length)?`<button class="ib" data-act="q-continue" data-id="${q.id}" title="Continue: open the next unfinished objective" aria-label="Continue">${PX.play}</button>`:''}
         <button class="ib" data-act="q-copy" data-id="${q.id}" title="Copy today’s time (Shift: total)">${IC.copy}</button>
@@ -3687,7 +3687,7 @@ const A_ = {
   'link-add': async (el,key,kind)=>{ const res=await tinvoke(kind==='file'?'pick_any_files':'pick_folder').catch(()=>null); const ps=Array.isArray(res)?res:(res?[res]:[]); if(!ps.length) return; snap(); ps.forEach(x=>addLinkTo(key,x,kind)); commit(); },
   'link-open': (el,key,lid)=>{ const l=linkOwner(key)?.links?.find(x=>x.id===lid); if(l) openLink(linkPath(l)); },
   'link-reveal': (el,key,lid)=>{ const l=linkOwner(key)?.links?.find(x=>x.id===lid); if(l) revealLink(linkPath(l)); },
-  'link-copy': async (el,key,lid)=>{ const l=linkOwner(key)?.links?.find(x=>x.id===lid); if(l && await copyText(linkPath(l))) toast('Path copied'); },
+  'link-copy': async (el,key,lid)=>{ const l=linkOwner(key)?.links?.find(x=>x.id===lid); if(l && await copyText(linkPath(l))) toast(l.kind==='web'?'Link copied':'Path copied'); },
   'link-ren': (el,key,lid)=>{ state.ui.linkRen = state.ui.linkRen===lid ? null : lid; commit(); document.querySelector(`[data-lname="${key}|${lid}"]`)?.select(); },
   'link-del': (el,key,lid)=>{ const o=linkOwner(key); if(!o) return; snap(); o.links=(o.links||[]).filter(x=>x.id!==lid); commit(); toast('Link removed', true); },
   'link-relink': async (el,key,lid)=>{ const o=linkOwner(key), l=o?.links?.find(x=>x.id===lid); if(!l) return; const res=await tinvoke(l.kind==='folder'?'pick_folder':'pick_any_files').catch(()=>null); const np=Array.isArray(res)?res[0]:res; if(!np) return;
@@ -4084,7 +4084,7 @@ function onChange(e){
     if(i<S.length-1){ const lo=(A.cuts[i-1]??0)+MIN, hi=(A.cuts[i+1]??A.total)-MIN; A.cuts[i]=clamp(S[i].start+want,lo,hi); }
     else { const lo=(A.cuts[i-2]??0)+MIN, hi=A.total-MIN; A.cuts[i-1]=clamp(A.total-want,lo,hi); }
     updateAllocDom(); return; }
-  if(d.linkpaste!==undefined){ if(isPathLike(el.value)){ snap(); addLinkTo(d.linkpaste, el.value); softCommit(); } return; }
+  if(d.linkpaste!==undefined){ if(isPathLike(el.value) || isWebLink(el.value)){ snap(); addLinkTo(d.linkpaste, el.value); softCommit(); } return; }
   if(d.lname!==undefined){ const [key,lid]=d.lname.split('|'); const l=linkOwner(key)?.links?.find(x=>x.id===lid); if(l && el.value.trim()) l.label=el.value.trim(); state.ui.linkRen=null; softCommit(); return; }
   if(d.stepedit!==undefined){ const [gid,sid]=d.stepedit.split('|'); const i=G(gid)?.items.find(x=>x.id===sid); const v=el.value.trim(); if(i && v){ i.t=v; const q=i.questId&&Q(i.questId); if(q) q.title=v; } state.ui.stepEdit=null; softCommit(); return; }
   if(d.stepdate!==undefined){ const [gid,sid]=d.stepdate.split('|'); const i=G(gid)?.items.find(x=>x.id===sid); if(i){ i.date=el.value||''; softCommit(); } return; }
@@ -6822,7 +6822,7 @@ function fileIcon(p, kind){
 }
 // does the file still exist? asked in small batches, cached until the window regains focus
 const existMap=new Map(); const existPending=new Set(); let existT=null;
-function linkMissing(p){ if(!DESK || !p) return false; const v=existMap.get(p); if(v===undefined){ queueExist(p); return false; } return v===false; }
+function linkMissing(p){ if(!DESK || !p || /^https?:\/\//i.test(p)) return false; const v=existMap.get(p); if(v===undefined){ queueExist(p); return false; } return v===false; }
 function queueExist(p){ existPending.add(p); clearTimeout(existT); existT=setTimeout(async()=>{ const list=[...existPending]; existPending.clear(); if(!list.length) return;
   const res=await tinvoke('paths_exist',{ paths:list }).catch(()=>null); if(!res) return; list.forEach((x,i)=>existMap.set(x,!!res[i])); markMissing(); },120); }
 function markMissing(){ document.querySelectorAll('[data-lpath]').forEach(el=>{ const v=existMap.get(el.dataset.lpath); el.classList.toggle('missing', v===false); if(v===undefined && DESK) queueExist(el.dataset.lpath); }); }
@@ -6836,34 +6836,41 @@ function confirmRun(path){
     $('#dlg').addEventListener('close',()=>fin(false),{ once:true }); });
 }
 async function openLink(path){
-  if(!path) return;
+  if(!path) return; if(/^https?:\/\//i.test(path)){ openWeb(path); return; }
   if(!DESK){ if(await copyText(path)) toast('Path copied. Opening files works in the desktop app.'); return; }
   if(existMap.get(path)===false){ toast('Not found there any more. Use Relink to point it to the new place.'); return; }
   if(EXEC_EXT.test(path) && !await confirmRun(path)) return;
   tinvoke('open_path',{ path }).catch(e=>toast('Could not open it: '+e));
 }
-function revealLink(path){ if(DESK) tinvoke('reveal_path',{ path }).catch(e=>toast('Could not show it: '+e)); else copyText(path).then(ok=>ok&&toast('Path copied')); }
+function revealLink(path){ if(DESK && !/^https?:\/\//i.test(path)) tinvoke('reveal_path',{ path }).catch(e=>toast('Could not show it: '+e)); else copyText(path).then(ok=>ok&&toast('Path copied')); }
+// a quest's folders, files and web links as small buttons under its title: one click opens it
+const isWebLink = s => /^\s*(https?:\/\/|www\.)\S+\s*$/i.test(s||'');
+const linkIcon = l => l.kind==='web' ? (linkGuess(l.path).e||'🔗') : fileIcon(linkPath(l), l.kind);
+function qlinks(q){ const L=q.links||[]; if(!L.length) return '';
+  return `<span class="qlinks">${L.map(l=>{ const p=linkPath(l); return `<button class="plk" data-act="link-open" data-id="q:${q.id}" data-sub="${l.id}" ${l.kind==='web'?'':`data-lpath="${esc(p)}"`} title="${esc(l.label+'\n'+p)}">${linkIcon(l)}<span>${esc(l.label)}</span></button>`; }).join('')}</span>`; }
 function linkOwner(key){ const [k,a,b]=key.split(':'); if(k==='q') return Q(a); if(k==='g'){ const g=G(a); return g && g.items.find(i=>i.id===b); } return null; }
 function linksBlock(owner, key, opts={}){
   const ls=owner.links||[];
   return `<div class="links"><span class="lbl">Links</span>
     ${ls.map(l=>linkRow(l,key)).join('')}
     <div class="link-add">${DESK?`<button class="btn sm" data-act="link-add" data-id="${key}" data-sub="file">${IC.plus}File</button><button class="btn sm" data-act="link-add" data-id="${key}" data-sub="folder">${IC.plus}Folder</button>`:''}
-      <input class="field" data-linkpaste="${key}" placeholder="${DESK?'or paste a path and press Enter':'Paste a path, e.g. D:\\Courses\\Anatomy'}" aria-label="Paste a file or folder path">
+      <input class="field" data-linkpaste="${key}" placeholder="${DESK?'or paste a path or a web link and press Enter':'Paste a path or a web link, e.g. D:\\Courses\\Anatomy'}" aria-label="Paste a file or folder path, or a web link">
       ${opts.folderObj&&DESK?`<button class="btn sm" data-act="folder-objectives" data-id="${key.slice(2)}" title="Pick a folder: each file inside becomes an objective with its own link">Folder → objectives</button>`:''}</div></div>`;
 }
 function linkRow(l,key){
   const p=linkPath(l), ren=state.ui.linkRen===l.id;
   return `<div class="lrow ${linkMissing(p)?'missing':''}" data-lpath="${esc(p)}">
     ${ren?`<input class="field lname" data-lname="${key}|${l.id}" value="${esc(l.label)}" aria-label="Link name">`
-      :`<button class="lopen" data-act="link-open" data-id="${key}" data-sub="${l.id}" title="${esc(p)}"><span class="lic">${fileIcon(p,l.kind)}</span><span class="lname-t">${esc(l.label)}</span>${l.root?`<small class="rootb">${esc(rootName(l.root))}</small>`:''}<em class="miss">missing</em></button>`}
-    <button class="ib" data-act="link-reveal" data-id="${key}" data-sub="${l.id}" title="Show in folder" aria-label="Show in folder">${IC.folder}</button>
-    <button class="ib" data-act="link-copy" data-id="${key}" data-sub="${l.id}" title="Copy path" aria-label="Copy path">${IC.copy}</button>
+      :`<button class="lopen" data-act="link-open" data-id="${key}" data-sub="${l.id}" title="${esc(p)}"><span class="lic">${linkIcon(l)}</span><span class="lname-t">${esc(l.label)}</span>${l.root?`<small class="rootb">${esc(rootName(l.root))}</small>`:''}<em class="miss">missing</em></button>`}
+    ${l.kind==='web'?'':`<button class="ib" data-act="link-reveal" data-id="${key}" data-sub="${l.id}" title="Show in folder" aria-label="Show in folder">${IC.folder}</button>`}
+    <button class="ib" data-act="link-copy" data-id="${key}" data-sub="${l.id}" title="${l.kind==='web'?'Copy link':'Copy path'}" aria-label="Copy">${IC.copy}</button>
     <button class="ib" data-act="link-ren" data-id="${key}" data-sub="${l.id}" title="Rename" aria-label="Rename">${IC.pen}</button>
-    ${DESK?`<button class="ib relink" data-act="link-relink" data-id="${key}" data-sub="${l.id}" title="Relink: point it to the new place" aria-label="Relink">${IC.reload}</button>`:''}
+    ${DESK && l.kind!=='web'?`<button class="ib relink" data-act="link-relink" data-id="${key}" data-sub="${l.id}" title="Relink: point it to the new place" aria-label="Relink">${IC.reload}</button>`:''}
     <button class="ib" data-act="link-del" data-id="${key}" data-sub="${l.id}" title="Remove link" aria-label="Remove link">${IC.x}</button></div>`;
 }
-function addLinkTo(key, path, kind){ const o=linkOwner(key); if(!o) return false; if(!isPathLike(path)){ toast('That doesn’t look like a path, e.g. D:\\Courses\\Anatomy'); return false; }
+function addLinkTo(key, path, kind){ const o=linkOwner(key); if(!o) return false;
+  if(!kind && isWebLink(path)){ const u=plkNorm(path.trim().replace(/^www\./i,'https://www.')); (o.links ||= []).push({ id:uid(), kind:'web', path:u, label:linkGuess(u).t||u }); return true; }
+  if(!isPathLike(path)){ toast('That doesn’t look like a path or a web link, e.g. D:\\Courses\\Anatomy'); return false; }
   (o.links ||= []).push(makeLink(path, kind)); return true; }
 // inline link chips inside notes
 const chipHtml = l => `<a class="loc" contenteditable="false" data-kind="${l.kind}"${l.root?` data-root="${l.root}" data-rel="${esc(l.rel)}"`:` data-path="${esc(l.path)}"`}>${esc(l.label)}</a>&nbsp;`;
@@ -7188,7 +7195,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.23.1';
+const APP_VER='2.24.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);

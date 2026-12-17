@@ -1,6 +1,11 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.23.1**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.24.0**.
+
+## 2.24.0 (Dec 17): quest links show on the Quest Board
+
+- A quest's folders, files and web links now show as small chips under its title on the Quest Board (`qlinks(q)`, same `.plk` look as project links); one click opens it, and it does not focus the quest. A missing file is greyed and struck through. The old single 📎 button is gone (`q-links` action kept, unused).
+- Quests (and campaign steps) accept web links: paste `https://…` or `www.…` into the Links box. Stored as `{ id, kind:'web', path:url, label }` (label from `linkGuess`, e.g. ArtStation). `openLink` opens URLs in the browser, `linkMissing` and `revealLink` skip them, the link editor hides Show in folder and Relink for them.
 
 ## 2.23.1 (Dec 17): the Hall of Deeds window no longer hangs the app
 
