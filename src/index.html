@@ -1138,6 +1138,8 @@ dialog{max-height:88vh;overflow:auto}
 .al-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(88px,auto);gap:3px}
 .al-cell{background:var(--night);border:1px solid var(--edge);padding:3px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0;user-select:none}
 .al-cell:hover{border-color:var(--edge-hi)}.al-cell.out{opacity:.45}
+.al-cell.we,.alk-ad.we{background:color-mix(in srgb,var(--night) 50%,var(--stone3))}.alk-col.we{background:color-mix(in srgb,var(--stone3) 40%,transparent)}
+.al-wd .we,.aly-w.we,.alk-dh.we small{color:color-mix(in srgb,var(--muted) 55%,var(--soul))}.aly-d.we{background:color-mix(in srgb,var(--stone3) 60%,transparent)}
 .al-cell.sel{outline:2px solid var(--soul);outline-offset:-2px}
 .al-dn{font-size:12px;align-self:flex-start;padding:0 5px;color:var(--muted);font-family:var(--f-num)}
 .al-cell.today .al-dn{background:var(--soul);color:var(--abyss);font-weight:600}
@@ -1404,6 +1406,7 @@ body.canvas-full .tr{padding:8px 10px 40px}
 .tr-strip b{font-family:var(--f-num);font-weight:600;color:var(--bone)}
 .tr-strip .neg,.tr .neg{color:var(--over)!important}
 .tr-sline.warn{color:var(--near);font-size:13px}
+.tr-miss{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.tr-miss .btn{font-size:12px}
 .tr-cur{display:inline-block;min-width:42px;color:var(--arcane)!important}
 .tr-zero{margin-left:10px;font-size:12px;color:var(--near)}
 .tr{container-type:inline-size}
@@ -3372,6 +3375,18 @@ function dayEntries(d){
 function logEntry(id, d){ if(id.startsWith('rem:')){ const qid=id.slice(4), en=dayEntries(d).find(x=>x.id===id); if(!en) return null; const real={ id:uid(), q:qid, d, ms:en.ms, s:null, e:null, src:'earlier' }; state.log.push(real); return real; } return state.log.find(x=>x.id===id); }
 function questOptsAll(sel){ let h=''; state.projects.forEach(p=>{ const qs=tops(p.id); if(!qs.length) return; h+=`<optgroup label="${esc(p.name)}${p.frozen?' (frozen)':''}">`;
   qs.forEach(q=>{ h+=`<option value="${q.id}" ${sel===q.id?'selected':''}>${q.emoji?q.emoji+' ':''}${esc(q.title)}</option>`; kids(q).forEach(c=>{ h+=`<option value="${c.id}" ${sel===c.id?'selected':''}>\u00a0\u00a0› ${esc(c.title)}</option>`; }); }); h+='</optgroup>'; }); return h; }
+// the "Add time to…" list: only quests that are not frozen (a frozen project or quest stays out, so there is less to scroll)
+function questOptsLive(sel){ let h=''; state.projects.filter(p=>!p.frozen).forEach(p=>{ const qs=tops(p.id).filter(q=>!q.frozen); if(!qs.length) return; h+=`<optgroup label="${esc(p.name)}">`;
+  qs.forEach(q=>{ h+=`<option value="${q.id}" ${sel===q.id?'selected':''}>${q.done?'✓ ':''}${q.emoji?q.emoji+' ':''}${esc(q.title)}</option>`; kids(q).forEach(c=>{ h+=`<option value="${c.id}" ${sel===c.id?'selected':''}>\u00a0\u00a0› ${esc(c.title)}</option>`; }); }); h+='</optgroup>'; }); return h; }
+// time added by hand to a day that is not today: ask which day it is for
+function askDay(d, what){
+  return new Promise(res=>{ let done=false; const fin=v=>{ if(done) return; done=true; res(v); };
+    $('#dlg').dataset.mode='run';
+    $('#dlgBody').innerHTML=`<h2>Add it to ${esc(fmtDate(d))}?</h2><p class="hint" style="margin-top:6px">You are looking at ${esc(fmtDate(d))}, not today. ${esc(what)} will go to that day.</p>
+      <div class="dlg-foot"><span class="sum"></span><button class="btn" id="dayNo">Cancel</button><button class="btn" id="dayThat">Add to ${esc(fmtDate(d))}</button><button class="btn soul" id="dayToday">Add to today</button></div>`;
+    $('#dlg').showModal(); $('#dayToday').focus();
+    $('#dayToday').onclick=()=>{ fin('today'); $('#dlg').close(); }; $('#dayThat').onclick=()=>{ fin('day'); $('#dlg').close(); }; $('#dayNo').onclick=()=>{ fin(null); $('#dlg').close(); };
+    $('#dlg').addEventListener('close',()=>fin(null),{ once:true }); }); }
 function viewLog(d){
   const ens=dayEntries(d), isToday=d===today();
   return `<h3 class="dh" style="margin-top:22px">Time log</h3>
@@ -3382,7 +3397,7 @@ function viewLog(d){
       <input class="field tl-ms" data-logms="${x.id}" value="${fmtEst(Math.round(x.ms/MIN))||'0m'}" aria-label="Duration" title="e.g. 45m, 1h20m, 1:20">
       <button class="ib" data-act="log-back" data-id="${x.id}" title="Send back to the harvest to split again" aria-label="Back to harvest">${IC.reload}</button>
       <button class="ib" data-act="log-del" data-id="${x.id}" title="Remove this time" aria-label="Remove">${IC.trash}</button></div>`; }).join('')}</div>`:`<p class="empty-note">Nothing logged on this day yet.</p>`}
-  <form class="tl-add" data-form="log-add"><select class="field" name="q" aria-label="Quest" required><option value="">Add time to…</option>${questOptsAll(state.ui.logLastQ)}</select>
+  <form class="tl-add" data-form="log-add"><select class="field" name="q" aria-label="Quest" required><option value="">Add time to…</option>${questOptsLive(state.ui.logLastQ)}</select>
     <input class="field" name="ms" placeholder="1h 20m" autocomplete="off" aria-label="Duration" required>
     ${clockField('name="at" aria-label="Started at (optional)" title="When it started (optional), 24-hour: 14:30, 1430 or 9"', '', 'start 14:30')}
     <button class="btn sm soul">${IC.plus}Add time</button></form>`;
@@ -3991,9 +4006,11 @@ const FORMS = {
     let pid=m.projectId && P(m.projectId) && !P(m.projectId).frozen ? m.projectId : '';
     if(!pid){ const p={ id:uid(), name:m.name, collapsed:false, frozen:false }; state.projects.push(p); pid=p.id; m.projectId=pid; toast(`New quests from this map go to project “${p.name}”`); }
     const {title,est}=parseQuestInput(v); const q=newQuest(pid,null,title,est); state.quests.push(q); (h.quests ||= []).push(q.id); commit(); document.querySelector(`[data-form="hex-quest"][data-id="${h.id}"] input`)?.focus(); },
-  'log-add': f=>{ const qid=f.q.value, min=parseDur(f.ms.value); if(!qid){ toast('Pick a quest'); return; } if(!min){ toast('Write a duration, e.g. 45m or 1h20m'); f.ms.focus(); return; }
-    const d=state.ui.reportDay||today(); let s0=null; const at=parseClock(f.at.value); if(at===null){ toast('Write the start like 14:30, 1430 or 9'); f.at.focus(); return; } if(at){ const [h,mm]=at.split(':').map(Number); s0=startOfIso(d)+(h*60+mm)*MIN; }
-    snap(); addTime(qid, d, min*MIN, s0, s0?s0+min*MIN:null, 'manual'); state.ui.logLastQ=qid; commit(); toast(`${fmtHM(min*MIN)} added to “${Q(qid).title}”`, true); },
+  'log-add': async f=>{ const qid=f.q.value, min=parseDur(f.ms.value); if(!qid){ toast('Pick a quest'); return; } if(!min){ toast('Write a duration, e.g. 45m or 1h20m'); f.ms.focus(); return; }
+    let d=state.ui.reportDay||today(); if(parseClock(f.at.value)===null){ toast('Write the start like 14:30, 1430 or 9'); f.at.focus(); return; }
+    if(d!==today()){ const pick=await askDay(d, `${fmtHM(min*MIN)} for “${Q(qid)?.title||''}”`); if(!pick) return; if(pick==='today') d=today(); }
+    let s0=null; const at=parseClock(f.at.value); if(at===null){ toast('Write the start like 14:30, 1430 or 9'); f.at.focus(); return; } if(at){ const [h,mm]=at.split(':').map(Number); s0=startOfIso(d)+(h*60+mm)*MIN; }
+    snap(); addTime(qid, d, min*MIN, s0, s0?s0+min*MIN:null, 'manual'); state.ui.logLastQ=qid; commit(); toast(`${fmtHM(min*MIN)} added to “${Q(qid).title}”${d!==today()?` on ${fmtDate(d)}`:' today'}`, true); },
   'log-quick': f=>{ const q=Q(f.dataset.id), min=parseDur(f.ms.value), d=f.d.value||today(); if(!q) return; if(!min){ toast('Write a duration, e.g. 45m or 1h20m'); f.ms.focus(); return; }
     snap(); addTime(q.id, d, min*MIN, null, null, 'manual'); commit(); toast(`${fmtHM(min*MIN)} added to “${q.title}”${d!==today()?` on ${fmtDate(d)}`:''}`, true); },
   'hab-save': f=>{ const name=f.name.value.trim(); if(!name){ f.name.focus(); return; } const [n,per]=f.freq.value.split('/').map(Number), id=f.dataset.id;
@@ -4659,6 +4676,12 @@ function viewTreasury(){
     ${sub==='budget'?trStrip(b,m,C):trDueLine(b)?`<div class="tr-strip">${trDueLine(b)}</div>`:''}
     ${body}</div>`;
 }
+// which records still wait for an exchange rate: each one is a button that opens it on the right, where the rate can be typed by hand
+function trMissingLine(b,m,C){ const L=TR().tx.filter(x=>x.b===b.id && inMonth(x,m) && x.cur!==b.cur && !x.rate?.v && ['inc','exp','goal'].includes(x.kind)).sort((a,c)=>a.d<c.d?-1:1);
+  const nm=x=>x.desc||(x.kind==='inc'?'Income':x.kind==='goal'?'Saving':x.parts?.length?TR().cats.find(c=>c.id===x.parts[0].cat)?.name||'Expense':'Expense'), other=Math.max(0,C.missing-L.length);
+  return `<div class="tr-sline warn tr-miss">⚠ ${C.missing} amount${C.missing>1?'s':''} in another currency wait${C.missing>1?'':'s'} for an exchange rate (no internet?).${L.length?` Click one to type the rate by hand:`:''}
+    ${L.map(x=>`<button class="btn sm ${TRU().sel?.id===x.id?'soul':''}" data-act="tr-missfix" data-id="${x.id}" title="Open it and type the rate">${esc(nm(x))} · ${fmtMoney(x.amt,x.cur)} · ${fmtDate(x.d)}</button>`).join('')}
+    ${other?`<span class="sub">${L.length?'Also: ':''}${other} target${other>1?'s':''} or carried amount${other>1?'s':''} in another currency; they count once the rates load.</span>`:''}</div>`; }
 function trStrip(b,m,C){
   const M=v=>fmtMoney(v,b.cur);
   if(b.mode==='per') return `<div class="tr-strip">${trDueLine(b)}${b.curs.map(cur=>{ const c=monthCalcCur(b,m,cur); return `<div class="tr-sline"><b class="tr-cur">${cur}</b> Income <b>${fmtMoney(c.income,cur)}</b> − Planned <b>${fmtMoney(c.planned,cur)}</b> = Free <b class="${c.free<0?'neg':''}">${fmtMoney(c.free,cur)}${c.free<0?' ⚠':''}</b> · Spent <b>${fmtMoney(c.spent,cur)}</b> · Left <b class="${c.left<0?'neg':''}">${fmtMoney(c.left,cur)}</b></div>`; }).join('')}</div>`;
@@ -4666,7 +4689,7 @@ function trStrip(b,m,C){
     <div class="tr-sline">Income <b>${M(C.income)}</b> − Planned <b>${M(C.planned)}</b> = Free <b class="${C.free<0?'neg':''}">${M(C.free)}${C.free<0?' ⚠':''}</b>${b.zero&&C.free>0?`<span class="tr-zero">assign ${M(C.free)} more</span>`:''}</div>
     <div class="tr-sline">Spent <b>${M(C.spent)}</b> · Left <b class="${C.left<0?'neg':''}">${M(C.left)}</b>${C.daysLeft?` · Projected end of month <b class="${C.projected<0?'neg':''}">${M(C.projected)}</b>`:''}${C.unassigned?` · <span class="sub">${M(C.unassigned)} still in the purse</span>`:''}</div>
     ${C.daysLeft?`<div class="tr-sline">You can spend: <b>${M(Math.max(0,C.perDay))}</b>/day · <b>${M(Math.max(0,C.perWeek))}</b>/week</div>`:''}${trDueLine(b)}
-    ${C.missing?`<div class="tr-sline warn">⚠ ${C.missing} amount${C.missing>1?'s':''} in another currency wait for an exchange rate (no internet?). Open one to type the rate by hand.</div>`:''}</div>`;
+    ${C.missing?trMissingLine(b,m,C):''}</div>`;
 }
 function trPurse(b,m,C){
   const list=TR().tx.filter(x=>x.b===b.id && x.kind==='exp' && (partsOf(x).rest>0 || x.splitting)).sort((a,c)=>(c.at||0)-(a.at||0)), ev=b.evActive && TEVT(b.evActive);
@@ -5301,6 +5324,7 @@ function trDeleteTx(id){ const t=TR(), ids=new Set([id, ...t.tx.filter(x=>x.link
 const trNewTx = (b, o) => ({ id:uid(), b:b.id, d:today(), at:now(), parts:[], comment:'', html:'', photos:[], tags:[], ...o });
 Object.assign(A_, {
   'tr-sub': (el,k)=>{ const u=TRU(); trEndSplit(); u.sub=k; u.sel=null; save(); renderBoard(); },
+  'tr-missfix': (el,id)=>{ const u=TRU(); trEndSplit(id); u.sel={ t:'tx', id }; save(); renderBoard(); setTimeout(()=>{ const i=document.querySelector(`[data-trx="rate"][data-id="${id}"]`); if(i){ i.scrollIntoView({ block:'center' }); i.focus(); } }, 0); },
   'tr-open': (el,sub,ref)=>{ const u=TRU(), [t,id]=String(ref||'').split(':'); u.sub=sub; u.sel = t ? { t, id } : null; renderBoard(); },
   'tr-toggle': (el,k)=>{ const u=TRU(); u[k]=!u[k]; renderBoard(); },
   'tr-split-done': (el,id)=>{ const x=TX(id); if(x){ delete x.splitting; TRU().sel=null; commit(); toast('Split saved', true); } },
@@ -6739,6 +6763,17 @@ document.addEventListener('keydown', e=>{
   if(e.target.closest?.('.lpop')){ if(e.key==='Enter'){ e.preventDefault(); lpAction('save'); } if(e.key==='Escape'){ e.preventDefault(); closeLinkPop(); } return; }
   const rich=e.target.closest?.('.rich'); if(rich && (e.ctrlKey||e.metaKey) && e.code==='KeyK'){ e.preventDefault(); e.stopPropagation(); linkFromSelection(rich); }
 }, true);
+// typing at the very end of a web link: the browser would put the new text (or the new line) inside the link.
+// The caret is moved just past the link first, so what comes next is plain text.
+function linkEndAtCaret(rich){ const sel=getSelection(); if(!sel.rangeCount || !sel.isCollapsed) return null; const r=sel.getRangeAt(0), n=r.startContainer;
+  const a=(n.nodeType===3?n.parentElement:n)?.closest?.('a[href]:not(.loc)'); if(!a || !rich.contains(a)) return null;
+  const rest=document.createRange(); rest.selectNodeContents(a); rest.setStart(n, r.startOffset); return rest.toString().length ? null : a; }
+document.addEventListener('beforeinput', e=>{ const rich=e.target.closest?.('.rich'); if(!rich || !['insertText','insertParagraph','insertLineBreak','insertFromPaste','insertReplacementText'].includes(e.inputType)) return;
+  const a=linkEndAtCaret(rich); if(!a) return; const sel=getSelection(), r=document.createRange();
+  if(e.inputType==='insertText' && e.data){ e.preventDefault(); const t=document.createTextNode(e.data); a.after(t); r.setStart(t, t.length); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); rich.dispatchEvent(new Event('input', { bubbles:true })); return; }
+  // a new line or a paste: the caret goes after the link (on a zero-width space, so the browser keeps it there), then the browser does the rest
+  const t=document.createTextNode('\u200B'); a.after(t); r.setStart(t, 1); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+  setTimeout(()=>{ if(t.parentNode && t.data==='\u200B') t.remove(); else if(t.parentNode) t.data=t.data.replace(/\u200B/g,''); }, 0); }, true);
 // checklist lines: a line that lost its box stops being a checklist line, and the box is always first
 function fixTodos(ed){ ed.querySelectorAll('.todo').forEach(b=>{ const cbs=b.querySelectorAll(':scope>.cb'); if(!cbs.length){ b.classList.remove('todo'); if(!b.className) b.removeAttribute('class'); return; }
   cbs.forEach((c,i)=>{ if(i) c.remove(); }); if(b.firstChild!==cbs[0]) b.insertBefore(cbs[0], b.firstChild); dropStrayBr(b); }); }
@@ -7195,7 +7230,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.24.0';
+const APP_VER='2.25.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -7713,11 +7748,13 @@ function viewAlmanac(){ const u=ALU(), sel=u.sel&&AEV(u.sel); if(u.sel && !sel) 
     <div class="al-main">${almViewHtml()}<aside class="al-side">${sel?almEditor(sel):almDay(u.day)}</aside></div></div>`; }
 const almViewHtml = () => { const v=ALU().view; return v==='list' ? almList() : v==='week' ? almWeek() : v==='year' ? almYear() : almMonth(); };
 function almWeekTitle(){ const ws=weekStartOf(ALU().day), we=addDays(ws,6), f=(d,o)=>new Date(startOfIso(d)).toLocaleDateString('en-GB',o); return ws.slice(0,7)===we.slice(0,7) ? `${+ws.slice(8)}–${f(we,{ day:'numeric', month:'short', year:'numeric' })}` : `${f(ws,{ day:'numeric', month:'short' })} – ${f(we,{ day:'numeric', month:'short', year:'numeric' })}`; }
+// Saturday and Sunday get a slightly different shade, so a week reads at a glance
+const almWe = d => [0,6].includes(new Date(startOfIso(d)).getDay()), almWeK = k => [0,6].includes((k+almWS())%7);
 function almMonth(){ const u=ALU(), first=u.m+'-01', start=weekStartOf(first), last=`${u.m}-${pad(monthDays(u.m))}`, weeks=Math.ceil((daysBetween(start,last)+1)/7), end=addDays(start,weeks*7-1), td=today();
   const by={}; almItems(start,end).filter(almMatch).forEach(it=>{ for(let k=0;k<it.span;k++){ const d=addDays(it.d,k); if(d>=start && d<=end) (by[d] ||= []).push(k?{ ...it, cont:true }:it); } });
   let cells=''; for(let i=0;i<weeks*7;i++){ const d=addDays(start,i), its=by[d]||[];
-    cells+=`<div class="al-cell ${d.slice(0,7)!==u.m?'out':''} ${d===td?'today':''} ${d===u.day?'sel':''}" data-act="al-day" data-id="${d}" data-alday="${d}"><span class="al-dn">${+d.slice(8)}</span>${its.slice(0,3).map(almChip).join('')}${its.length>3?`<span class="al-more">+${its.length-3} more</span>`:''}</div>`; }
-  return `<div class="al-view" id="alView"><div class="al-wd">${[0,1,2,3,4,5,6].map(k=>`<span>${WD[(k+almWS())%7]}</span>`).join('')}</div><div class="al-grid">${cells}</div><p class="hint">Double-click a day to add an event. The 🏁 🤝 🔁 buttons show deadlines, debts and payments from the other tabs.</p></div>`; }
+    cells+=`<div class="al-cell ${almWe(d)?'we':''} ${d.slice(0,7)!==u.m?'out':''} ${d===td?'today':''} ${d===u.day?'sel':''}" data-act="al-day" data-id="${d}" data-alday="${d}"><span class="al-dn">${+d.slice(8)}</span>${its.slice(0,3).map(almChip).join('')}${its.length>3?`<span class="al-more">+${its.length-3} more</span>`:''}</div>`; }
+  return `<div class="al-view" id="alView"><div class="al-wd">${[0,1,2,3,4,5,6].map(k=>`<span${almWeK(k)?' class="we"':''}>${WD[(k+almWS())%7]}</span>`).join('')}</div><div class="al-grid">${cells}</div><p class="hint">Double-click a day to add an event. The 🏁 🤝 🔁 buttons show deadlines, debts and payments from the other tabs.</p></div>`; }
 function almList(){ const u=ALU(), n=u.span||90, from=today(), to=addDays(from,n-1), g={};
   almItems(from,to).filter(almMatch).forEach(it=>(g[it.d<from?from:it.d] ||= []).push(it));
   const days=Object.keys(g).sort();
@@ -7842,19 +7879,19 @@ function almWeek(){ const u=ALU(), ws=weekStartOf(u.day), td=today(), days=[0,1,
   const cols=days.map(d=>{ const L=timed[d].sort((x,y)=>x.a-y.a||y.b-x.b), ends=[]; let group=[], gEnd=-1;
     const flush=()=>{ const n=Math.max(...group.map(g=>g.col))+1; group.forEach(g=>{ g.n=n; }); group=[]; ends.length=0; };
     L.forEach(g=>{ if(group.length && g.a>=gEnd) flush(); let c=ends.findIndex(x=>x<=g.a); if(c<0){ c=ends.length; ends.push(g.b); } else ends[c]=g.b; g.col=c; group.push(g); gEnd=Math.max(gEnd,g.b); }); if(group.length) flush();
-    return `<div class="alk-col ${d===td?'today':''}" data-alwd="${d}">${L.map(g=>{ const e=g.it.e, h=(g.b-g.a)*AL_PPM;
+    return `<div class="alk-col ${almWe(d)?'we':''} ${d===td?'today':''}" data-alwd="${d}">${L.map(g=>{ const e=g.it.e, h=(g.b-g.a)*AL_PPM;
       return `<div class="alk-ev ${u.sel===e.id?'on':''}" data-alev="${e.id}" data-alocc="${g.it.d}" style="--ac:${g.it.color};top:${g.a*AL_PPM}px;height:${Math.max(13,h-2)}px;left:calc(${g.col} * 100% / ${g.n});width:calc(100% / ${g.n} - 3px)" title="${esc(`${g.it.title} · ${fmtT(e.time)}–${fmtT(almEnd(e))}${g.it.by?' · '+g.it.by:''}`)}"><b>${g.it.emoji} ${esc(g.it.title)}</b>${h>=34?`<small>${fmtT(e.time)}–${fmtT(almEnd(e))}</small>`:''}${g.tail?`<span class="alk-rs" data-alrs="${e.id}" title="Drag to change how long it lasts"></span>`:''}</div>`; }).join('')}${d===td?`<div class="alk-now" style="top:${nowMin*AL_PPM}px"></div>`:''}</div>`; }).join('');
   return `<div class="al-view alk" id="alView">
-    <div class="alk-head"><span></span>${days.map(d=>`<button class="alk-dh ${d===td?'today':''} ${d===u.day?'sel':''}" data-act="al-day" data-id="${d}"><small>${WD[new Date(startOfIso(d)).getDay()]}</small> <b>${+d.slice(8)}</b></button>`).join('')}</div>
-    <div class="alk-all"><span class="alk-lbl">all day</span>${days.map(d=>`<div class="alk-ad" data-alday="${d}">${allDay[d].map(almChip).join('')}</div>`).join('')}</div>
+    <div class="alk-head"><span></span>${days.map(d=>`<button class="alk-dh ${almWe(d)?'we':''} ${d===td?'today':''} ${d===u.day?'sel':''}" data-act="al-day" data-id="${d}"><small>${WD[new Date(startOfIso(d)).getDay()]}</small> <b>${+d.slice(8)}</b></button>`).join('')}</div>
+    <div class="alk-all"><span class="alk-lbl">all day</span>${days.map(d=>`<div class="alk-ad ${almWe(d)?'we':''}" data-alday="${d}">${allDay[d].map(almChip).join('')}</div>`).join('')}</div>
     <div class="alk-scroll" id="alkScroll"><div class="alk-body" style="height:${1440*AL_PPM}px"><div class="alk-hours">${Array.from({ length:23 },(_,i)=>`<span style="top:${(i+1)*60*AL_PPM}px">${state.ui.h12 ? fmtT(almHHMM((i+1)*60)).replace(':00','') : almHHMM((i+1)*60)}</span>`).join('')}</div><div class="alk-cols" id="alkCols">${cols}</div></div></div>
     <p class="hint">Drag in the grid to add an event, it snaps to 15 minutes. Drag an event to move it, its bottom edge to change how long it lasts. Double-click the “all day” row for an all-day event.</p></div>`; }
 function almYear(){ const u=ALU(), y=u.m.slice(0,4), from=`${y}-01-01`, to=`${y}-12-31`, td=today(), by={};
   almItems(from,to).filter(almMatch).forEach(it=>{ for(let k=0;k<it.span;k++){ const d=addDays(it.d,k); if(d>=from && d<=to) (by[d] ||= []).push(it); } });
   const months=Array.from({ length:12 },(_,i)=>{ const m=`${y}-${pad(i+1)}`, lead=daysBetween(weekStartOf(m+'-01'),m+'-01'); let cells='<span></span>'.repeat(lead);
     for(let dd=1; dd<=monthDays(m); dd++){ const d=`${m}-${pad(dd)}`, a=by[d]||[];
-      cells+=`<button class="aly-d ${d===td?'today':''} ${d===u.day?'sel':''} ${a.length?'has':''}" ${a.length?`style="--ac:${a[0].color}"`:''} data-act="al-day" data-id="${d}" data-alday="${d}" title="${esc(fmtDate(d)+(a.length?'\n'+a.slice(0,8).map(x=>`${x.emoji} ${x.title}`).join('\n')+(a.length>8?`\n+${a.length-8} more`:''):''))}">${dd}${a.length>1?'<i></i>':''}</button>`; }
-    return `<div class="aly-m"><button class="aly-t" data-act="al-ym" data-id="${m}" title="Open this month">${new Date(+y,i,1).toLocaleDateString('en-GB',{ month:'long' })}</button><div class="aly-g">${[0,1,2,3,4,5,6].map(k=>`<span class="aly-w">${WD[(k+almWS())%7].slice(0,2)}</span>`).join('')}${cells}</div></div>`; });
+      cells+=`<button class="aly-d ${almWe(d)?'we':''} ${d===td?'today':''} ${d===u.day?'sel':''} ${a.length?'has':''}" ${a.length?`style="--ac:${a[0].color}"`:''} data-act="al-day" data-id="${d}" data-alday="${d}" title="${esc(fmtDate(d)+(a.length?'\n'+a.slice(0,8).map(x=>`${x.emoji} ${x.title}`).join('\n')+(a.length>8?`\n+${a.length-8} more`:''):''))}">${dd}${a.length>1?'<i></i>':''}</button>`; }
+    return `<div class="aly-m"><button class="aly-t" data-act="al-ym" data-id="${m}" title="Open this month">${new Date(+y,i,1).toLocaleDateString('en-GB',{ month:'long' })}</button><div class="aly-g">${[0,1,2,3,4,5,6].map(k=>`<span class="aly-w ${almWeK(k)?'we':''}">${WD[(k+almWS())%7].slice(0,2)}</span>`).join('')}${cells}</div></div>`; });
   return `<div class="al-view aly" id="alView">${months.join('')}</div>`; }
 function almAfterRender(){ const sc=$('#alkScroll'); if(!sc) return; sc.scrollTop = alWkScroll ?? 7*60*AL_PPM; sc.onscroll=()=>{ alWkScroll=sc.scrollTop; }; }
 // week grid: drag on empty space to add, drag an event to move it, drag its bottom edge to resize; everything snaps to 15 minutes

@@ -1,6 +1,15 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.24.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.25.0**.
+
+## 2.25.0 (Dec 21): typing after links, weekends in the Almanac, rate warning, adding time to the right day
+
+- Treasury: the "N amounts wait for an exchange rate" line (`trMissingLine`) now lists those records (income, expenses, savings of the month in another currency without a rate) as buttons; a click (`tr-missfix`) opens the record on the right and puts the caret in its Rate field. Amounts that are not records (category targets, carried amounts) are counted in a note.
+- Time log, "Add time to…": frozen projects and frozen quests are left out (`questOptsLive`); the per-entry quest selects still list everything.
+- Adding time by hand while the report shows another day asks first (`askDay`): Add to today / Add to <that day> / Cancel. Today: no question.
+
+- Rich text: with the caret at the very end of a web link, typing, Enter, Shift+Enter or a paste went into the link (the new line became a link too). A capture `beforeinput` listener (`linkEndAtCaret`) now moves the caret just past the link first: typed text is inserted after it by hand; for a new line or a paste a zero-width space after the link holds the caret and is removed right after. Typing inside a link still edits the link.
+- Almanac: Saturday and Sunday are shaded (`almWe(d)`, `almWeK(k)`, class `we`) in Month (cells and weekday names), Week (columns, all-day row, header) and Year (days and weekday letters). Colours come from theme variables (`--night`, `--stone3`, `--muted`, `--soul`).
 
 ## 2.24.0 (Dec 17): quest links show on the Quest Board
 
