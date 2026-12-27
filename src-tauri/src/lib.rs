@@ -34,7 +34,7 @@ fn err<E: std::fmt::Display>(e: E) -> String {
 
 const POINTER: &str = "location.json";
 /// What a data folder holds; only these are copied when it moves and deleted with the old copy.
-const DATA_ITEMS: [&str; 6] = ["data.json", "backups", "boards", "mcp", "hall", "decks"];
+const DATA_ITEMS: [&str; 7] = ["data.json", "backups", "boards", "mcp", "hall", "decks", "refs"];
 
 #[derive(serde::Serialize, serde::Deserialize, Default, Clone)]
 struct Location {
@@ -525,6 +525,204 @@ fn copy_image_rgba(request: tauri::ipc::Request<'_>) -> Result<(), String> {
     }
     let mut cb = arboard::Clipboard::new().map_err(err)?;
     cb.set_image(arboard::ImageData { width: w, height: h, bytes: std::borrow::Cow::Borrowed(bytes) }).map_err(err)
+}
+
+// ---------- references: the owner's own picture folders ----------
+// The pictures stay where they are and are only read. The data folder keeps `refs`: the list of files of every folder
+// (index-<id>.json), small previews of the pictures that were looked at (thumbs) and which ones were already drawn (seen.json).
+// The folders can be on a slow external drive, so everything here runs off the main thread.
+
+fn refs_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let d = data_dir(app)?.join("refs");
+    fs::create_dir_all(d.join("thumbs")).map_err(err)?;
+    Ok(d)
+}
+
+async fn off_main<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(f).await.map_err(err)?
+}
+
+fn write_whole(path: &Path, text: &str) -> Result<(), String> {
+    let tmp = path.with_extension("tmp");
+    fs::write(&tmp, text).map_err(err)?;
+    fs::rename(&tmp, path).map_err(err)
+}
+
+/// System folders and hidden dot-folders never hold references.
+fn ref_skip(name: &str) -> bool {
+    name.starts_with('.') || name.starts_with('$') || name.eq_ignore_ascii_case("System Volume Information")
+}
+
+#[derive(serde::Serialize)]
+struct RefInit {
+    dir: String,
+    thumbs: Vec<String>,
+    seen: String,
+}
+
+/// Allows the chosen folders for display; returns where the previews are, which ones exist and what was already drawn.
+#[tauri::command]
+async fn ref_init(app: AppHandle, folders: Vec<String>) -> Result<RefInit, String> {
+    off_main(move || {
+        let thumbs = refs_dir(&app)?.join("thumbs");
+        let scope = app.asset_protocol_scope();
+        let _ = scope.allow_directory(&thumbs, true);
+        for f in &folders {
+            if Path::new(f).is_absolute() {
+                let _ = scope.allow_directory(f, true);
+            }
+        }
+        let names = fs::read_dir(&thumbs).map_err(err)?.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
+        let seen = fs::read_to_string(refs_dir(&app)?.join("seen.json")).unwrap_or_default();
+        Ok(RefInit { dir: thumbs.to_string_lossy().to_string(), thumbs: names, seen })
+    })
+    .await
+}
+
+/// The folders right inside a folder.
+#[tauri::command]
+async fn ref_dirs(path: String) -> Result<Vec<String>, String> {
+    off_main(move || {
+        let mut out: Vec<String> = fs::read_dir(&path)
+            .map_err(err)?
+            .flatten()
+            .filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false))
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| !ref_skip(n))
+            .collect();
+        out.sort_by_key(|n| n.to_lowercase());
+        Ok(out)
+    })
+    .await
+}
+
+/// Which of the folders can be reached now (an external drive may be unplugged).
+#[tauri::command]
+async fn ref_online(paths: Vec<String>) -> Result<Vec<bool>, String> {
+    off_main(move || Ok(paths.iter().map(|p| Path::new(p).is_dir()).collect())).await
+}
+
+fn index_path(app: &AppHandle, id: &str) -> Result<PathBuf, String> {
+    Ok(refs_dir(app)?.join(format!("index-{}.json", plain_name(id)?)))
+}
+
+/// The saved list of a folder's pictures, so the slow drive is not walked again on every start.
+#[tauri::command]
+async fn ref_index(app: AppHandle, id: String) -> Result<Option<String>, String> {
+    off_main(move || Ok(fs::read_to_string(index_path(&app, &id)?).ok())).await
+}
+
+#[derive(serde::Serialize, Default)]
+struct RefIndex {
+    /// folders relative to the chosen one, "" = itself
+    dirs: Vec<String>,
+    /// (which folder, file name)
+    files: Vec<(usize, String)>,
+    /// folders that could not be read
+    errors: usize,
+    /// the ticks this list was made with
+    rule: String,
+}
+
+/// Lists the pictures of a folder by name only; no picture is opened.
+/// `on`: the first-level folders to go into ("." = files lying right in the folder), None = everything.
+/// `off`: deeper folders to leave out. What is not ticked is never entered.
+#[tauri::command]
+async fn ref_scan(app: AppHandle, id: String, path: String, on: Option<Vec<String>>, off: Vec<String>, rule: String) -> Result<String, String> {
+    off_main(move || {
+        let root = PathBuf::from(&path);
+        if !root.is_absolute() || !root.is_dir() {
+            return Err(format!("{path} cannot be found. Is that drive connected?"));
+        }
+        let to = index_path(&app, &id)?;
+        let mut ix = RefIndex { rule, ..Default::default() };
+        let mut todo: Vec<String> = vec![String::new()];
+        let mut told = 0;
+        while let Some(rel) = todo.pop() {
+            let entries = match fs::read_dir(if rel.is_empty() { root.clone() } else { root.join(&rel) }) {
+                Ok(e) => e,
+                Err(_) => {
+                    ix.errors += 1;
+                    continue;
+                }
+            };
+            let at = ix.dirs.len();
+            ix.dirs.push(rel.clone());
+            let loose = !rel.is_empty() || on.as_ref().map(|l| l.iter().any(|x| x == ".")).unwrap_or(true);
+            let mut subs = Vec::new();
+            let mut names = Vec::new();
+            for e in entries.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                let Ok(kind) = e.file_type() else { continue };
+                if ref_skip(&name) {
+                    continue;
+                }
+                if kind.is_dir() {
+                    let sub = if rel.is_empty() { name.clone() } else { format!("{rel}\\{name}") };
+                    let picked = !rel.is_empty() || on.as_ref().map(|l| l.contains(&name)).unwrap_or(true);
+                    if picked && !off.contains(&sub) {
+                        subs.push(sub);
+                    }
+                } else if loose && kind.is_file() {
+                    let ext = Path::new(&name).extension().and_then(|x| x.to_str()).unwrap_or("").to_lowercase();
+                    if IMAGE_EXTS.contains(&ext.as_str()) {
+                        names.push(name);
+                    }
+                }
+            }
+            names.sort_by_key(|n| n.to_lowercase());
+            ix.files.extend(names.into_iter().map(|n| (at, n)));
+            subs.sort_by_key(|n| std::cmp::Reverse(n.to_lowercase()));
+            todo.extend(subs);
+            if ix.files.len() >= told + 500 {
+                told = ix.files.len();
+                let _ = app.emit("ref-scan", told);
+            }
+        }
+        if !root.is_dir() {
+            return Err("the drive was disconnected while reading. The old list is kept.".into());
+        }
+        let _ = app.asset_protocol_scope().allow_directory(&root, true);
+        let text = serde_json::to_string(&ix).map_err(err)?;
+        write_whole(&to, &text)?;
+        Ok(text)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn save_ref_thumb(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<(), String> {
+    let name = header(&request, "name").unwrap_or_default();
+    let path = refs_dir(&app)?.join("thumbs").join(plain_name(&name)?);
+    fs::write(path, raw_body(&request)?).map_err(err)
+}
+
+#[tauri::command]
+async fn save_ref_seen(app: AppHandle, json: String) -> Result<(), String> {
+    write_whole(&refs_dir(&app)?.join("seen.json"), &json)
+}
+
+/// Deletes previews made by the app: the named ones, or with `all` every preview and the list of that folder.
+/// The pictures themselves are never touched.
+#[tauri::command]
+async fn ref_forget(app: AppHandle, id: String, names: Vec<String>, all: bool) -> Result<(), String> {
+    off_main(move || {
+        let thumbs = refs_dir(&app)?.join("thumbs");
+        for n in &names {
+            let _ = fs::remove_file(thumbs.join(plain_name(n)?));
+        }
+        if all {
+            let start = format!("{}-", plain_name(&id)?);
+            for e in fs::read_dir(&thumbs).map_err(err)?.flatten() {
+                if e.file_name().to_string_lossy().starts_with(&start) {
+                    let _ = fs::remove_file(e.path());
+                }
+            }
+            let _ = fs::remove_file(index_path(&app, &id)?);
+        }
+        Ok(())
+    })
+    .await
 }
 
 #[tauri::command]
@@ -1134,7 +1332,15 @@ pub fn run() {
             idle_secs,
             set_zoom,
             cloud_backup,
-            copy_image_rgba
+            copy_image_rgba,
+            ref_init,
+            ref_dirs,
+            ref_online,
+            ref_index,
+            ref_scan,
+            save_ref_thumb,
+            save_ref_seen,
+            ref_forget
         ])
         .run(tauri::generate_context!())
         .expect("error while running Taskromancer");

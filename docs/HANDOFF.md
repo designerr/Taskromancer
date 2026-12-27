@@ -1,6 +1,15 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.25.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.26.0**.
+
+## 2.26.0 (Dec 28): References tab, a gallery of the owner's own folders with timed drawing
+
+- Why: about 77 000 files (205 GB) of references on a slow external drive, mixed with personal photos. So nothing is copied, folders are picked by ticks (none ticked at first) and unticked ones are never entered, the file list is kept so the drive is not walked on every start, and previews are made only for tiles on screen, two at a time.
+- The tab is **hidden by default for everyone** (owner's wish): turned on in Settings → Tabs. `normalize` hides it once in older saves (`ui.refsOptIn`); setup presets leave it off.
+- State: `state.refs.folders [{id,path,on,off}]` (undoable), `state.ui.refs` (picked folders, order, session settings). In the data folder: `refs/index-<id>.json`, `refs/thumbs/<id>-<hash>.webp`, `refs/seen.json`; `refs` is in `DATA_ITEMS`. The index carries the ticks it was made with (`rule`); when they differ from the state (e.g. after Undo) the folder is read again.
+- Rust: `ref_init`, `ref_dirs`, `ref_online`, `ref_index`, `ref_scan` (event `ref-scan`), `save_ref_thumb`, `save_ref_seen`, `ref_forget`, all off the main thread. Previews are drawn in the page (fetch + canvas), so no image crate.
+- Session (`REFS`, overlay `#refPlay`): the time of a picture starts when it has loaded; broken files are replaced; an unplugged drive pauses. At the end the time goes to the focus quest or the harvest; the part that ran together with the main timer is not offered again.
+- Ideas for next: favourites, hide a picture, warm-ups with different times, a grid over the picture, send to a board, a small always-on-top window.
 
 ## 2.25.0 (Dec 21): typing after links, weekends in the Almanac, rate warning, adding time to the right day
 

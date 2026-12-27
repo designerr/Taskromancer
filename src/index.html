@@ -1572,6 +1572,25 @@ body.canvas-full .tr{padding:8px 10px 40px}
 @container (max-width:700px){ .tr-body.tr-body2{grid-template-columns:1fr;grid-template-areas:'right' 'mid'} }
 @container (max-width:1180px){ .tr-body{grid-template-columns:minmax(250px,310px) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:'right mid' 'left mid'} .tr-right{position:static;max-height:none} .tr-right:has(.tr-hint){display:none} }
 @container (max-width:700px){ .tr-body{grid-template-columns:1fr;grid-template-areas:'right' 'mid' 'left'} }
+/* ---------- references ---------- */
+.ref-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;max-height:118px;overflow:auto}
+.ref-chips button{padding:3px 9px;font-size:12.5px;color:var(--muted);background:var(--stone);border:1px solid var(--edge)}
+.ref-chips button[aria-pressed="true"]{color:var(--text);border-color:var(--soul);background:var(--stone3)}.ref-chips small{color:var(--dim)}
+.ref-chips select{font-size:12.5px;padding:2px 6px;max-width:190px}
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+.ref-t{aspect-ratio:1;min-width:0;overflow:hidden;background:var(--stone);font-size:11px;color:var(--dim);word-break:break-all;padding:0}
+.ref-t img{width:100%;height:100%;object-fit:cover;display:block}.ref-t:hover{outline:2px solid var(--soul)}
+.ref-tree{max-height:46vh;overflow:auto;border:1px solid var(--edge);padding:8px;margin-top:10px}
+.ref-row{display:flex;align-items:center;gap:4px}.ref-gap{width:26px}.ref-row .ib svg{transform:rotate(-90deg)}.ref-row .ib.open svg{transform:none}.ref-row :disabled{opacity:.4}
+.ref-f{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff0f}.ref-f>span{flex:1;min-width:0;word-break:break-all}.ref-f small{display:block}
+.ref-opt{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ref-opt input{width:76px}
+#refPlay{position:fixed;inset:0;z-index:100;background:#0b0c10;display:flex;flex-direction:column;outline:0}
+.rp-stage{flex:1;min-height:0;position:relative}.rp-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.rp-stage img.mirror{transform:scaleX(-1)}.rp-stage img.bw{filter:grayscale(1)}
+#rpMsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--muted);pointer-events:none;text-align:center;padding:20px}
+.rp-bar{height:3px;background:#ffffff14}.rp-bar i{display:block;height:100%;width:0;background:var(--soul)}
+.rp-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:var(--stone)}.rp-time{font:600 24px var(--f-num);min-width:84px}.rp-name{flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-foot .btn[aria-pressed="true"]{color:var(--soul)}
+.rp-end{overflow:auto;padding:32px max(20px,calc(50vw - 460px))}.rp-end h2{font:500 24px var(--f-px);color:var(--bone);margin:0 0 8px}.rp-end .dlg-row{margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -1755,10 +1774,10 @@ function fresh(){
     pending:[], projects:[], quests:[], goals:[], notes:[], focus:null, wplan:{}, wpSkip:['personal'],
     pcats:pcatDefaults(), tr:trDefaults(), alm:almDefaults(),
     cats:[{id:'idea',emoji:'💡',name:'Ideas'},{id:'work',emoji:'📌',name:'Work'},{id:'learn',emoji:'🧠',name:'Learning'},{id:'life',emoji:'🏠',name:'Personal'}],
-    calc:['',''], dayTimed:{ day:'', ms:0 }, sess:sessDefaults(), rnd:rndDefaults(), quotes:{ active:'auto', lists:quoteDefaults() }, roots:[], boards:[], maps:[], tiles:{}, ach:{}, log:[], habits:[],
+    calc:['',''], dayTimed:{ day:'', ms:0 }, sess:sessDefaults(), rnd:rndDefaults(), quotes:{ active:'auto', lists:quoteDefaults() }, roots:[], boards:[], refs:{ folders:[] }, maps:[], tiles:{}, ach:{}, log:[], habits:[],
     stats:{ cuts:0, allocs:0, questsDone:0, since:now() },
     ui:{ tab:'board', q:'', hideDone:false, crypt:false, edit:null, goalSort:'deadline', goalIcon:'', openGoal:null,
-         reportDay:'', decimal:false, dayGoal:8, noteCat:'', noteSort:'manual', manageCats:false, noteCatNew:'idea', noteQ:'', draft:'', ritualTab:'tracker', sessOpen:false, tabOrder:null, catPick:null, newCatEmoji:'⭐', deckEdit:null, noteMenu:null, theme:'necro', hiddenTabs:[], qEdit:null, mcp:'read' } };
+         reportDay:'', decimal:false, dayGoal:8, noteCat:'', noteSort:'manual', manageCats:false, noteCatNew:'idea', noteQ:'', draft:'', ritualTab:'tracker', sessOpen:false, tabOrder:null, catPick:null, newCatEmoji:'⭐', deckEdit:null, noteMenu:null, theme:'necro', hiddenTabs:['refs'], refsOptIn:true, qEdit:null, mcp:'read' } };
 }
 function normalize(s){
   const b=fresh(); s = s && typeof s==='object' ? s : {};
@@ -1770,6 +1789,8 @@ function normalize(s){
   if(!o.calc.length) o.calc=[''];
   if(!o.dayTimed || typeof o.dayTimed!=='object') o.dayTimed={ day:'', ms:0 };
   if(!Array.isArray(o.ui.hiddenTabs)) o.ui.hiddenTabs=[];
+  // References starts hidden and is turned on in Settings → Tabs; saves made before it existed get it hidden once
+  if(!s.ui?.refsOptIn){ if(!o.ui.hiddenTabs.includes('refs')) o.ui.hiddenTabs.push('refs'); o.ui.refsOptIn=true; }
   if(!Array.isArray(o.roots)) o.roots=[];
   if(!Array.isArray(o.boards)) o.boards=[];
   if(!Array.isArray(o.maps)) o.maps=[]; o.maps.forEach(m=>{ if(!Array.isArray(m.hexes)) m.hexes=[]; m.view ||= { x:0, y:0, z:1 }; if(!Array.isArray(m.routes)) m.routes=[]; if(!Array.isArray(m.marks)) m.marks=[]; m.inv ||= {}; });
@@ -1781,7 +1802,7 @@ function normalize(s){
   for(const [w,m] of Object.entries(o.wplan)){ if(!/^\d{4}-\d\d-\d\d$/.test(w) || !m || typeof m!=='object'){ delete o.wplan[w]; continue; } for(const k of Object.keys(m)){ const v=Math.round(+m[k]); if(!(v>=0)) delete m[k]; else m[k]=v; } }
   if(!Array.isArray(o.habits)) o.habits=[]; o.habits.forEach(h=>{ h.log ||= {}; h.freq ||= { n:1, per:1 }; });
   o.mood = normMood(s.mood);
-  o.hall = normHall(s.hall);
+  o.hall = normHall(s.hall); o.refs = normRefs(s.refs);
   if(!o.tiles || typeof o.tiles!=='object') o.tiles={}; if(!o.ach || typeof o.ach!=='object') o.ach={}; if(!Array.isArray(o.stats.days)) o.stats.days=[];
   o.boards.forEach(b=>{ if(!Array.isArray(b.items)) b.items=[]; b.view ||= { x:0, y:0, z:1 }; });
   if(!o.ui.compact || typeof o.ui.compact!=='object') o.ui.compact={};
@@ -2712,7 +2733,7 @@ function renderHarvest(){
   if(A) updateSum();
 }
 
-const TABS = [['board','Quest Board'],['campaigns','Campaigns'],['habits','Habits'],['time','Time'],['notes','Notes'],['boards','Boards'],['atlas','Atlas'],['rnd','Randomizer'],['treasury','Treasury'],['almanac','Almanac']];
+const TABS = [['board','Quest Board'],['campaigns','Campaigns'],['habits','Habits'],['time','Time'],['notes','Notes'],['boards','Boards'],['refs','References'],['atlas','Atlas'],['rnd','Randomizer'],['treasury','Treasury'],['almanac','Almanac']];
 function closeMenu(){ state.ui.noteMenu=null; document.querySelector('.nmenu')?.remove(); }
 function tabOrder(all){ const keys=TABS.map(t=>t[0]), o=[...new Set((state.ui.tabOrder||[]).map(k=>k==='report'||k==='stats'?'time':k==='lib'?'notes':k))].filter(k=>keys.includes(k)), full=[...o, ...keys.filter(k=>!o.includes(k))]; return all ? full : full.filter(k=>!state.ui.hiddenTabs.includes(k)); }
 function renderTabs(){
@@ -2725,6 +2746,7 @@ function renderBoard(){
   const t=state.ui.tab;
   if(t==='boards'){ renderBoardsTab(); return; }
   if(t==='atlas'){ closeBoardMenu(); renderAtlasTab(); return; }
+  if(t==='refs'){ renderRefsTab(); return; }
   if(t==='rnd' && (!R().daily || (!R().formulas.length && R().decks.length))) migrateFormulas(R());
   if(t==='rnd' && R().formulas.length) setTimeout(()=>{ const dy=R().daily; if(dy.day!==today() || !dy.variants.length) dailyEnsure(); },50); $('#board').dataset.view=t; closeBoardMenu();
   $('#board').innerHTML = t==='campaigns' ? viewCampaigns() : t==='time' ? viewTime() : t==='report' ? viewReport() : t==='notes' ? viewNotes() : t==='rnd' ? viewRnd() : t==='lib' ? viewLibrary() : t==='stats' ? viewStats() : t==='habits' ? viewHabits() : t==='treasury' ? viewTreasury() : t==='almanac' ? viewAlmanac() : viewBoard();
@@ -6307,6 +6329,7 @@ const FEATURES = [
   ['habits','🔥','Habits','daily ticks, habit strength, streaks',['habits']],
   ['notes','📜','Notes','checklists, pictures, links, a library of your files',['notes']],
   ['boards','🖼','Boards','references like PureRef, mind maps, notes on a canvas',['boards']],
+  ['refs','🖌','References','draw from your own picture folders with a timer for each picture',['refs']],
   ['atlas','🗺','Atlas','a map of regions made of your tasks, fog of war, loot',['atlas']],
   ['rnd','🎲','Randomizer and daily prompts','for artists: ideas from lists of words, a fresh brief every day',['rnd']]
 ];
@@ -6321,7 +6344,7 @@ function openSetup(){
     <div class="dlg-foot"><span class="sum"></span><button class="btn soul" data-act="setup-done">Start</button></div>`;
   if(!$('#dlg').open) $('#dlg').showModal();
 }
-const PRESETS={ simple:['time','quests','notes'], artist:['time','quests','notes','habits','boards','rnd'], all:FEATURES.map(f=>f[0]) };
+const PRESETS={ simple:['time','quests','notes'], artist:['time','quests','notes','habits','boards','rnd'], all:FEATURES.map(f=>f[0]).filter(k=>k!=='refs') };
 function setupDone(){
   const picked=[...document.querySelectorAll('[data-feat]')].filter(x=>x.checked).map(x=>x.dataset.feat);
   if(!picked.length){ toast('Pick at least one'); return; }
@@ -7230,7 +7253,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.25.0';
+const APP_VER='2.26.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -7263,6 +7286,7 @@ async function deskInit(){
   ev.listen('tray-quit', ()=>deskQuit());
   ev.listen('mini-cmd', e=>miniCmd(e.payload));
   boardWinMainListen(); hallWinListen();
+  ev.listen('ref-scan', e=>{ REF.found=+e.payload||0; const p=$('#refScan'); if(p && REF.scan) p.textContent=`Reading ${fileName(refFolder(REF.scan)?.path||'')}… ${refNum(REF.found)} pictures so far. A slow drive can take a minute or two.`; });
   ev.listen('mini-ready', ()=>{ lastMini=''; pushMini(); tinvoke('set_mini_on_top',{ on:state.ui.miniOnTop!==false }).catch(()=>{}); });
 }
 function onCloseRequested(){ const a=state.ui.closeAction||'ask'; if(a==='tray'){ tinvoke('hide_main'); return; } if(a==='quit'){ deskQuit(); return; } openCloseDialog(); }
@@ -8248,6 +8272,239 @@ Object.assign(A_, {
   'wp-copy': ()=>{ const mon=wpMon(state.ui.wpOff||0), prev=wpPlan(addDays(mon,-7)); let n=0; for(const [pid,min] of Object.entries(prev)) if(P(pid) && !(pid in wpPlan(mon))){ wpSet(mon,pid,min); n++; } commit(); toast(`${n} project${n===1?'':'s'} copied from last week`); },
   'wp-report': async ()=>{ if(await copyText(wpReport(state.ui.wpOff||0))){ sfx('copy'); toast('Week report copied'); } },
 });
+
+/* ================= references: the owner's picture folders and timed drawing ================= */
+// state.refs.folders = [{ id, path, on:[first-level folders to show, "." = files right in it] | null (everything), off:[deeper folders left out] }]
+// The pictures are only read. The list of files, previews and "already drawn" live in <data folder>\refs, not in state (tens of thousands of names).
+// state.ui.refs = { pick:[folder keys shown], order, seed, sess:{ n, secs, fresh, sound } }
+var REF = { ready:false, loading:false, dir:'', thumbs:new Set(), seen:new Set(), idx:{}, online:{}, scan:null, found:0, list:null, sig:'' }, REFS=null, refDlg=null;
+const refDefaults = () => ({ folders:[] });
+function normRefs(r){ r = r && typeof r==='object' ? r : {}; const strs=a=>a.filter(x=>typeof x==='string');
+  return { ...r, folders:(Array.isArray(r.folders)?r.folders:[]).filter(f=>f && typeof f==='object' && typeof f.path==='string' && f.path).map(f=>({ ...f, id:String(f.id||uid()), on:Array.isArray(f.on)?strs(f.on):null, off:Array.isArray(f.off)?strs(f.off):[] })) }; }
+const REFU = () => { const u=state.ui.refs ||= {}; if(!Array.isArray(u.pick)) u.pick=[]; u.order=u.order==='mix'?'mix':'name'; u.seed=+u.seed||1; u.sess=Object.assign({ n:10, secs:120, fresh:true, sound:true }, u.sess||{}); return u; };
+const refFolder = id => state.refs.folders.find(f=>f.id===id);
+const refHash = s => { let a=0xdeadbeef, b=0x41c6ce57; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); }
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909); return (4294967296*(2097151&b)+(a>>>0)).toString(36); };
+const refRel = x => x.d ? x.d+'\\'+x.n : x.n;
+const refKey = x => x.k ||= x.f+'-'+refHash(refRel(x).toLowerCase());
+const refPath = x => refFolder(x.f).path.replace(/[\\/]+$/,'')+'\\'+refRel(x);
+const refUrl = p => window.__TAURI__.core.convertFileSrc(p);
+const refNum = n => n.toLocaleString('en-US').replace(/,/g,' ');
+const refRepaint = () => { REF.list=null; REF.sig=''; if(state.ui.tab==='refs') renderBoard(); };
+
+/* ----- loading and reading folders ----- */
+async function refLoad(){
+  if(!DESK || REF.loading) return; REF.loading=true;
+  try{
+    const r=await tinvoke('ref_init',{ folders:state.refs.folders.map(f=>f.path) }); REF.dir=r.dir; REF.thumbs=new Set(r.thumbs);
+    try{ REF.seen=new Set(JSON.parse(r.seen||'[]')); }catch{ REF.seen=new Set(); }
+    REF.ready=true; await refSync();
+  }catch(e){ toast('Could not open the references: '+e); REF.failed=true; }
+  REF.loading=false; refRepaint();
+}
+// reads the saved lists of folders that are not loaded yet (also after Undo brings a folder back) and checks which drives are connected
+async function refSync(){
+  if(REF.syncing) return; REF.syncing=true;
+  try{ const L=state.refs.folders;
+    const on=await tinvoke('ref_online',{ paths:L.map(f=>f.path) }).catch(()=>L.map(()=>false)); L.forEach((f,i)=>{ REF.online[f.id]=!!on[i]; });
+    for(const f of L){ if(REF.scan) break; if(!refStale(f)) continue; const j=await tinvoke('ref_index',{ id:f.id }).catch(()=>null); let ix=null; try{ ix=j&&JSON.parse(j); }catch{}
+      if(ix && Array.isArray(ix.files) && ix.rule===refRule(f)) REF.idx[f.id]=ix; else if(REF.online[f.id]) await refScan(f, true); else REF.idx[f.id]=refTrim(ix, f); }
+  } finally { REF.syncing=false; } }
+const refRule = f => JSON.stringify([f.on,f.off]);
+const refStale = f => !REF.idx[f.id] || REF.idx[f.id].rule!==refRule(f);
+// the drive is away and the ticks changed: only what is still ticked stays in the list
+function refTrim(ix, f){ const D=ix?.dirs||[], ok=D.map(d=>(!f.on || f.on.includes(d.split('\\')[0]||'.')) && !f.off.some(o=>d===o || d.startsWith(o+'\\'))); return { dirs:D, files:(ix?.files||[]).filter(x=>ok[x[0]]), rule:refRule(f) }; }
+async function refScan(f, quiet){
+  if(REF.scan){ toast('Still reading another folder'); return false; } REF.scan=f.id; REF.found=0; refRepaint();
+  let ok=false;
+  try{ const ix=JSON.parse(await tinvoke('ref_scan',{ id:f.id, path:f.path, on:f.on, off:f.off, rule:refRule(f) }));
+    // previews of pictures that are not in the list any more go away too
+    const old=REF.idx[f.id]; REF.idx[f.id]=ix; REF.online[f.id]=true; ok=true;
+    if(old?.files.length){ const now_=new Set(refItems(f.id).map(refKey)), gone=[...REF.thumbs].filter(t=>t.startsWith(f.id+'-') && !now_.has(t.replace(/\.webp$/,''))); if(gone.length){ gone.forEach(t=>REF.thumbs.delete(t)); tinvoke('ref_forget',{ id:f.id, names:gone, all:false }).catch(()=>{}); } }
+    if(!quiet || ix.errors) toast(`${refNum(ix.files.length)} picture${ix.files.length===1?'':'s'} in ${fileName(f.path)||f.path}${ix.errors?`, ${ix.errors} folder${ix.errors>1?'s':''} could not be read`:''}`);
+  }catch(e){ toast('Could not read the folder: '+e); REF.idx[f.id]=refTrim(REF.idx[f.id], f); }
+  REF.scan=null; refRepaint(); return ok;
+}
+const refItems = id => { const ix=REF.idx[id]; return ix ? ix.files.map(([d,n])=>({ f:id, d:ix.dirs[d], n })) : []; };
+
+/* ----- what is shown: every picture of the picked folders ----- */
+// folder keys: "id|" = a whole added folder, "id|sub\\deeper" = a folder in it with everything below, "id|." = files right in the added folder
+function refIn(key, x){ const i=key.indexOf('|'), id=key.slice(0,i), rel=key.slice(i+1); return x.f===id && (rel==='' || (rel==='.' ? x.d==='' : x.d===rel || x.d.startsWith(rel+'\\'))); }
+function refList(){
+  if(REF.list) return REF.list; const u=REFU(), pick=u.pick.filter(k=>refFolder(k.split('|')[0]));
+  let L=state.refs.folders.flatMap(f=>refItems(f.id)); if(pick.length) L=L.filter(x=>pick.some(k=>refIn(k,x)));
+  if(u.order==='mix'){ let s=u.seed; const rnd=()=>{ s=(s+0x6D2B79F5)|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; for(let i=L.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [L[i],L[j]]=[L[j],L[i]]; } }
+  return REF.list=L; }
+function refTops(){ const many=state.refs.folders.length>1;
+  return state.refs.folders.flatMap(f=>{ const ix=REF.idx[f.id]; if(!ix) return []; const cnt={}; ix.files.forEach(([d])=>{ const t=ix.dirs[d].split('\\')[0]||'.'; cnt[t]=(cnt[t]||0)+1; }); const ks=Object.keys(cnt).sort((a,b)=>a==='.'?-1:b==='.'?1:a.localeCompare(b));
+    const one=ks.length<2, pre=many?fileName(f.path)+' › ':'';
+    return one ? (ks.length?[{ k:f.id+'|', l:fileName(f.path)||f.path, n:ix.files.length }]:[]) : ks.map(t=>({ k:f.id+'|'+t, l:pre+(t==='.'?'(loose files)':t), n:cnt[t] })); }); }
+
+/* ----- the tab ----- */
+function renderRefsTab(){
+  const host=$('#board'); closeBoardMenu();
+  if(DESK && deskLoaded && !REF.ready && !REF.loading && !REF.failed) refLoad();
+  if(DESK && REF.ready && !REF.scan && !REF.hold && state.refs.folders.some(refStale) && !REF.syncing) refSync().then(refRepaint);
+  const sig=JSON.stringify([state.refs, REFU(), REF.ready, REF.scan, REF.online, Object.keys(REF.idx)]);
+  if(host.dataset.view==='refs' && REF.sig===sig) return;   // a commit elsewhere must not throw the gallery back to the top
+  REF.sig=sig; REF.list=null; host.dataset.view='refs'; host.innerHTML=viewRefs(); refGrid();
+}
+function viewRefs(){
+  if(!DESK) return `<div class="empty"><b>References live in the desktop app</b>The web page cannot read folders on your computer.</div>`;
+  if(!REF.ready) return `<p class="empty-note">${REF.failed?'The data folder cannot be reached.':'Opening your references…'}</p>`;
+  const F=state.refs.folders, u=REFU();
+  if(!F.length) return `<div class="empty"><b>Your references, ready to draw from</b>Add a folder with pictures. They stay where they are: Taskromancer only reads them, and never enters the folders you do not tick.<div style="margin-top:12px"><button class="btn soul" data-act="ref-add">${IC.plus}Add a folder</button></div></div>`;
+  const L=refList(), tops=refTops(), extra=u.pick.filter(k=>refFolder(k.split('|')[0]) && !tops.some(t=>t.k===k)).map(k=>({ k, l:k.slice(k.indexOf('|')+1)||fileName(refFolder(k.split('|')[0]).path) }));
+  const deep=F.map(f=>{ const D=(REF.idx[f.id]?.dirs||[]).filter(d=>d.includes('\\')); return D.length?`<optgroup label="${esc(fileName(f.path)||f.path)}">${D.map(d=>`<option value="${esc(f.id+'|'+d)}">${esc(d.split('\\').join(' › '))}</option>`).join('')}</optgroup>`:''; }).join('');
+  const away=F.filter(f=>REF.online[f.id]===false);
+  return `<div class="toolbar"><button class="btn soul" data-act="ref-setup" ${L.length?'':'disabled'}>Start drawing…</button><button class="btn" data-act="ref-random" ${L.length?'':'disabled'}>Random picture</button>
+      <span class="sub">${refNum(L.length)} picture${L.length===1?'':'s'}</span><span style="flex:1"></span>
+      <button class="btn sm" data-act="ref-order" title="${u.order==='mix'?'Back to folder order':'Mix all the pictures'}">${u.order==='mix'?'By folder':'Shuffle'}</button>${u.order==='mix'?`<button class="btn sm" data-act="ref-mix">Shuffle again</button>`:''}
+      <button class="btn sm" data-act="ref-folders">${IC.folder}Folders</button></div>
+    ${REF.scan?`<p class="hint" id="refScan">Reading ${esc(fileName(refFolder(REF.scan)?.path||''))}… ${refNum(REF.found)} pictures so far. A slow drive can take a minute or two.</p>`:''}
+    ${away.length?`<p class="hint warn">${away.map(f=>esc(f.path)).join(', ')}: this folder cannot be reached. Connect the drive, then <button class="linkish" data-act="ref-retry">try again</button>.</p>`:''}
+    ${tops.length>1||extra.length?`<div class="ref-chips"><button data-act="ref-pick" data-id="" aria-pressed="${!u.pick.length}">All</button>${[...tops,...extra].map(t=>`<button data-act="ref-pick" data-id="${esc(t.k)}" aria-pressed="${u.pick.includes(t.k)}">${esc(t.l)}${t.n!=null?` <small>${refNum(t.n)}</small>`:''}</button>`).join('')}
+      ${deep?`<select class="field" data-refdeep aria-label="Show a deeper folder"><option value="">Deeper folder…</option>${deep}</select>`:''}</div>`:''}
+    ${L.length?`<div class="ref-grid" id="refGrid"></div><div id="refMore"></div>`:REF.scan?'':`<p class="empty-note">No pictures here. PNG, JPG, WebP, GIF and BMP files are shown.</p>`}`;
+}
+// the grid grows as you scroll; a preview is made only for a tile that is on screen, two at a time so a slow drive keeps up
+let refIO=null, refMoreIO=null, refQ=[], refBusy=0;
+function refGrid(){
+  refIO?.disconnect(); refMoreIO?.disconnect(); refQ=[]; const g=$('#refGrid'); if(!g) return; const L=refList(); let at=0;
+  refIO=new IntersectionObserver(es=>es.forEach(en=>{ const el=en.target; if(en.isIntersecting) refTile(el, L[+el.dataset.i]); else { const i=refQ.findIndex(q=>q.el===el); if(i>=0) refQ.splice(i,1); } }),{ rootMargin:'250px' });
+  const more=()=>{ const part=L.slice(at,at+120); if(!part.length) return; g.insertAdjacentHTML('beforeend', part.map((x,i)=>`<button class="ref-t" data-act="ref-open" data-i="${at+i}" title="${esc(refRel(x))}" aria-label="${esc(x.n)}"></button>`).join('')); [...g.children].slice(at).forEach(el=>refIO.observe(el)); at+=part.length; };
+  more(); refMoreIO=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting) && at<L.length){ more(); const m=$('#refMore'); if(m){ refMoreIO.unobserve(m); refMoreIO.observe(m); } } },{ rootMargin:'900px' }); refMoreIO.observe($('#refMore'));
+}
+const refThumbUrl = x => refUrl(REF.dir+'\\'+refKey(x)+'.webp');
+function refTile(el, x){ if(!x || el.firstChild || el.dataset.bad) return; if(REF.thumbs.has(refKey(x)+'.webp')){ refTileImg(el, refThumbUrl(x)); return; } if(!refQ.some(q=>q.el===el)) refQ.push({ el, x }); refPump(); }
+function refTileImg(el, src){ const im=new Image(); im.alt=''; im.draggable=false; im.decoding='async'; im.src=src; el.replaceChildren(im); }
+function refPump(){ while(refBusy<2 && refQ.length){ const { el, x }=refQ.shift(); if(!el.isConnected || !refFolder(x.f)) continue; refBusy++;
+  refMakeThumb(x).then(u=>{ if(el.isConnected && !el.firstChild) refTileImg(el, u); }).catch(()=>{ el.dataset.bad='1'; el.textContent=x.n; }).finally(()=>{ refBusy--; refPump(); }); } }
+async function refMakeThumb(x){
+  const key=refKey(x)+'.webp', res=await fetch(refUrl(refPath(x))); if(!res.ok) throw new Error('missing');
+  const bmp=await createImageBitmap(await res.blob()), k=Math.min(1, 320/Math.min(bmp.width,bmp.height), 1400/Math.max(bmp.width,bmp.height)), c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bmp.width*k)); c.height=Math.max(1,Math.round(bmp.height*k)); const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(bmp,0,0,c.width,c.height); bmp.close();
+  const b=await new Promise(r=>c.toBlob(r,'image/webp',.78)); if(!b) throw new Error('no preview');
+  tinvoke('save_ref_thumb', new Uint8Array(await b.arrayBuffer()), { headers:{ name:encodeURIComponent(key) } }).then(()=>REF.thumbs.add(key)).catch(()=>{});
+  const u=URL.createObjectURL(b); setTimeout(()=>URL.revokeObjectURL(u),60000); return u;
+}
+
+/* ----- choosing folders: what is not ticked is never entered ----- */
+async function refAdd(){
+  const path=await tinvoke('pick_folder').catch(()=>null); if(!path) return;
+  const same=state.refs.folders.find(f=>normDir(f.path)===normDir(path)); if(same){ refEdit(same.id); return; }
+  const near=state.refs.folders.find(f=>inDir(path,f.path) || inDir(f.path,path)); if(near){ toast(`${near.path} is already added. Use Folders to choose what is shown from it`); return; }
+  let subs; try{ subs=await tinvoke('ref_dirs',{ path }); }catch(e){ toast('Could not open the folder: '+e); return; }
+  if(!subs.length){ refSaveFolder({ id:uid(), path, on:null, off:[] }); return; }
+  refDlg={ isNew:true, id:uid(), path, on:new Set(), off:new Set(), kids:{ '':subs }, open:new Set() }; refDrawDlg();
+}
+async function refEdit(id){ const f=refFolder(id); if(!f) return; let subs; try{ subs=await tinvoke('ref_dirs',{ path:f.path }); }catch(e){ toast('Could not open the folder. Is that drive connected?'); return; }
+  refDlg={ id, path:f.path, on:new Set(f.on||['.',...subs]), off:new Set(f.off), kids:{ '':subs }, open:new Set() }; refDrawDlg(); }
+function refDrawDlg(){
+  const D=refDlg, box=(on,act,rel,l,dis)=>`<button class="sflag" data-act="${act}" data-id="${esc(rel)}" aria-pressed="${on}" ${dis?'disabled':''}><span class="box ${on?'on':''}">${PX.check}</span>${esc(l)}</button>`;
+  const row=(rel,name,lvl,par)=>{ const on=par && (lvl ? !D.off.has(rel) : D.on.has(name)), op=D.open.has(rel), K=D.kids[rel];
+    return `<div class="ref-row" style="margin-left:${lvl*22}px"><button class="ib ${op?'open':''}" data-act="ref-d-open" data-id="${esc(rel)}" aria-label="Folders inside" ${on?'':'disabled'}>${IC.chev}</button>${box(on,'ref-d-tick',rel,name,!par)}</div>${op&&on?(K?(K.length?K.map(n=>row(rel+'\\'+n,n,lvl+1,on)).join(''):`<div class="sub" style="margin-left:${lvl*22+48}px">no folders inside</div>`):`<div class="sub" style="margin-left:${lvl*22+48}px">opening…</div>`):''}`; };
+  const top=$('#refTree')?.scrollTop||0; $('#dlg').dataset.mode='refs';
+  $('#dlgBody').innerHTML=`<h2>What to show from ${esc(fileName(D.path)||D.path)}</h2><p class="hint" style="margin-top:6px">Tick the folders with references. Taskromancer never goes into the others, so personal photos stay out. Folders inside a ticked one come along; open the arrow to leave some out.</p>
+    <div class="dlg-row"><button class="btn sm" data-act="ref-d-all" data-id="1">Tick all</button><button class="btn sm" data-act="ref-d-all" data-id="">Untick all</button></div>
+    <div class="ref-tree" id="refTree"><div class="ref-row"><span class="ref-gap"></span>${box(D.on.has('.'),'ref-d-tick','.','(files lying right in this folder)')}</div>${D.kids[''].map(n=>row(n,n,0,true)).join('')}</div>
+    <div class="dlg-foot"><span class="sum">${D.on.size} ticked</span><button class="btn" data-act="dlg-close">Cancel</button><button class="btn soul" data-act="ref-d-save" ${D.on.size?'':'disabled'}>${D.isNew?'Add':'Save'}</button></div>`;
+  if(!$('#dlg').open) $('#dlg').showModal(); $('#refTree').scrollTop=top;
+}
+function refSaveFolder(f){ REF.hold=true; tracked('References folder', ()=>{ snap('References folder'); const i=state.refs.folders.findIndex(x=>x.id===f.id); f={ ...(refFolder(f.id)||{}), ...f }; i<0 ? state.refs.folders.push(f) : state.refs.folders[i]=f; commit(); }); REF.hold=false; return refScan(refFolder(f.id)); }
+function refFoldersDlg(){
+  $('#dlg').dataset.mode='refs'; $('#dlgBody').innerHTML=`<h2>Reference folders</h2><p class="hint" style="margin-top:6px">Your pictures are never copied, changed or deleted. Only small previews of the ones you looked at are kept in the data folder.</p>
+    ${state.refs.folders.map(f=>`<div class="ref-f"><span><b>${esc(f.path)}</b><small class="sub">${REF.online[f.id]===false?'not connected · ':''}${refNum(REF.idx[f.id]?.files.length||0)} pictures</small></span><button class="btn sm" data-act="ref-edit" data-id="${f.id}">Choose folders</button><button class="btn sm" data-act="ref-rescan" data-id="${f.id}" title="Look for new and deleted pictures">Refresh</button><button class="ib" data-act="ref-remove" data-id="${f.id}" title="Remove from Taskromancer (the pictures stay)" aria-label="Remove">${IC.trash}</button></div>`).join('')}
+    <div class="dlg-row" style="margin-top:12px"><button class="btn" data-act="ref-add">${IC.plus}Add a folder</button>${REF.seen.size?`<button class="btn sm" data-act="ref-unsee" title="Every picture counts as new again">Forget what I have drawn (${refNum(REF.seen.size)})</button>`:''}</div>
+    <div class="dlg-foot"><span class="sum"></span><button class="btn soul" data-act="dlg-close">Done</button></div>`; if(!$('#dlg').open) $('#dlg').showModal(); }
+
+/* ----- a drawing session: one picture after another, each with its time ----- */
+const REF_N=[5,10,20,30], REF_T=[[30,'30 s'],[60,'1 min'],[120,'2 min'],[300,'5 min'],[600,'10 min'],[0,'No limit']];
+const refSecs = s => s%60 ? (s>60?`${Math.floor(s/60)} min ${s%60} s`:`${s} s`) : `${s/60} min`;
+const refMMSS = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return `${pad(Math.floor(s/60))}:${pad(s%60)}`; };
+function refSetup(){
+  const c=REFU().sess, L=refList(), left=L.reduce((a,x)=>a+(REF.seen.has(refKey(x))?0:1),0), n=Math.min(c.n,L.length), seg=(act,opts,v)=>`<div class="seg">${opts.map(([k,l])=>`<button data-act="${act}" data-id="${k}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>`;
+  $('#dlg').dataset.mode='refs';
+  $('#dlgBody').innerHTML=`<h2>Start drawing</h2><p class="hint" style="margin-top:6px">Random pictures from the ${refNum(L.length)} in the folders you picked${REF.seen.size?`, ${refNum(left)} of them new`:''}.</p>
+    <h3 class="dh">Pictures</h3><div class="ref-opt">${seg('ref-n',REF_N.map(x=>[x,x]),c.n)}<label>or <input class="field" type="number" min="1" max="500" data-refn value="${c.n}" aria-label="How many pictures"></label></div>
+    <h3 class="dh">Time for each</h3><div class="ref-opt">${seg('ref-t',REF_T,c.secs)}<label>or <input class="field" type="number" min="0.5" max="240" step="0.5" data-reft value="${c.secs?c.secs/60:''}" aria-label="Minutes for each picture"> min</label></div>
+    <div class="sflags" style="margin-top:14px"><button class="sflag" data-act="ref-c" data-id="fresh" aria-pressed="${c.fresh}"><span class="box ${c.fresh?'on':''}">${PX.check}</span>New pictures first, the ones I already had only when those run out</button>
+      <button class="sflag" data-act="ref-c" data-id="sound" aria-pressed="${c.sound}"><span class="box ${c.sound?'on':''}">${PX.check}</span>A soft sound when the picture changes</button></div>
+    <div class="dlg-foot"><span class="sum">${n} picture${n===1?'':'s'}${c.secs?`, ${fmtHM(n*c.secs*1000)} in all`:''}</span><button class="btn" data-act="dlg-close">Cancel</button><button class="btn soul" data-act="ref-start">Start</button></div>`;
+  if(!$('#dlg').open) $('#dlg').showModal();
+}
+function refQueue(n, fresh){ const L=refList(), neu=[], had=[]; L.forEach(x=>(fresh && REF.seen.has(refKey(x))?had:neu).push(x)); return [...shuffle(neu), ...shuffle(had)]; }
+// view = just looking, no timer (a click in the gallery or Random picture)
+function refStart(q, o){ $('#dlg').open && $('#dlg').close(); refStop();
+  REFS={ q, at:o.at||0, n:o.n||q.length, secs:o.secs||0, view:!!o.view, left:0, paused:false, loaded:false, spent:0, over:0, day:today(), t0:now(), last:now(), shown:[], done:false, mirror:false, bw:false, bad:0, src:0 };
+  let el=$('#refPlay'); if(!el){ el=document.createElement('div'); el.id='refPlay'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Reference'); document.body.append(el); }
+  el.innerHTML=`<div class="rp-stage"><img id="rpImg" alt=""><p id="rpMsg"></p></div><div class="rp-bar"><i id="rpFill"></i></div><div class="rp-foot"></div>`; el.tabIndex=-1; el.focus(); REFS.iv=setInterval(refTick,200); refShow(); }
+function refStop(){ if(!REFS) return; clearInterval(REFS.iv); REFS=null; $('#refPlay')?.remove(); }
+function refShow(){
+  const S=REFS, x=S.q[S.at]; S.loaded=false; S.left=S.secs*1000; const im=$('#rpImg'), my=++S.src; im.style.visibility='hidden'; $('#rpMsg').textContent=''; setTimeout(()=>{ if(REFS===S && S.src===my && !S.loaded && !S.fail) $('#rpMsg').textContent='Loading…'; },300); S.fail=false; refFoot();
+  const pre=new Image(); pre.onload=()=>{ if(REFS!==S || S.src!==my) return; im.src=pre.src; im.style.visibility=''; $('#rpMsg').textContent=''; S.loaded=true; S.bad=0; S.last=now();
+      if(!S.shown.includes(x)) S.shown.push(x); if(!S.view) refSaw(x); const nx=S.q[S.at+1]; if(nx && (S.view || S.at+1<S.n)){ S.next=new Image(); S.next.src=refUrl(refPath(nx)); } };
+  pre.onerror=async ()=>{ if(REFS!==S || S.src!==my) return; const f=refFolder(x.f), on=await tinvoke('ref_online',{ paths:[f.path] }).catch(()=>[false]); if(REFS!==S || S.src!==my) return;
+      if(!on[0] || S.view || ++S.bad>20){ S.fail=true; S.paused=!S.view; $('#rpMsg').textContent=on[0]?`${x.n} cannot be shown`:`${f.path} cannot be reached. Connect the drive and press Try again.`; refFoot(); return; }
+      S.q.splice(S.at,1); if(S.at>=S.q.length){ S.n=S.q.length; refFinish(); return; } S.n=Math.min(S.n,S.q.length); refShow(); };   // a broken file: another picture takes its place
+  pre.src=refUrl(refPath(x));
+}
+function refSaw(x){ REF.seen.add(refKey(x)); refSaveSeen(); }
+function refSaveSeen(){ clearTimeout(REF.seenT); REF.seenT=setTimeout(()=>tinvoke('save_ref_seen',{ json:JSON.stringify([...REF.seen]) }).catch(()=>{}),1500); }
+function refTick(){ const S=REFS; if(!S) return; const t=now(); let d=t-S.last; S.last=t; if(S.view || S.done || S.paused || !S.loaded || d<=0 || d>120000) return;   // a gap over two minutes = the computer slept
+  if(S.secs) d=Math.min(d,S.left); S.spent+=d; if(state.timer.state==='running') S.over+=d; if(!S.secs){ $('#rpTime').textContent=refMMSS(S.left+=d); return; }
+  S.left-=d; $('#rpTime').textContent=refMMSS(S.left); $('#rpFill').style.width=(100*(1-S.left/(S.secs*1000)))+'%'; if(S.left<=0) refGo(1, true); }
+function refGo(by, auto){ const S=REFS; if(!S || S.done) return; const to=S.at+by, end=S.view?S.q.length:S.n; if(to<0) return;
+  if(auto && REFU().sess.sound){ try{ const a=new Audio(SND_DIALOG); a.volume=.5; a.play().catch(()=>{}); }catch{} }
+  if(to>=end){ if(!S.view) refFinish(); return; } S.at=to; S.paused=false; refShow(); }
+function refFoot(){ const S=REFS, x=S.q[S.at], b=(act,l,t,on)=>`<button class="btn sm" data-act="${act}" title="${t}" ${on!=null?`aria-pressed="${on}"`:''}>${l}</button>`;
+  $('#rpFill').style.width='0'; $('#refPlay .rp-foot').innerHTML=`${S.view?'':`<b class="rp-time" id="rpTime">${refMMSS(S.left)}</b><span class="sub">${S.at+1} of ${S.n}</span>`}
+    <span class="rp-name sub" title="${esc(refPath(x))}">${esc(x.n)}</span>${b('rp-prev','Back','Previous picture (←)')}${S.fail?b('rp-retry','Try again','Load this picture again'):S.view?'':b('rp-pause',S.paused?'Go on':'Pause','Pause or go on (Space)')}${b('rp-next',S.view?'Next':'Skip','Next picture (→)')}
+    ${b('rp-mirror','Mirror','Flip left and right (M)',S.mirror)}${b('rp-bw','B/W','See only the values (B)',S.bw)}${b('rp-open','Open','Open in your picture viewer')}${b('rp-reveal','Show in folder','Show the file in its folder')}
+    <button class="btn sm soul" data-act="rp-end" title="Esc">${S.view?'Close':'Finish'}</button>`; }
+function refFinish(){ const S=REFS; if(!S) return; S.done=true; S.paused=true; if(!S.shown.length){ refStop(); return; }
+  const own=Math.floor((S.spent-S.over)/1000)*1000, f=state.focus&&Q(state.focus), can=own>=1000 && !S.given;
+  $('#refPlay').innerHTML=`<div class="rp-end"><h2>${S.shown.length} picture${S.shown.length===1?'':'s'}, ${S.spent<MIN?Math.round(S.spent/1000)+' s':fmtHM(S.spent)} of drawing</h2>
+    <p class="hint">${S.given?esc(S.given):S.over>=1000?`Your timer was running${can?' for a part of it':''}, so ${fmtClock(S.over)} is already being counted there.`:'Keep this time?'}</p>
+    ${can?`<div class="dlg-row">${f&&liveQuest(f)?`<button class="btn soul" data-act="rp-give">Give ${fmtClock(own)} to “${esc(f.title)}”</button>`:''}<button class="btn" data-act="rp-harvest">Put ${fmtClock(own)} in the harvest</button></div>`:''}
+    <div class="ref-grid">${S.shown.map((x,i)=>`<button class="ref-t" data-act="rp-shown" data-i="${i}" title="${esc(refRel(x))}" aria-label="${esc(x.n)}"></button>`).join('')}</div>
+    <div class="dlg-foot"><span class="sum"></span><button class="btn" data-act="rp-again">Draw more…</button><button class="btn soul" data-act="rp-close">Close</button></div></div>`;
+  document.querySelectorAll('#refPlay .ref-t').forEach((el,i)=>refTile(el,S.shown[i])); }
+Object.assign(A_, {
+  'ref-add': ()=>{ refAdd(); }, 'ref-folders': ()=>refFoldersDlg(), 'ref-edit': (el,id)=>{ refEdit(id); }, 'ref-setup': ()=>refSetup(),
+  'ref-rescan': (el,id)=>{ $('#dlg').close(); refScan(refFolder(id)); },
+  'ref-remove': (el,id)=>{ if(REF.scan){ toast('Still reading a folder'); return; } if(!arm(el,'Remove?')) return; const f=refFolder(id); state.refs.folders=state.refs.folders.filter(x=>x.id!==id); const u=REFU(); u.pick=u.pick.filter(k=>!k.startsWith(id+'|'));
+    delete REF.idx[id]; [...REF.thumbs].forEach(t=>{ if(t.startsWith(id+'-')) REF.thumbs.delete(t); }); tinvoke('ref_forget',{ id, names:[], all:true }).catch(()=>{}); commit(); refFoldersDlg(); toast(`${f.path} removed. The pictures are where they were`, true); },
+  'ref-unsee': (el)=>{ if(!arm(el,'Forget?')) return; REF.seen.clear(); refSaveSeen(); refFoldersDlg(); },
+  'ref-retry': ()=>{ refSync().then(refRepaint); },
+  'ref-pick': (el,k)=>{ const u=REFU(); u.pick = k ? (u.pick.includes(k)?u.pick.filter(x=>x!==k):[...u.pick,k]) : []; save(); refRepaint(); },
+  'ref-order': ()=>{ const u=REFU(); u.order=u.order==='mix'?'name':'mix'; u.seed=Math.floor(Math.random()*1e9)+1; save(); refRepaint(); }, 'ref-mix': ()=>{ REFU().seed=Math.floor(Math.random()*1e9)+1; save(); refRepaint(); },
+  'ref-d-tick': (el,rel)=>{ const D=refDlg, s=rel.includes('\\')?D.off:D.on; s.has(rel)?s.delete(rel):s.add(rel); refDrawDlg(); },
+  'ref-d-all': (el,v)=>{ refDlg.on=new Set(v?['.',...refDlg.kids['']]:[]); if(v) refDlg.off.clear(); refDrawDlg(); },
+  'ref-d-open': (el,rel)=>{ const D=refDlg; if(D.open.has(rel)) D.open.delete(rel); else { D.open.add(rel); if(!D.kids[rel]) tinvoke('ref_dirs',{ path:D.path.replace(/[\\/]+$/,'')+'\\'+rel }).catch(()=>[]).then(k=>{ D.kids[rel]=k; if(refDlg===D && $('#dlg').open && $('#refTree')) refDrawDlg(); }); } refDrawDlg(); },
+  'ref-d-save': ()=>{ const D=refDlg; if(REF.scan){ toast('Still reading another folder'); return; } $('#dlg').close(); refSaveFolder({ id:D.id, path:D.path, on:[...D.on], off:[...D.off] }); },
+  'ref-n': (el,v)=>{ REFU().sess.n=+v; save(); refSetup(); }, 'ref-t': (el,v)=>{ REFU().sess.secs=+v; save(); refSetup(); }, 'ref-c': (el,k)=>{ const c=REFU().sess; c[k]=!c[k]; save(); refSetup(); },
+  'ref-start': ()=>{ const c=REFU().sess, q=refQueue(c.n,c.fresh); if(!q.length){ toast('No pictures to draw from'); return; } refStart(q,{ n:Math.min(c.n,q.length), secs:c.secs }); },
+  'ref-random': ()=>{ const q=shuffle([...refList()]); if(q.length) refStart(q,{ view:true }); },
+  'ref-open': (el)=>{ refStart(refList(),{ view:true, at:+el.dataset.i }); },
+  'rp-prev': ()=>refGo(-1), 'rp-next': ()=>refGo(1), 'rp-retry': ()=>{ REFS.paused=false; refShow(); },
+  'rp-pause': ()=>{ const S=REFS; if(S.view||S.done||S.fail) return; S.paused=!S.paused; document.querySelector('[data-act="rp-pause"]').textContent=S.paused?'Go on':'Pause'; },
+  'rp-mirror': (el)=>{ const S=REFS; S.mirror=!S.mirror; $('#rpImg').classList.toggle('mirror',S.mirror); document.querySelector('[data-act="rp-mirror"]').setAttribute('aria-pressed',S.mirror); },
+  'rp-bw': ()=>{ const S=REFS; S.bw=!S.bw; $('#rpImg').classList.toggle('bw',S.bw); document.querySelector('[data-act="rp-bw"]').setAttribute('aria-pressed',S.bw); },
+  'rp-open': ()=>{ if(!REFS.view) REFS.paused || A_['rp-pause'](); tinvoke('open_path',{ path:refPath(REFS.q[REFS.at]) }).catch(e=>toast('Could not open the picture: '+e)); },
+  'rp-reveal': ()=>{ if(!REFS.view) REFS.paused || A_['rp-pause'](); tinvoke('reveal_path',{ path:refPath(REFS.q[REFS.at]) }).catch(e=>toast('Could not show the file: '+e)); },
+  'rp-shown': (el)=>{ tinvoke('open_path',{ path:refPath(REFS.shown[+el.dataset.i]) }).catch(e=>toast('Could not open the picture: '+e)); },
+  'rp-end': ()=>{ REFS.view||REFS.done ? refStop() : refFinish(); }, 'rp-close': ()=>refStop(), 'rp-again': ()=>{ refStop(); refSetup(); },
+  'rp-give': ()=>{ const S=REFS, q=Q(state.focus), ms=Math.floor((S.spent-S.over)/1000)*1000; if(!q||S.given) return; addTime(q.id, S.day, ms, S.t0, S.t0+ms, 'timer'); S.given=`${fmtClock(ms)} went to “${q.title}”.`; commit(); refFinish(); },
+  'rp-harvest': ()=>{ const S=REFS, ms=Math.floor((S.spent-S.over)/1000)*1000; if(S.given) return; state.pending.push({ id:uid(), ms, start:S.t0, end:S.t0+ms, day:S.day }); S.given=`${fmtClock(ms)} is in the harvest.`; commit(); refFinish(); }
+});
+document.addEventListener('change', e=>{ const t=e.target; if(t.dataset?.refdeep!==undefined){ if(t.value){ const u=REFU(); u.pick=[...u.pick.filter(k=>k!==t.value),t.value]; save(); refRepaint(); } }
+  else if(t.dataset?.refn!==undefined){ REFU().sess.n=clamp(Math.round(+t.value)||10,1,500); save(); refSetup(); }
+  else if(t.dataset?.reft!==undefined){ REFU().sess.secs=clamp(Math.round((+t.value||2)*60),10,14400); save(); refSetup(); } });
+// while a picture is open the keys belong to it, so Space does not start the main timer
+window.addEventListener('keydown', e=>{ const S=REFS; if(!S || $('#dlg').open || $('#pal') || e.ctrlKey || e.metaKey || e.altKey) return; const k=keyOf(e);
+  const act={ ' ':'rp-pause', arrowleft:'rp-prev', arrowright:'rp-next', escape:'rp-end', m:'rp-mirror', b:'rp-bw' }[e.code==='Space'?' ':k]; if(e.key==='Tab'||e.key==='Enter'||e.key==='F11') return;
+  e.stopPropagation(); if(act){ e.preventDefault(); if(!S.done || act==='rp-end') A_[act](); } }, true);
 
 /* ================= tick ================= */
 let lastClock='', lastS='', ticks=0;
