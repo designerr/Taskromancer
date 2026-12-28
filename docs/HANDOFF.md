@@ -1,6 +1,14 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.26.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.27.0**.
+
+## 2.27.0 (Dec 28): References as folder cards
+
+- Why: the owner's references are catalogs of series (15 folders with several more in each); a row of folder names took half the screen.
+- Browsing and choosing are separate now. Browsing: cards with a cover (the first picture inside), a path, "up", a folder search, and Folders / All pictures (`ui.refs.at`, `deep`). Going up returns to the old scroll position. Choosing what to draw from: + on a card (`ui.refs.pick`, one line `#refBasket`, whole list in a dialog); with nothing chosen it is the open folder. Taking a folder out of a chosen parent keeps its siblings (`refToggle`).
+- Keys: `id|` whole added folder, `id|sub` with everything below, `id|sub\.` only the files right in it. `refTree(id)` is the index as a tree, cached on the index.
+- Start drawing: Mixed, One from each folder (rounds over the folders), One whole series (a random folder in order, from the first picture not drawn yet). **Draw this folder** (in an open folder) takes just that one, whatever is marked (`REF.only`), in order by default.
+- Saved sets: `state.refs.sets [{id,name,pick}]`, undoable. Save set (when something is chosen), a Saved sets list in the same line, Edit sets… to rename and delete. Folders that are not found now stay in the set and are only skipped.
 
 ## 2.26.0 (Dec 28): References tab, a gallery of the owner's own folders with timed drawing
 
