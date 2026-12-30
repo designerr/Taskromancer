@@ -1,6 +1,14 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.27.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.28.0**.
+
+## 2.28.0 (Dec 30): Prompts inside Notes
+- **Prompts inside Notes.** A Notes | Prompts switch at the top right of the Notes tab (`state.ui.notesView`); no new tab.
+- Data: `state.prompts = { folders:[{id,name,parent}], items:[{id,title,about,text,tool,folder,fav,pics,order,createdAt,updatedAt}] }`, checked by `normPrompts` (missing parents and loops are repaired). View choices live in `state.ui.pr`.
+- Pictures are `tr-img:NAME` like note pictures, so Export and cloud copies carry them inside (`imgHolders` / `imgInline` cover them).
+- The editor (`prEdit`, draft in `PRD`) saves on any close except Cancel; `prKeep` does it. The dialog's close event can arrive late, so it checks that no newer editor is open.
+- Drag: `data-prdrag` / `data-prdrop` with its own `prDrag`, apart from the board's `dragging`. Ctrl+K finds prompts and copies them.
+- Ideas for later: `{placeholders}` filled in before copying, a negative prompt / settings field, a link with the Randomizer.
 
 ## 2.27.0 (Dec 28): References as folder cards
 

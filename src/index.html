@@ -1594,6 +1594,20 @@ body.canvas-full .tr{padding:8px 10px 40px}
 .rp-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:var(--stone)}.rp-time{font:600 24px var(--f-num);min-width:84px}.rp-name{flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rp-foot .btn[aria-pressed="true"]{color:var(--soul)}
 .rp-end{overflow:auto;padding:32px max(20px,calc(50vw - 460px))}.rp-end h2{font:500 24px var(--f-px);color:var(--bone);margin:0 0 8px}.rp-end .dlg-row{margin-bottom:16px}
+/* ---------- prompts ---------- */
+.pr{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.pr-tree{flex:0 0 210px;min-width:0}.pr-main{flex:1 1 400px;min-width:0}
+.pr-f{display:flex;align-items:center;border:1px solid transparent}.pr-f.on{background:var(--stone3)}.pr-f:hover{background:var(--stone3)}.pr-f .ib svg{transition:none}.pr-f>.ib:first-child svg{transform:rotate(-90deg)}.pr-f>.ib.open:first-child svg{transform:none}.pr-gap{width:26px;flex:none}
+.pr-fn{flex:1;min-width:0;display:flex;gap:6px;align-items:baseline;text-align:left;padding:5px 4px}.pr-fn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr-fn small{color:var(--muted)}.pr-fe{opacity:0}.pr-f:hover .pr-fe,.pr-fe:focus-visible,.pr-f.on .pr-fe{opacity:1}
+.pr-hi{outline:2px solid var(--soul);outline-offset:-2px}
+.pr-cards{display:grid;gap:8px}.pr-card{display:flex;gap:12px;padding:10px;background:var(--stone);border:1px solid var(--edge)}.pr-card.dragging{opacity:.5}
+.pr-cover{position:relative;flex:none;width:92px;height:92px;overflow:hidden;background:var(--night)}.pr-cover img{width:100%;height:100%;object-fit:cover;display:block}.pr-cover small{position:absolute;right:4px;bottom:4px;padding:0 5px;background:#0b0c10d9;color:var(--text)}.pr-cover.none{display:grid;place-items:center;color:var(--dim)}.pr-cover.none svg{width:22px;height:22px}.pr-cover.none:hover{color:var(--soul)}
+.pr-body{flex:1;min-width:0}.pr-top{display:flex;align-items:flex-start;gap:2px}.pr-top b{flex:1;min-width:0;font-weight:500;font-size:15px;padding-top:2px;overflow-wrap:anywhere}.pr-top .pr-fav{color:var(--near)}.pr-body p{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.pr-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.pr-foot .btn svg{width:14px;height:14px}.pr-tool{padding:1px 7px;font-size:12px;border:1px solid var(--edge-hi);color:var(--text)}
+.pr-path{font-size:12px;color:var(--muted)}
+.pr-text{margin:10px 0 0;padding:10px 12px;background:var(--night);border:1px solid var(--edge);font:13px/1.5 var(--f-num);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-height:50vh;overflow:auto}
+.pr-pics{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pr-pics img{width:86px;height:86px;object-fit:cover;display:block}.pr-pics.edit span{position:relative}.pr-pics.edit small{position:absolute;left:4px;bottom:4px;padding:0 5px;background:#0b0c10d9}.pr-x{position:absolute;top:3px;right:3px;width:22px;height:22px;background:#0b0c10d9;line-height:1}.pr-x:hover{color:var(--over)}
+.pr-pics.edit .pr-add{width:150px;height:86px;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:6px;border:2px dashed var(--edge-hi);color:var(--muted);font-size:12px;cursor:pointer}.pr-add span{flex:1}.pr-add svg{width:20px;height:20px;flex:none}.pr-add:hover{border-color:var(--soul);color:var(--text)}
+.pr-form{display:grid;gap:12px;margin-top:12px}.pr-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.pr-form .field{font-size:14px}.pr-form textarea{resize:vertical;font:13px/1.5 var(--f-num)}.pr-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pr-form .lbl{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1777,7 +1791,7 @@ function fresh(){
     pending:[], projects:[], quests:[], goals:[], notes:[], focus:null, wplan:{}, wpSkip:['personal'],
     pcats:pcatDefaults(), tr:trDefaults(), alm:almDefaults(),
     cats:[{id:'idea',emoji:'💡',name:'Ideas'},{id:'work',emoji:'📌',name:'Work'},{id:'learn',emoji:'🧠',name:'Learning'},{id:'life',emoji:'🏠',name:'Personal'}],
-    calc:['',''], dayTimed:{ day:'', ms:0 }, sess:sessDefaults(), rnd:rndDefaults(), quotes:{ active:'auto', lists:quoteDefaults() }, roots:[], boards:[], refs:{ folders:[], sets:[] }, maps:[], tiles:{}, ach:{}, log:[], habits:[],
+    calc:['',''], dayTimed:{ day:'', ms:0 }, sess:sessDefaults(), rnd:rndDefaults(), quotes:{ active:'auto', lists:quoteDefaults() }, roots:[], boards:[], refs:{ folders:[], sets:[] }, prompts:{ folders:[], items:[] }, maps:[], tiles:{}, ach:{}, log:[], habits:[],
     stats:{ cuts:0, allocs:0, questsDone:0, since:now() },
     ui:{ tab:'board', q:'', hideDone:false, crypt:false, edit:null, goalSort:'deadline', goalIcon:'', openGoal:null,
          reportDay:'', decimal:false, dayGoal:8, noteCat:'', noteSort:'manual', manageCats:false, noteCatNew:'idea', noteQ:'', draft:'', ritualTab:'tracker', sessOpen:false, tabOrder:null, catPick:null, newCatEmoji:'⭐', deckEdit:null, noteMenu:null, theme:'necro', hiddenTabs:['refs'], refsOptIn:true, qEdit:null, mcp:'read' } };
@@ -1805,7 +1819,7 @@ function normalize(s){
   for(const [w,m] of Object.entries(o.wplan)){ if(!/^\d{4}-\d\d-\d\d$/.test(w) || !m || typeof m!=='object'){ delete o.wplan[w]; continue; } for(const k of Object.keys(m)){ const v=Math.round(+m[k]); if(!(v>=0)) delete m[k]; else m[k]=v; } }
   if(!Array.isArray(o.habits)) o.habits=[]; o.habits.forEach(h=>{ h.log ||= {}; h.freq ||= { n:1, per:1 }; });
   o.mood = normMood(s.mood);
-  o.hall = normHall(s.hall); o.refs = normRefs(s.refs);
+  o.hall = normHall(s.hall); o.refs = normRefs(s.refs); o.prompts = normPrompts(s.prompts);
   if(!o.tiles || typeof o.tiles!=='object') o.tiles={}; if(!o.ach || typeof o.ach!=='object') o.ach={}; if(!Array.isArray(o.stats.days)) o.stats.days=[];
   o.boards.forEach(b=>{ if(!Array.isArray(b.items)) b.items=[]; b.view ||= { x:0, y:0, z:1 }; });
   if(!o.ui.compact || typeof o.ui.compact!=='object') o.ui.compact={};
@@ -3552,9 +3566,10 @@ function richBar(){
 }
 const richBox = (key, html, ph, cls='') => `<div class="rich-wrap ${cls}">${richBar()}<div class="rich" contenteditable="true" data-rich="${key}" data-ph="${esc(ph)}" role="textbox" aria-multiline="true" aria-label="${esc(ph)}">${sanitize(html||'')}</div></div>`;
 function viewNotes(){
+  if(state.ui.notesView==='prompts') return viewPrompts();
   const ui=state.ui, qn=state.quests.filter(q=>hasRich(q.note)), list=notesSorted(), pinned=list.filter(n=>n.pinned), rest=list.filter(n=>!n.pinned);
   const chip=(id,label,n)=>`<button data-act="note-cat" data-id="${id}" aria-pressed="${ui.noteCat===id}">${label} <span class="cnt">${n}</span></button>`;
-  return `<div class="plate"><h2>${T.notes}</h2><span class="sub">notes</span></div>
+  return `<div class="plate"><h2>${T.notes}</h2><span class="sub">notes</span>${notesSwitch()}</div>
   <div class="composer">
     <select class="field" data-ui="noteCatNew" aria-label="Category for the new note">${state.cats.map(c=>`<option value="${c.id}" ${ui.noteCatNew===c.id?'selected':''}>${c.emoji} ${esc(c.name)}</option>`).join('')}<option value="" ${!ui.noteCatNew?'selected':''}>No category</option></select>
     ${richBox('composer', ui.draft, 'Write a note… Ctrl+Enter adds it', 'comp')}
@@ -3747,7 +3762,7 @@ const A_ = {
   'lib-open': (el,_,p)=> openLink(p),
   'lib-reveal': (el,_,p)=> revealLink(p),
   'lib-copy': async (el,_,p)=>{ if(await copyText(p)) toast('Path copied'); },
-  'note-goto': (el,id)=>{ state.ui.tab='notes'; state.ui.noteCat=''; state.ui.noteQ=''; commit(); document.querySelector(`[data-nid="${id}"]`)?.scrollIntoView({ block:'center' }); },
+  'note-goto': (el,id)=>{ state.ui.tab='notes'; state.ui.notesView='notes'; state.ui.noteCat=''; state.ui.noteQ=''; commit(); document.querySelector(`[data-nid="${id}"]`)?.scrollIntoView({ block:'center' }); },
   'goal-goto': (el,id)=>{ state.ui.tab='campaigns'; state.ui.openGoal=id; commit(); },
   'goal-proj-open': (el,id)=>{ const p=P(id); if(!p) return; p.collapsed=false; state.ui.tab='board'; commit(); },
   'goal-mkproj': (el,id)=>{ const g=G(id); if(!g) return; snap(); const p={ id:uid(), name:g.title, emoji:g.icon, collapsed:false, frozen:false }; state.projects.push(p);
@@ -3772,7 +3787,7 @@ const A_ = {
   'bd-node': ()=>{ const st=$('#bdStage').getBoundingClientRect(); addNode(bToWorld(st.left+st.width/2, st.top+st.height/2),''); },
   'bd-note': (el)=>{ const st=$('#bdStage').getBoundingClientRect(), r=el.getBoundingClientRect(); BS.menuAt=bToWorld(st.left+st.width/2, st.top+st.height/2); closeBoardMenu();
     const m=document.createElement('div'); m.className='bmenu'; m.innerHTML=`<button data-bm="note-new"><span>New note</span></button><button data-bm="note-place"><span>Place a note I already have…</span></button>`; document.body.appendChild(m); m.style.left=r.left+'px'; m.style.top=(r.bottom+4)+'px'; },
-  'bd-open-note': (el,id)=>{ const n=state.notes.find(x=>x.id===id); if(!n){ toast('That note was deleted'); return; } if(BOARDWIN){ tinvoke('show_main'); return; } state.ui.tab='notes'; state.ui.noteCat=''; state.ui.noteQ=''; commit(); setTimeout(()=>{ const c=document.querySelector(`.note[data-nid="${id}"]`); c?.scrollIntoView({ block:'center' }); c?.classList.add('flash'); setTimeout(()=>c?.classList.remove('flash'),1200); },60); },
+  'bd-open-note': (el,id)=>{ const n=state.notes.find(x=>x.id===id); if(!n){ toast('That note was deleted'); return; } if(BOARDWIN){ tinvoke('show_main'); return; } state.ui.tab='notes'; state.ui.notesView='notes'; state.ui.noteCat=''; state.ui.noteQ=''; commit(); setTimeout(()=>{ const c=document.querySelector(`.note[data-nid="${id}"]`); c?.scrollIntoView({ block:'center' }); c?.classList.add('flash'); setTimeout(()=>c?.classList.remove('flash'),1200); },60); },
   'pn-place': (el,id)=>{ const at=BS.placeAt||{ x:0, y:0 }; $('#dlg').close(); addNoteCard(id, at); commit(); },
   'bd-fit': ()=> fitAll(),
   'bd-gray': ()=>{ const b=BB(); if(b){ b.gray=!b.gray; commit(); } },
@@ -6365,7 +6380,8 @@ function palCommands(){
   const c=[
     ['⏯','Start or pause the timer','Space', ()=> state.timer.state==='running' ? pause() : play()],
     ['✂','Cut the time','C', ()=>cut(false)], ['■','Stop and harvest','S', ()=>cut(true)],
-    ['📜','New note','', ()=>{ state.ui.tab='notes'; commit(); setTimeout(()=>document.querySelector('[data-rich=composer]')?.focus(),60); }],
+    ['📜','New note','', ()=>{ state.ui.tab='notes'; state.ui.notesView='notes'; commit(); setTimeout(()=>document.querySelector('[data-rich=composer]')?.focus(),60); }],
+    ['✨','New prompt','', ()=>{ state.ui.tab='notes'; state.ui.notesView='prompts'; commit(); A_['pr-new'](); }],
     ['📅','Time: yesterday','', ()=>{ state.ui.tab='time'; state.ui.statRange='day'; state.ui.reportDay=addDays(today(),-1); commit(); }],
     ['📈','Time: this week','', ()=>{ state.ui.tab='time'; state.ui.statRange='week'; state.ui.statOff=0; commit(); }],
     ['🏆','Achievements','', ()=>openAch()], ['⚙','Settings','', ()=>openSettings()], ['✨','Run the setup again','', ()=>openSetup()],
@@ -6383,6 +6399,7 @@ function palSearch(q){
   state.quests.filter(x=>has(x.title) && !P(x.projectId)?.frozen).slice(0,8).forEach(x=>out.push({ ic:x.done?'✓':'🗡', label:questLabel(x), kind:'Quest', run:()=>{ state.ui.tab='board'; const p=P(x.projectId); if(p) p.collapsed=false; commit(); setTimeout(()=>{ const r=document.querySelector(`.q-row[data-qid="${x.id}"]`); r?.scrollIntoView({ block:'center' }); r?.classList.add('flash'); setTimeout(()=>r?.classList.remove('flash'),1200); },60); }, alt:{ ic:'⏯', label:'Focus and start', run:()=>{ state.focus=x.id; play(); } } }));
   { const ws=q.split(/\s+/).filter(Boolean); [...state.projects.filter(p=>!p.frozen), ...state.goals].forEach(p=>(p.links||[]).forEach(l=>{ const hay=`${loName(p)} ${l.t} ${l.u}`.toLowerCase(); if(l.u && ws.every(w=>hay.includes(w))) out.push({ ic:l.e||'🔗', label:`${loName(p)} · ${l.t||l.u}`, kind:'Link', run:()=>openPLink(l.u) }); })); }
   state.notes.filter(n=>has(n.text)).slice(0,6).forEach(n=>out.push({ ic:'📜', label:(n.text||'').slice(0,80), kind:'Note', run:()=>A_['bd-open-note'](null,n.id) }));
+  { const ws=q.split(/\s+/).filter(Boolean); state.prompts.items.filter(x=>x.text && ws.every(w=>`${x.title} ${x.about} ${x.tool} ${x.text}`.toLowerCase().includes(w))).slice(0,6).forEach(x=>out.push({ ic:'✨', label:prName(x), kind:'Copy prompt', run:()=>{ prCopy(x); } })); }
   state.boards.filter(b=>has(b.name)).forEach(b=>out.push({ ic:'🖼', label:b.name, kind:'Board', run:()=>{ state.ui.boardId=b.id; state.ui.tab='boards'; $('#board').dataset.view=''; commit(); } }));
   state.maps.filter(m=>has(m.name)).forEach(m=>out.push({ ic:'🗺', label:m.name, kind:'Map', run:()=>{ state.ui.mapId=m.id; state.ui.tab='atlas'; $('#board').dataset.view=''; commit(); } }));
   state.habits.filter(h=>has(h.name)).forEach(h=>out.push({ ic:'🔥', label:h.name, kind:'Habit', run:()=>{ state.ui.tab='habits'; state.ui.habitOpen=h.id; commit(); } }));
@@ -7256,7 +7273,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.27.0';
+const APP_VER='2.28.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -8150,7 +8167,7 @@ const IMG_RE = /data:image\/(png|jpe?g|gif|webp);base64,([A-Za-z0-9+/=]+)/g;
 var imgKnown = new Map(), imgExtT=null, imgExtBusy=false;
 function imgUrl(name){ return DESK && boardDir ? window.__TAURI__.core.convertFileSrc(boardDir+'\\'+name) : ''; }
 function imgStore(h){ return h && h.includes('data-img') ? h.replace(/<img\b[^>]*?\bdata-img="([\w.-]+)"[^>]*>/g, (m,n)=>`<img src="tr-img:${n}">`) : h; }
-function imgHolders(){ const H=[]; state.notes.forEach(n=>H.push([n,'html'])); state.quests.forEach(q=>H.push([q,'note'])); (state.alm?.events||[]).forEach(e=>H.push([e,'html'])); return H; }
+function imgHolders(){ const H=[]; state.notes.forEach(n=>H.push([n,'html'])); state.quests.forEach(q=>H.push([q,'note'])); (state.alm?.events||[]).forEach(e=>H.push([e,'html'])); state.prompts.items.forEach(x=>x.pics.forEach((_,i)=>H.push([x.pics,i]))); return H; }
 function scheduleImgExt(){ if(!DESK || BOARDWIN) return; clearTimeout(imgExtT); imgExtT=setTimeout(imgExternalize, 1500); }
 async function imgExternalize(){ if(imgExtBusy || !DESK || BOARDWIN) return; imgExtBusy=true;
   try{ if(!boardDir) boardDir=await tinvoke('board_dir'); const H=imgHolders(), found=new Set();
@@ -8585,6 +8602,116 @@ document.addEventListener('input', e=>{ if(e.target.dataset?.refq!==undefined){ 
 window.addEventListener('keydown', e=>{ const S=REFS; if(!S || $('#dlg').open || $('#pal') || e.ctrlKey || e.metaKey || e.altKey) return; const k=keyOf(e);
   const act={ ' ':'rp-pause', arrowleft:'rp-prev', arrowright:'rp-next', escape:'rp-end', m:'rp-mirror', b:'rp-bw' }[e.code==='Space'?' ':k]; if(e.key==='Tab'||e.key==='Enter'||e.key==='F11') return;
   e.stopPropagation(); if(act){ e.preventDefault(); if(!S.done || act==='rp-end') A_[act](); } }, true);
+
+/* ================= prompts: texts for AI tools, inside the Notes tab ================= */
+// state.prompts = { folders:[{ id, name, parent }], items:[{ id, title, about, text, tool, folder, fav, pics:["tr-img:NAME" | data URL], order, createdAt, updatedAt }] }
+// state.ui.notesView = 'notes' | 'prompts'; state.ui.pr = { folder:'' all | '__fav' | '__none' | id, closed:[folded folders], tool, sort }
+var PRD=null, prDrag=null, prQ='', prOpen=new Set();
+function normPrompts(p){ p = p && typeof p==='object' ? p : {}; const str=v=>typeof v==='string'?v:'', arr=v=>Array.isArray(v)?v.filter(x=>x && typeof x==='object'):[];
+  const folders=arr(p.folders).map(f=>({ ...f, id:String(f.id||uid()), name:str(f.name)||'Folder', parent:str(f.parent) })), has=new Set(folders.map(f=>f.id));
+  folders.forEach(f=>{ if(!has.has(f.parent)) f.parent=''; const seen=new Set([f.id]); let x=f; while(x.parent){ if(seen.has(x.parent)){ x.parent=''; break; } seen.add(x.parent); x=folders.find(y=>y.id===x.parent); } });
+  return { ...p, folders, items:arr(p.items).map((x,i)=>({ ...x, id:String(x.id||uid()), title:str(x.title), about:str(x.about), text:str(x.text), tool:str(x.tool), folder:has.has(x.folder)?x.folder:'', fav:!!x.fav, pics:Array.isArray(x.pics)?x.pics.filter(s=>typeof s==='string'):[], order:typeof x.order==='number'?x.order:i })) }; }
+const PRU = () => { const u=state.ui.pr ||= {}; if(!Array.isArray(u.closed)) u.closed=[]; u.folder=u.folder||''; u.tool=u.tool||''; u.sort=u.sort||'my'; return u; };
+const PRI = id => state.prompts.items.find(x=>x.id===id), PRF = id => state.prompts.folders.find(f=>f.id===id);
+const prKids = id => state.prompts.folders.filter(f=>f.parent===id).sort((a,b)=>a.name.localeCompare(b.name,undefined,{ numeric:true }));
+function prUnder(id){ const S=new Set([id]); const go=i=>prKids(i).forEach(f=>{ S.add(f.id); go(f.id); }); go(id); return S; }
+function prPath(id){ const p=[]; for(let f=PRF(id); f; f=PRF(f.parent)) p.unshift(f.name); return p.join(' › '); }
+const prPic = s => s.startsWith('tr-img:') ? imgUrl(s.slice(7)) : s;
+const prTools = () => [...new Set(state.prompts.items.map(x=>x.tool).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+const prName = x => x.title || x.about || x.text.slice(0,60) || 'Untitled prompt';
+const notesSwitch = () => { const p=state.ui.notesView==='prompts'; return `<div class="right"><div class="seg" role="group" aria-label="Notes or prompts"><button data-act="notes-view" data-id="notes" aria-pressed="${!p}">Notes</button><button data-act="notes-view" data-id="prompts" aria-pressed="${p}">Prompts</button></div></div>`; };
+
+function prList(){ const u=PRU(), q=prQ.trim().toLowerCase(); let L=state.prompts.items;
+  if(q){ const ws=q.split(/\s+/); L=L.filter(x=>{ const h=`${x.title} ${x.about} ${x.text} ${x.tool} ${prPath(x.folder)}`.toLowerCase(); return ws.every(w=>h.includes(w)); }); }
+  else if(u.folder==='__fav') L=L.filter(x=>x.fav); else if(u.folder==='__none') L=L.filter(x=>!x.folder); else if(u.folder){ const S=prUnder(u.folder); L=L.filter(x=>S.has(x.folder)); }
+  if(u.tool) L=L.filter(x=>x.tool===u.tool);
+  return [...L].sort(u.sort==='az'?(a,b)=>prName(a).localeCompare(prName(b)):u.sort==='new'?(a,b)=>(b.updatedAt||0)-(a.updatedAt||0):(a,b)=>a.order-b.order); }
+function viewPrompts(){
+  const u=PRU(), I=state.prompts.items, tools=prTools(); if(u.folder && !u.folder.startsWith('__') && !PRF(u.folder)) u.folder=''; if(u.tool && !tools.includes(u.tool)) u.tool='';
+  if(DESK && !boardDir && I.some(x=>x.pics.length)) tinvoke('board_dir').then(d=>{ boardDir=d; if(state.ui.tab==='notes') renderBoard(); }).catch(()=>{});
+  const row=(id,l,n,lvl,kids)=>`<div class="pr-f ${u.folder===id?'on':''}" style="padding-left:${lvl*14}px" data-prdrop="${id}" ${PRF(id)?`data-prdrag="f:${id}" draggable="true"`:''}>${kids?`<button class="ib ${u.closed.includes(id)?'':'open'}" data-act="pr-fold" data-id="${id}" aria-label="Fold or unfold">${IC.chev}</button>`:'<span class="pr-gap"></span>'}<button class="pr-fn" data-act="pr-folder" data-id="${id}" aria-pressed="${u.folder===id}"><span>${l}</span><small>${n||''}</small></button>${PRF(id)?`<button class="ib pr-fe" data-act="pr-f-edit" data-id="${id}" title="Rename, move, delete, add a folder inside" aria-label="Edit folder">${IC.dots}</button>`:''}</div>`;
+  const tree=(p,lvl)=>prKids(p).map(f=>{ const S=prUnder(f.id), kids=prKids(f.id).length; return row(f.id,esc(f.name),I.filter(x=>S.has(x.folder)).length,lvl,kids)+(kids&&!u.closed.includes(f.id)?tree(f.id,lvl+1):''); }).join('');
+  const loose=I.filter(x=>!x.folder).length;
+  return `<div class="plate"><h2>Prompts</h2><span class="sub">texts for AI tools</span>${notesSwitch()}</div>
+  <div class="pr"><aside class="pr-tree">${row('','All prompts',I.length,0)}${row('__fav','★ Favourites',I.filter(x=>x.fav).length,0)}${tree('',0)}${loose&&state.prompts.folders.length?row('__none','No folder',loose,0):''}
+      <button class="btn sm" data-act="pr-f-new" style="margin-top:8px">${IC.plus}Folder</button></aside>
+    <section class="pr-main"><div class="toolbar"><input class="field search" type="search" data-prq value="${esc(prQ)}" placeholder="Search names and prompts" aria-label="Search prompts" autocomplete="off">
+        ${tools.length?`<select class="field" data-prset="tool" aria-label="AI tool"><option value="">Any tool</option>${tools.map(t=>`<option ${u.tool===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}
+        <select class="field" data-prset="sort" aria-label="Sort prompts">${[['my','My order'],['new','Last changed'],['az','A–Z']].map(([k,l])=>`<option value="${k}" ${u.sort===k?'selected':''}>${l}</option>`).join('')}</select>
+        <button class="btn soul" data-act="pr-new">${IC.plus}Prompt</button></div>
+      <div id="prList">${prCards()}</div></section></div>`; }
+function prCards(){ const L=prList(), u=PRU(), here=u.folder && !prQ && PRF(u.folder);
+  if(!L.length) return `<div class="empty"><b>${state.prompts.items.length?'Nothing here':'No prompts yet'}</b>${state.prompts.items.length?(prQ||u.tool?'Try another word or tool.':'Add a prompt here, or drag one onto this folder.'):'Keep the prompts that work: what each is for, the text itself and a picture of the result.'}</div>`;
+  return `<div class="pr-cards">${L.map(x=>{ const op=prOpen.has(x.id), path=x.folder && x.folder!==here?.id ? prPath(x.folder) : '';
+    return `<article class="pr-card" data-prid="${x.id}" data-prdrag="i:${x.id}" draggable="${!op}">
+      ${x.pics.length?`<button class="pr-cover" data-act="pr-pic" data-id="${x.id}" data-sub="0" aria-label="Open the picture"><img src="${esc(prPic(x.pics[0]))}" alt="" draggable="false" loading="lazy">${x.pics.length>1?`<small>${x.pics.length}</small>`:''}</button>`:`<button class="pr-cover none" data-act="pr-edit" data-id="${x.id}" title="Add a picture, or drop one here" aria-label="Add a picture">${IC.img}</button>`}
+      <div class="pr-body"><div class="pr-top"><b>${esc(prName(x))}</b>
+          <button class="ib ${x.fav?'pr-fav':''}" data-act="pr-star" data-id="${x.id}" aria-pressed="${x.fav}" title="${x.fav?'Remove from favourites':'Add to favourites'}" aria-label="Favourite">${x.fav?'★':'☆'}</button><button class="ib" data-act="pr-dup" data-id="${x.id}" title="Duplicate, to try a variant" aria-label="Duplicate">${IC.dup}</button><button class="ib" data-act="pr-edit" data-id="${x.id}" title="Edit" aria-label="Edit">${IC.pen}</button></div>
+        ${x.about&&x.title?`<p>${esc(x.about)}</p>`:''}
+        <div class="pr-foot"><button class="btn sm soul" data-act="pr-copy" data-id="${x.id}" ${x.text?'':'disabled'}>${IC.copy}Copy</button><button class="btn sm" data-act="pr-show" data-id="${x.id}" aria-expanded="${op}" ${x.text?'':'disabled'}>${op?'Hide prompt':'Show prompt'}</button>${x.tool?`<span class="pr-tool">${esc(x.tool)}</span>`:''}${path?`<span class="pr-path">${esc(path)}</span>`:''}</div>
+        ${op?`<pre class="pr-text">${esc(x.text)}</pre>${x.pics.length>1?`<div class="pr-pics">${x.pics.map((p,i)=>`<button data-act="pr-pic" data-id="${x.id}" data-sub="${i}" aria-label="Picture ${i+1}"><img src="${esc(prPic(p))}" alt="" draggable="false"></button>`).join('')}</div>`:''}`:''}</div></article>`; }).join('')}</div>`; }
+const prRedraw = () => { const el=$('#prList'); if(el) el.innerHTML=prCards(); };
+
+/* ----- the editor: whatever closes it keeps the text, only Cancel throws it away ----- */
+const prFolderOpts = (sel, skip) => { const go=(p,l)=>prKids(p).filter(f=>!skip?.has(f.id)).map(f=>`<option value="${f.id}" ${sel===f.id?'selected':''}>${'\u00a0\u00a0'.repeat(l)}${esc(f.name)}</option>${go(f.id,l+1)}`).join(''); return go('',0); };
+function prEdit(x, isNew){ prKeep(); const o={ title:'', about:'', text:'', tool:'', folder:'', pics:[], ...x }; PRD={ id:x.id||uid(), isNew, d:{ title:o.title, about:o.about, text:o.text, tool:o.tool, folder:o.folder, pics:[...o.pics] } }; PRD.was=JSON.stringify(PRD.d);
+  $('#dlg').dataset.mode='prompt'; const d=PRD.d;
+  $('#dlgBody').innerHTML=`<h2>${isNew?'New prompt':'Edit prompt'}</h2><div class="pr-form">
+      <label>Name<input class="field" data-prd="title" value="${esc(d.title)}" placeholder="Goblin merchant" autocomplete="off"></label>
+      <label>What it is for<input class="field" data-prd="about" value="${esc(d.about)}" placeholder="Concept for the shop screen" autocomplete="off"></label>
+      <div class="pr-two"><label>Folder<select class="field" data-prd="folder"><option value="">No folder</option>${prFolderOpts(d.folder)}</select></label><label>AI tool<input class="field" data-prd="tool" value="${esc(d.tool)}" list="prToolList" placeholder="GPT Image, Leonardo…" autocomplete="off"></label><datalist id="prToolList">${prTools().map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+      <label>Prompt<textarea class="field" data-prd="text" rows="9" spellcheck="false" placeholder="Paste or write the prompt">${esc(d.text)}</textarea></label>
+      <div><span class="lbl">Pictures</span><div class="pr-pics edit" id="prPics"></div></div></div>
+    <div class="dlg-foot">${isNew?'':`<button class="btn" data-act="pr-del" data-id="${PRD.id}">${IC.trash}Delete</button>`}<span class="sum"></span><button class="btn" data-act="pr-cancel">Cancel</button><button class="btn soul" data-act="pr-save">Save</button></div>`;
+  prDrawPics(); if(!$('#dlg').open) $('#dlg').showModal(); $(isNew?'[data-prd="title"]':'[data-prd="text"]').focus(); }
+function prDrawPics(){ const el=$('#prPics'); if(!el || !PRD) return; el.innerHTML=PRD.d.pics.map((p,i)=>`<span><button data-act="pr-p-first" data-id="${i}" title="${i?'Make it the cover':'This is the cover'}" aria-label="${i?'Make it the cover':'Cover'}"><img src="${esc(prPic(p))}" alt="" draggable="false">${i?'':'<small>cover</small>'}</button><button class="pr-x" data-act="pr-p-del" data-id="${i}" title="Remove the picture" aria-label="Remove the picture">×</button></span>`).join('')+`<label class="pr-add">${IC.img}<span>Add: choose, drop or paste (Ctrl+V)</span><input type="file" accept="image/*" multiple data-prfile hidden></label>`; }
+async function prStore(files){ const out=[]; for(const f of [...files].filter(f=>f.type.startsWith('image/'))){ try{ const b=await compressImage(f,1600), r=await trStoreImage(b instanceof File ? b : new File([b],'prompt',{ type:b.type||f.type })); out.push(DESK?'tr-img:'+r:r); }catch(e){ toast('Could not add the picture: '+e); } } return out; }
+async function prAddPics(files){ const D=PRD; if(!D) return; const r=await prStore(files); if(!r.length) return; if(PRD===D){ D.d.pics.push(...r); prDrawPics(); return; } const x=PRI(D.id); if(x) tracked('Add picture', ()=>{ snap('Add picture'); x.pics.push(...r); commit(); }); }   // saved before the picture was ready
+function prKeep(){ const D=PRD; PRD=null; if(!D) return; const d=D.d; if(JSON.stringify(d)===D.was || !(d.title.trim()||d.about.trim()||d.text.trim()||d.pics.length)) return;
+  tracked(D.isNew?'New prompt':'Edit prompt', ()=>{ snap(D.isNew?'New prompt':'Edit prompt'); let x=PRI(D.id); if(!x){ x={ id:D.id, fav:false, createdAt:now(), order:state.prompts.items.reduce((a,y)=>Math.min(a,y.order),1)-1 }; state.prompts.items.push(x); }
+    Object.assign(x, d, { title:d.title.trim(), about:d.about.trim(), tool:d.tool.trim(), updatedAt:now() }); commit(); }); toast(D.isNew?'Prompt saved':'Changes saved', true); }
+function prFolderDlg(id, parent){ const f=PRF(id), p=f?f.parent:(parent||''); $('#dlg').dataset.mode='prfolder';
+  $('#dlgBody').innerHTML=`<h2>${f?'Folder':'New folder'}</h2><form class="pr-form" data-form="pr-folder" data-id="${f?f.id:''}"><label>Name<input class="field" name="name" value="${esc(f?.name||'')}" placeholder="Characters" autocomplete="off" maxlength="60"></label>
+      <label>Inside<select class="field" name="parent"><option value="">Top level</option>${prFolderOpts(p, f&&prUnder(f.id))}</select></label>
+      <div class="dlg-foot">${f?`<button type="button" class="btn" data-act="pr-f-del" data-id="${f.id}" title="Prompts and folders inside move one level up">${IC.trash}Delete</button><button type="button" class="btn" data-act="pr-f-new" data-id="${f.id}">${IC.plus}Folder inside</button>`:''}<span class="sum"></span><button class="btn soul">${f?'Save':'Create'}</button></div></form>`;
+  if(!$('#dlg').open) $('#dlg').showModal(); const i=$('#dlgBody input'); i.focus(); i.select(); }
+async function prCopy(x){ if(await copyText(x.text)) toast(`Copied “${prName(x).slice(0,60)}”`); else toast('Could not copy. Open the prompt and copy the text by hand'); }
+Object.assign(A_, {
+  'notes-view': (el,k)=>{ state.ui.notesView=k; commit(); },
+  'pr-folder': (el,id)=>{ PRU().folder=id; prQ=''; commit(); }, 'pr-fold': (el,id)=>{ const u=PRU(); u.closed=u.closed.includes(id)?u.closed.filter(x=>x!==id):[...u.closed,id]; commit(); },
+  'pr-f-new': (el,id)=>prFolderDlg('', id||(PRF(PRU().folder)?.id)), 'pr-f-edit': (el,id)=>prFolderDlg(id),
+  'pr-f-del': (el,id)=>{ if(!arm(el,'Delete folder?')) return; const f=PRF(id), S=state.prompts; snap('Delete folder'); S.items.forEach(x=>{ if(x.folder===id) x.folder=f.parent; }); S.folders.forEach(x=>{ if(x.parent===id) x.parent=f.parent; }); S.folders=S.folders.filter(x=>x!==f); if(PRU().folder===id) PRU().folder=f.parent; $('#dlg').close(); commit(); toast(`“${f.name}” deleted, what was inside is one level up`, true); },
+  'pr-new': ()=>{ const u=PRU(); prEdit({ folder:PRF(u.folder)?u.folder:'', tool:u.tool }, true); }, 'pr-edit': (el,id)=>{ const x=PRI(id); if(x) prEdit(x,false); },
+  'pr-save': ()=>{ prKeep(); $('#dlg').close(); }, 'pr-cancel': ()=>{ PRD=null; $('#dlg').close(); },
+  'pr-del': (el,id)=>{ if(!arm(el,'Delete prompt?')) return; const x=PRI(id); PRD=null; snap('Delete prompt'); state.prompts.items=state.prompts.items.filter(y=>y!==x); $('#dlg').close(); commit(); toast(`“${prName(x).slice(0,60)}” deleted`, true); },
+  'pr-p-del': (el,i)=>{ PRD.d.pics.splice(+i,1); prDrawPics(); }, 'pr-p-first': (el,i)=>{ const p=PRD.d.pics; p.unshift(...p.splice(+i,1)); prDrawPics(); },
+  'pr-copy': (el,id)=>{ prCopy(PRI(id)); }, 'pr-show': (el,id)=>{ prOpen.has(id)?prOpen.delete(id):prOpen.add(id); prRedraw(); },
+  'pr-star': (el,id)=>{ const x=PRI(id); snap('Favourite'); x.fav=!x.fav; commit(); },
+  'pr-dup': (el,id)=>{ const x=PRI(id), t=now(); snap('Duplicate prompt'); const c={ ...x, id:uid(), title:prName(x)+' (copy)', fav:false, pics:[...x.pics], createdAt:t, updatedAt:t }, L=[...state.prompts.items].sort((a,b)=>a.order-b.order); L.splice(L.indexOf(x)+1,0,c); state.prompts.items.push(c); L.forEach((y,i)=>y.order=i); commit(); toast('Duplicated', true); },
+  'pr-pic': (el,id,i)=>{ const p=PRI(id)?.pics[+i]; if(!p) return; $('#dlg').dataset.mode='pic'; $('#dlgBody').innerHTML=`<img class="lightbox" src="${esc(prPic(p))}" alt="">`; $('#dlg').classList.add('wide'); if(!$('#dlg').open) $('#dlg').showModal(); }
+});
+FORMS['pr-folder']=f=>{ const name=f.elements.name.value.trim(), S=state.prompts; if(!name){ f.elements.name.focus(); return; } const parent=f.elements.parent.value; let x=PRF(f.dataset.id); snap(x?'Edit folder':'New folder');
+  if(x){ x.name=name; x.parent=parent; } else { x={ id:uid(), name, parent }; S.folders.push(x); PRU().folder=x.id; } if(parent) PRU().closed=PRU().closed.filter(k=>k!==parent); $('#dlg').close(); commit(); };
+$('#dlg').addEventListener('close', ()=>{ if(PRD && !$('#dlg').open) prKeep(); });   // the event can come late, when the next prompt is already open
+document.addEventListener('input', e=>{ const t=e.target; if(t.dataset?.prq!==undefined){ prQ=t.value; prRedraw(); } else if(t.dataset?.prd && PRD) PRD.d[t.dataset.prd]=t.value; });
+document.addEventListener('change', e=>{ const t=e.target; if(t.dataset?.prset){ PRU()[t.dataset.prset]=t.value; save(); prRedraw(); } else if(t.dataset?.prfile!==undefined){ prAddPics([...t.files]); t.value=''; } });
+document.addEventListener('paste', e=>{ if(!PRD || !$('#dlg').open) return; const F=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!F.length || (e.clipboardData.getData('text/plain')||'').trim()) return; e.preventDefault(); e.stopPropagation(); prAddPics(F); }, true);
+// drag: a card or a folder onto a folder, a card onto a card (my order), picture files onto a card or into the editor
+const prHi = el => { document.querySelectorAll('.pr-hi').forEach(x=>x!==el && x.classList.remove('pr-hi')); el?.classList.add('pr-hi'); };
+const prFiles = e => !prDrag && !dragging && e.dataTransfer?.types?.includes('Files');
+function prTarget(e){ const c=e.target.closest?.bind(e.target); if(!c) return null; if(prFiles(e)) return PRD ? c('#dlg') : c('.pr-card'); if(!prDrag) return null; const f=c('[data-prdrop]');
+  if(f){ const id=f.dataset.prdrop; if(prDrag.k==='f') return id==='' || (PRF(id) && !prUnder(prDrag.id).has(id)) ? f : null; return id==='' ? null : f; }
+  const card=c('.pr-card'); return prDrag.k==='i' && card && card.dataset.prid!==prDrag.id && PRU().sort==='my' ? card : null; }
+document.addEventListener('dragstart', e=>{ const el=e.target.closest?.('[data-prdrag]'); if(!el) return; const [k,id]=el.dataset.prdrag.split(':'); prDrag={ k, id }; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',''); el.classList.add('dragging'); });
+document.addEventListener('dragend', ()=>{ prDrag=null; prHi(null); });
+document.addEventListener('dragover', e=>{ if(!prDrag && !prFiles(e)) return; const t=prTarget(e); prHi(t); if(t){ e.preventDefault(); e.dataTransfer.dropEffect=prDrag?'move':'copy'; } });
+document.addEventListener('drop', e=>{ const t=prTarget(e); prHi(null); if(!t) return; e.preventDefault(); e.stopImmediatePropagation();
+  if(prFiles(e)){ const F=[...e.dataTransfer.files]; if(PRD){ prAddPics(F); return; } const id=t.dataset.prid; prStore(F).then(r=>{ const x=PRI(id); if(!r.length || !x) return; tracked('Add picture', ()=>{ snap('Add picture'); x.pics.push(...r); x.updatedAt=now(); commit(); }); toast('Picture added', true); }); return; }
+  const { k, id }=prDrag; prDrag=null; tracked('Move', ()=>{ const to=t.dataset.prdrop;
+    if(k==='f'){ snap('Move folder'); PRF(id).parent=to; if(to) PRU().closed=PRU().closed.filter(x=>x!==to); }
+    else if(to!==undefined){ snap('Move prompt'); const x=PRI(id); if(to==='__fav') x.fav=true; else x.folder=to==='__none'?'':to; toast(to==='__fav'?'Added to favourites':to==='__none'?'Taken out of the folder':`Moved to “${PRF(to).name}”`, true); }
+    else { snap('Reorder prompts'); const r=t.getBoundingClientRect(), L=[...state.prompts.items].sort((a,b)=>a.order-b.order), x=PRI(id); L.splice(L.indexOf(x),1); L.splice(L.indexOf(PRI(t.dataset.prid))+(e.clientY<r.top+r.height/2?0:1),0,x); L.forEach((y,i)=>y.order=i); }
+    commit(); }); }, true);
 
 /* ================= tick ================= */
 let lastClock='', lastS='', ticks=0;
