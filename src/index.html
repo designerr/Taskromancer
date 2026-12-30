@@ -1603,6 +1603,7 @@ body.canvas-full .tr{padding:8px 10px 40px}
 .pr-cover{position:relative;flex:none;width:92px;height:92px;overflow:hidden;background:var(--night)}.pr-cover img{width:100%;height:100%;object-fit:cover;display:block}.pr-cover small{position:absolute;right:4px;bottom:4px;padding:0 5px;background:#0b0c10d9;color:var(--text)}.pr-cover.none{display:grid;place-items:center;color:var(--dim)}.pr-cover.none svg{width:22px;height:22px}.pr-cover.none:hover{color:var(--soul)}
 .pr-body{flex:1;min-width:0}.pr-top{display:flex;align-items:flex-start;gap:2px}.pr-top b{flex:1;min-width:0;font-weight:500;font-size:15px;padding-top:2px;overflow-wrap:anywhere}.pr-top .pr-fav{color:var(--near)}.pr-body p{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere}
 .pr-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.pr-foot .btn svg{width:14px;height:14px}.pr-tool{padding:1px 7px;font-size:12px;border:1px solid var(--edge-hi);color:var(--text)}
+.pr-vars{display:grid;gap:8px}.pr-var{display:grid;grid-template-columns:minmax(70px,120px) minmax(0,1fr) 150px 30px;gap:8px;align-items:center}.pr-var label{display:block;color:var(--text);overflow-wrap:anywhere}.pr-text mark{background:none;color:var(--near)}.pr-text mark.on{color:var(--soul)}.pr-form .tip{margin:-6px 0 0}.pr-form .pr-text{margin:0;max-height:34vh}
 .pr-path{font-size:12px;color:var(--muted)}
 .pr-text{margin:10px 0 0;padding:10px 12px;background:var(--night);border:1px solid var(--edge);font:13px/1.5 var(--f-num);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-height:50vh;overflow:auto}
 .pr-pics{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pr-pics img{width:86px;height:86px;object-fit:cover;display:block}.pr-pics.edit span{position:relative}.pr-pics.edit small{position:absolute;left:4px;bottom:4px;padding:0 5px;background:#0b0c10d9}.pr-x{position:absolute;top:3px;right:3px;width:22px;height:22px;background:#0b0c10d9;line-height:1}.pr-x:hover{color:var(--over)}
@@ -2844,7 +2845,7 @@ function questBlock(q, child){
         ${(()=>{ const bs=state.boards.filter(b=>b.link==='q:'+q.id); return bs.length?`<button class="ib lk" data-act="board-open" data-id="${bs[0].id}" title="Open board ${esc(bs[0].name)}" aria-label="Open board">🖼</button>`:''; })()}
         ${!child && kids(q).some(c=>!c.done && (c.links||[]).length)?`<button class="ib" data-act="q-continue" data-id="${q.id}" title="Continue: open the next unfinished objective" aria-label="Continue">${PX.play}</button>`:''}
         <button class="ib" data-act="q-copy" data-id="${q.id}" title="Copy today’s time (Shift: total)">${IC.copy}</button>
-        <button class="ib" data-act="q-edit" data-id="${q.id}" aria-label="Edit quest" aria-expanded="${editing}">${IC.dots}</button>
+        <button class="ib" data-act="q-edit" data-id="${q.id}" title="Edit quest. Esc saves and closes" aria-label="Edit quest" aria-expanded="${editing}">${IC.dots}</button>
       </span>
     </div>
     ${editing ? `<div class="edit">
@@ -4209,7 +4210,7 @@ document.addEventListener('keydown', e=>{
   if(boardKeys(e)) return;
   if(atlasKeys(e)) return;
   if((e.ctrlKey||e.metaKey) && e.shiftKey && keyOf(e)==='f' && ['boards','atlas','treasury'].includes(state.ui.tab) && !BOARDWIN){ e.preventDefault(); setFullView(!state.ui.fullView); return; }
-  if(e.key==='Escape' && state.ui.fullView && !BOARDWIN && !$('#dlg').open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)){ e.preventDefault(); setFullView(false); return; }
+  if(e.key==='Escape' && state.ui.fullView && !BOARDWIN && !(state.ui.tab==='treasury' && TRU().sel) && !$('#dlg').open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)){ e.preventDefault(); setFullView(false); return; }
   const ae=document.activeElement, typing=/^(INPUT|TEXTAREA|SELECT)$/.test(ae?.tagName) || !!ae?.isContentEditable;
   if(ae?.classList?.contains('rich')){
     if(e.key==='Enter' && (e.ctrlKey||e.metaKey) && ae.dataset.rich==='composer'){ e.preventDefault(); A_['note-add'](); return; }
@@ -4224,19 +4225,19 @@ document.addEventListener('keydown', e=>{
   if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && e.code==='KeyZ' && !typing){ e.preventDefault(); undo(); return; }
   if(e.key==='Enter' && ae?.dataset?.linkpaste!==undefined){ e.preventDefault(); ae.blur(); return; }
   if(e.key==='Enter' && (ae?.dataset?.lname!==undefined || ae?.dataset?.stepedit!==undefined || ae?.dataset?.rootpath!==undefined || ae?.dataset?.rootname!==undefined)){ e.preventDefault(); ae.blur(); return; }
-  if(e.key==='Escape' && ae?.dataset?.stepedit!==undefined){ e.preventDefault(); state.ui.stepEdit=null; ae.value=''; commit(); return; }
+  if(e.key==='Escape' && ae?.dataset?.stepedit!==undefined){ e.preventDefault(); ae.blur(); if(state.ui.stepEdit){ state.ui.stepEdit=null; commit(); } return; }
   if(e.key==='Enter' && ae?.dataset?.logms!==undefined){ e.preventDefault(); ae.blur(); return; }
   if(e.key==='Enter' && ae?.id==='drawSet'){ e.preventDefault(); A_['draw-set'](); return; }
   if(e.key==='Enter' && ae?.dataset?.habnum!==undefined){ e.preventDefault(); ae.blur(); return; }
-  if(e.key==='Escape' && ae?.dataset?.habnum!==undefined){ e.preventDefault(); state.ui.habEdit=null; commit(); return; }
+  if(e.key==='Escape' && ae?.dataset?.habnum!==undefined){ e.preventDefault(); ae.blur(); if(state.ui.habEdit){ state.ui.habEdit=null; commit(); } return; }
   if(e.key==='Enter' && ae?.id==='chipPath'){ e.preventDefault(); A_['chip-insert'](); return; }
   if(e.key==='Enter' && (ae?.id==='rootPath'||ae?.id==='rootName')){ e.preventDefault(); A_['root-add'](); return; }
   if(e.key==='Enter' && ae?.id==='mqNew'){ e.preventDefault(); makeQuests(); return; }
   if(e.key==='Enter' && ae?.id==='formulaName'){ e.preventDefault(); A_['formula-save'](); return; }
-  if(e.key==='Escape' && state.ui.noteMenu){ closeMenu(); return; }
+  if(e.key==='Escape' && state.ui.noteMenu){ e.preventDefault(); closeMenu(); return; }
   if(e.key==='Enter' && ae?.id==='newCat'){ e.preventDefault(); A_['cat-add'](); return; }
   if(e.key==='Enter' && ae?.id==='presetName'){ e.preventDefault(); A_['sess-preset-save'](); return; }
-  if(e.key==='Escape'){ if(typing){ ae.blur(); return; } if(A){ A=null; renderHarvest(); return; } }
+  if(e.key==='Escape'){ if(typing){ ae.blur(); return; } if(A){ e.preventDefault(); A=null; renderHarvest(); return; } }
   if(typing || e.ctrlKey || e.metaKey || e.altKey || $('#dlg').open) return;
   const k=keyOf(e);
   if(e.code==='Space'){ e.preventDefault(); rtab()==='sessions' ? sessToggle() : A_.toggle(); }
@@ -6839,7 +6840,7 @@ function editNode(id){ const el=$('#bdWorld')?.querySelector(`.bi[data-id="${id}
   el.contentEditable='plaintext-only'; if(el.contentEditable!=='plaintext-only') el.contentEditable='true'; el.focus(); const r=document.createRange(); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
   const done=(keep, then)=>{ el.removeEventListener('blur',onBlur); el.removeEventListener('keydown',onKey); el.contentEditable='false'; const t=keep?el.textContent.replace(/\s+\n/g,'\n').trim():before;
     if(t!==before) tracked('edit idea', ()=>{ it.text=t; }); else el.textContent=before; commit(); then?.(); };
-  const onBlur=()=>done(true); const onKey=e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); done(true); } else if(e.key==='Escape'){ e.preventDefault(); done(false); } else if(e.key==='Tab'){ e.preventDefault(); done(true, ()=>addChild(id)); } e.stopPropagation(); };
+  const onBlur=()=>done(true); const onKey=e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); done(true); } else if(e.key==='Escape'){ e.preventDefault(); done(true); } else if(e.key==='Tab'){ e.preventDefault(); done(true, ()=>addChild(id)); } e.stopPropagation(); };
   el.addEventListener('blur',onBlur); el.addEventListener('keydown',onKey); }
 function editNote(id){ const it=bitem(id), el=$('#bdWorld')?.querySelector(`.bi[data-id="${id}"] .bnote-r`); if(!it||!el||!state.notes.find(n=>n.id===it.noteId)) return;
   el.contentEditable='true'; el.closest('.bi').classList.add('editing'); el.focus(); caretToEnd(el);
@@ -7273,7 +7274,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.28.0';
+const APP_VER='2.29.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -8603,6 +8604,25 @@ window.addEventListener('keydown', e=>{ const S=REFS; if(!S || $('#dlg').open ||
   const act={ ' ':'rp-pause', arrowleft:'rp-prev', arrowright:'rp-next', escape:'rp-end', m:'rp-mirror', b:'rp-bw' }[e.code==='Space'?' ':k]; if(e.key==='Tab'||e.key==='Enter'||e.key==='F11') return;
   e.stopPropagation(); if(act){ e.preventDefault(); if(!S.done || act==='rp-end') A_[act](); } }, true);
 
+/* ================= Esc saves and closes what is being edited ================= */
+// Runs after every other Esc handler (menus, pickers, dialogs and link popups call preventDefault and win). By then the general handler
+// has left the field, so its change is already saved; here only the innermost open editor of the current tab closes.
+function escEditor(){ const ui=state.ui, off=k=>()=>{ ui[k]=null; commit(); };
+  if(ui.tab==='board'||ui.tab==='campaigns'){ if(ui.linkRen) return off('linkRen'); if(ui.stepEdit && ui.tab==='campaigns') return off('stepEdit'); }
+  if(ui.tab==='board') return ui.edit ? off('edit') : ui.pNotes ? off('pNotes') : null;
+  if(ui.tab==='campaigns') return ui.stepLinks ? off('stepLinks') : ui.openGoal ? off('openGoal') : null;
+  if(ui.tab==='notes') return ui.notesView==='prompts' ? null : ui.catPick ? off('catPick') : ui.manageCats ? off('manageCats') : null;
+  if(ui.tab==='habits') return ui.habitOpen ? off('habitOpen') : null;
+  if(ui.tab==='rnd') return ui.deckEdit ? off('deckEdit') : ui.dailyCfg ? off('dailyCfg') : null;
+  if(ui.tab==='treasury') return TRU().sel ? A_['tr-sel-close'] : null;
+  if(ui.tab==='almanac') return ALU().sel ? A_['al-close'] : null;
+  if(ui.tab==='atlas') return !ui.routeDraft && (ui.mapHex||ui.mapRoute) ? ()=>{ ui.mapHex=null; ui.mapRoute=null; save(); drawAtlas(); drawMapPanel(); } : null;
+  return null; }
+document.addEventListener('keydown', e=>{ if(e.key!=='Escape' || e.defaultPrevented || e.isComposing || $('#dlg').open || $('#pal') || BOARDWIN || REFS) return;
+  const pm=document.querySelector('.plk-menu'); if(pm){ e.preventDefault(); pm.remove(); return; }
+  const t=e.target; if(t.form?.dataset.form && t.matches('input:not([type=date]),textarea') && t.value.trim()) return;   // typed but not added yet (an objective, a time): the first Esc only leaves the field
+  const f=escEditor(); if(f){ e.preventDefault(); f(); } });
+
 /* ================= prompts: texts for AI tools, inside the Notes tab ================= */
 // state.prompts = { folders:[{ id, name, parent }], items:[{ id, title, about, text, tool, folder, fav, pics:["tr-img:NAME" | data URL], order, createdAt, updatedAt }] }
 // state.ui.notesView = 'notes' | 'prompts'; state.ui.pr = { folder:'' all | '__fav' | '__none' | id, closed:[folded folders], tool, sort }
@@ -8642,14 +8662,14 @@ function viewPrompts(){
       <div id="prList">${prCards()}</div></section></div>`; }
 function prCards(){ const L=prList(), u=PRU(), here=u.folder && !prQ && PRF(u.folder);
   if(!L.length) return `<div class="empty"><b>${state.prompts.items.length?'Nothing here':'No prompts yet'}</b>${state.prompts.items.length?(prQ||u.tool?'Try another word or tool.':'Add a prompt here, or drag one onto this folder.'):'Keep the prompts that work: what each is for, the text itself and a picture of the result.'}</div>`;
-  return `<div class="pr-cards">${L.map(x=>{ const op=prOpen.has(x.id), path=x.folder && x.folder!==here?.id ? prPath(x.folder) : '';
+  return `<div class="pr-cards">${L.map(x=>{ const op=prOpen.has(x.id), path=x.folder && x.folder!==here?.id ? prPath(x.folder) : '', vr=prVars(x.text), vo=PRU().vals?.[x.id]||{ v:{}, s:{} };
     return `<article class="pr-card" data-prid="${x.id}" data-prdrag="i:${x.id}" draggable="${!op}">
       ${x.pics.length?`<button class="pr-cover" data-act="pr-pic" data-id="${x.id}" data-sub="0" aria-label="Open the picture"><img src="${esc(prPic(x.pics[0]))}" alt="" draggable="false" loading="lazy">${x.pics.length>1?`<small>${x.pics.length}</small>`:''}</button>`:`<button class="pr-cover none" data-act="pr-edit" data-id="${x.id}" title="Add a picture, or drop one here" aria-label="Add a picture">${IC.img}</button>`}
       <div class="pr-body"><div class="pr-top"><b>${esc(prName(x))}</b>
           <button class="ib ${x.fav?'pr-fav':''}" data-act="pr-star" data-id="${x.id}" aria-pressed="${x.fav}" title="${x.fav?'Remove from favourites':'Add to favourites'}" aria-label="Favourite">${x.fav?'★':'☆'}</button><button class="ib" data-act="pr-dup" data-id="${x.id}" title="Duplicate, to try a variant" aria-label="Duplicate">${IC.dup}</button><button class="ib" data-act="pr-edit" data-id="${x.id}" title="Edit" aria-label="Edit">${IC.pen}</button></div>
         ${x.about&&x.title?`<p>${esc(x.about)}</p>`:''}
-        <div class="pr-foot"><button class="btn sm soul" data-act="pr-copy" data-id="${x.id}" ${x.text?'':'disabled'}>${IC.copy}Copy</button><button class="btn sm" data-act="pr-show" data-id="${x.id}" aria-expanded="${op}" ${x.text?'':'disabled'}>${op?'Hide prompt':'Show prompt'}</button>${x.tool?`<span class="pr-tool">${esc(x.tool)}</span>`:''}${path?`<span class="pr-path">${esc(path)}</span>`:''}</div>
-        ${op?`<pre class="pr-text">${esc(x.text)}</pre>${x.pics.length>1?`<div class="pr-pics">${x.pics.map((p,i)=>`<button data-act="pr-pic" data-id="${x.id}" data-sub="${i}" aria-label="Picture ${i+1}"><img src="${esc(prPic(p))}" alt="" draggable="false"></button>`).join('')}</div>`:''}`:''}</div></article>`; }).join('')}</div>`; }
+        <div class="pr-foot"><button class="btn sm soul" data-act="pr-copy" data-id="${x.id}" ${x.text?'':'disabled'}>${IC.copy}${vr.length?'Fill in and copy':'Copy'}</button>${vr.some(v=>prSrc(vo,v.n))?`<button class="btn sm" data-act="pr-dice" data-id="${x.id}" title="Roll new values from the Randomizer and copy at once">${PX.dice}Roll and copy</button>`:''}<button class="btn sm" data-act="pr-show" data-id="${x.id}" aria-expanded="${op}" ${x.text?'':'disabled'}>${op?'Hide prompt':'Show prompt'}</button>${x.tool?`<span class="pr-tool">${esc(x.tool)}</span>`:''}${path?`<span class="pr-path">${esc(path)}</span>`:''}</div>
+        ${op?`<pre class="pr-text">${prMarked(x.text)}</pre>${x.pics.length>1?`<div class="pr-pics">${x.pics.map((p,i)=>`<button data-act="pr-pic" data-id="${x.id}" data-sub="${i}" aria-label="Picture ${i+1}"><img src="${esc(prPic(p))}" alt="" draggable="false"></button>`).join('')}</div>`:''}`:''}</div></article>`; }).join('')}</div>`; }
 const prRedraw = () => { const el=$('#prList'); if(el) el.innerHTML=prCards(); };
 
 /* ----- the editor: whatever closes it keeps the text, only Cancel throws it away ----- */
@@ -8660,7 +8680,7 @@ function prEdit(x, isNew){ prKeep(); const o={ title:'', about:'', text:'', tool
       <label>Name<input class="field" data-prd="title" value="${esc(d.title)}" placeholder="Goblin merchant" autocomplete="off"></label>
       <label>What it is for<input class="field" data-prd="about" value="${esc(d.about)}" placeholder="Concept for the shop screen" autocomplete="off"></label>
       <div class="pr-two"><label>Folder<select class="field" data-prd="folder"><option value="">No folder</option>${prFolderOpts(d.folder)}</select></label><label>AI tool<input class="field" data-prd="tool" value="${esc(d.tool)}" list="prToolList" placeholder="GPT Image, Leonardo…" autocomplete="off"></label><datalist id="prToolList">${prTools().map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
-      <label>Prompt<textarea class="field" data-prd="text" rows="9" spellcheck="false" placeholder="Paste or write the prompt">${esc(d.text)}</textarea></label>
+      <label>Prompt<textarea class="field" data-prd="text" rows="9" spellcheck="false" placeholder="Paste or write the prompt">${esc(d.text)}</textarea></label><p class="tip" id="prVarNote">${prVarNote(d.text)}</p>
       <div><span class="lbl">Pictures</span><div class="pr-pics edit" id="prPics"></div></div></div>
     <div class="dlg-foot">${isNew?'':`<button class="btn" data-act="pr-del" data-id="${PRD.id}">${IC.trash}Delete</button>`}<span class="sum"></span><button class="btn" data-act="pr-cancel">Cancel</button><button class="btn soul" data-act="pr-save">Save</button></div>`;
   prDrawPics(); if(!$('#dlg').open) $('#dlg').showModal(); $(isNew?'[data-prd="title"]':'[data-prd="text"]').focus(); }
@@ -8675,7 +8695,52 @@ function prFolderDlg(id, parent){ const f=PRF(id), p=f?f.parent:(parent||''); $(
       <label>Inside<select class="field" name="parent"><option value="">Top level</option>${prFolderOpts(p, f&&prUnder(f.id))}</select></label>
       <div class="dlg-foot">${f?`<button type="button" class="btn" data-act="pr-f-del" data-id="${f.id}" title="Prompts and folders inside move one level up">${IC.trash}Delete</button><button type="button" class="btn" data-act="pr-f-new" data-id="${f.id}">${IC.plus}Folder inside</button>`:''}<span class="sum"></span><button class="btn soul">${f?'Save':'Create'}</button></div></form>`;
   if(!$('#dlg').open) $('#dlg').showModal(); const i=$('#dlgBody input'); i.focus(); i.select(); }
-async function prCopy(x){ if(await copyText(x.text)) toast(`Copied “${prName(x).slice(0,60)}”`); else toast('Could not copy. Open the prompt and copy the text by hand'); }
+/* ----- variables: {animal} in a prompt is filled in before copying, by hand or from the Randomizer ----- */
+// Only a plain name counts ({animal}, {main colour}), so JSON and {red|blue} in a prompt stay as they are.
+// Last values and sources live in state.ui.pr.vals[promptId] = { v:{name:value}, s:{name:'' | 'd:deckId' | 'f:formulaId'} }: remembered, but not undo steps.
+const PRV_RE=/\{\s*([\p{L}][\p{L}\p{N} _'’-]{0,39}?)\s*\}/gu;
+var PRX=null, prSeen={};
+function prVars(text){ const m=new Map(); for(const x of String(text).matchAll(PRV_RE)){ const k=tokKey(x[1]); if(!m.has(k)) m.set(k,x[1]); } return [...m].map(([k,n])=>({ k, n })); }
+const prFilled = (text, v) => String(text).replace(PRV_RE, (m,n)=>{ const s=(v[tokKey(n)]||'').trim(); return s||m; });
+function prVals(id){ const V=PRU().vals ||= {}; return V[id] ||= { v:{}, s:{} }; }
+const prStem = n => tokKey(n).replace(/[_-]+/g,' ').replace(/(ies|es|s)$/,'').replace(/y$/,'');
+const prByName = (L,n) => L.find(x=>tokKey(x.name)===tokKey(n)) || L.find(x=>prStem(x.name)===prStem(n));
+// where a variable takes its random value: what was chosen, else a deck, a label in the current formula or a formula with the same name
+function prSrc(o, n){ const k=tokKey(n), s=o.s[k]; if(s==='') return ''; if(s && prSrcObj(s)) return s;
+  const d=prByName(R().decks,n); if(d) return 'd:'+d.id; const sl=prByName(curSlots().map(slotView).filter(v=>v?.deckId),n); if(sl) return 'd:'+sl.deckId; const f=prByName(R().formulas,n); return f ? 'f:'+f.id : ''; }
+const prSrcObj = s => s.startsWith('d:') ? R().decks.find(d=>d.id===s.slice(2)) : s.startsWith('f:') ? R().formulas.find(f=>f.id===s.slice(2)) : null;
+// rolls apart from the Randomizer tab: its results, history and fresh-draw memory stay untouched
+function prRoll(src, not){ const r=R(), o=prSrcObj(src); if(!o) return null; const keep=r.seen; r.seen=prSeen;
+  try{ if(src[0]==='d') return (pickToken(o, not?[{ t:not }]:[], curCtx()) || pickToken(o, [], curCtx()))?.t ?? null;
+    const slots=[...o.slots, ...modsOf(o).flatMap(m=>m.slots)], vs=slots.map(slotView).filter(v=>v && v.kind!=='img' && v.amount>0), res={};
+    orderByNeeds(vs).forEach(v=>{ applyLocks(slots.find(s=>s.id===v.id), res); const L=res[v.id] ||= []; while(L.length<v.amount){ const c=pickToken(v, L, ctxFrom(res,vs)); if(!c) break; L.push(tokOf(c)); } });
+    return ((o.template||'').trim() ? briefAll(o,res) : vs.flatMap(v=>res[v.id].map(t=>t.t)).join(', ')).replace(/\s*\n\s*/g,', ') || null;
+  } finally{ r.seen=keep; } }
+// what the Randomizer shows now, for the variables named like its slots
+function prCurrent(vars){ const vs=curSlots().map(slotView).filter(v=>v && v.kind!=='img').map(v=>({ name:v.name, t:(R().results[v.id]||[]).map(t=>t.t) })).filter(v=>v.t.length), out={}; vars.forEach(({ k,n })=>{ const v=prByName(vs,n); if(v) out[k]=joinNice(v.t); }); return out; }
+function prFillDlg(x){ const vars=prVars(x.text), o=prVals(x.id); Object.keys(PRU().vals).forEach(k=>{ if(!PRI(k)) delete PRU().vals[k]; }); PRX={ x, vars, o }; const cur=Object.keys(prCurrent(vars)).length, any=R().decks.length||R().formulas.length;
+  $('#dlg').dataset.mode='prfill'; const opts=s=>`<option value="">By hand</option>${R().decks.length?`<optgroup label="Decks">${[...R().decks].sort((a,b)=>a.name.localeCompare(b.name)).map(d=>`<option value="d:${d.id}" ${s==='d:'+d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</optgroup>`:''}${R().formulas.length?`<optgroup label="Formulas">${R().formulas.map(f=>`<option value="f:${f.id}" ${s==='f:'+f.id?'selected':''}>${esc(f.emoji||'')} ${esc(f.name)}</option>`).join('')}</optgroup>`:''}`;
+  $('#dlgBody').innerHTML=`<h2>${esc(prName(x))}</h2><form class="pr-form" data-form="pr-fill"><div class="pr-vars">${vars.map(({ k,n })=>{ const s=prSrc(o,n); return `<div class="pr-var"><label for="prv-${esc(k)}">${esc(n)}</label><input class="field" id="prv-${esc(k)}" data-prv="${esc(k)}" value="${esc(o.v[k]||'')}" autocomplete="off">${any?`<select class="field" data-prvs="${esc(k)}" aria-label="Random values for ${esc(n)}" title="Where 🎲 takes values from">${opts(s)}</select><button type="button" class="ib" data-act="prv-roll" data-id="${esc(k)}" title="Roll this one" aria-label="Roll ${esc(n)}" ${s?'':'disabled'}>${PX.dice}</button>`:''}</div>`; }).join('')}</div>
+      <pre class="pr-text" id="prPrev"></pre>
+      <div class="dlg-foot">${any?`<button type="button" class="btn" data-act="prv-all">${PX.dice}Roll all</button>`:''}${cur?`<button type="button" class="btn" data-act="prv-cur" title="Take what the Randomizer tab shows now">Use current roll</button>`:''}<span class="sum"></span><button class="btn soul">${IC.copy}Copy</button></div></form>`;
+  prPrev(); if(!$('#dlg').open) $('#dlg').showModal(); const i=$('#dlgBody [data-prv]'); i.focus(); i.select(); }
+// the text with the values in place; what is still empty stays as {name} and stands out
+function prMarked(text, v){ let out='', at=0; for(const m of String(text).matchAll(PRV_RE)){ const s=((v||{})[tokKey(m[1])]||'').trim(); out+=esc(text.slice(at,m.index))+(s?`<mark class="on">${esc(s)}</mark>`:`<mark>${esc(m[0])}</mark>`); at=m.index+m[0].length; } return out+esc(text.slice(at)); }
+function prPrev(){ const el=$('#prPrev'); if(el && PRX) el.innerHTML=prMarked(PRX.x.text, PRX.o.v); }
+function prPut(k, val){ if(val==null) return false; PRX.o.v[k]=val; const i=document.querySelector(`[data-prv="${CSS.escape(k)}"]`); if(i) i.value=val; return true; }
+Object.assign(A_, {
+  'prv-roll': (el,k)=>{ const n=PRX.vars.find(v=>v.k===k).n; if(prPut(k, prRoll(prSrc(PRX.o,n), PRX.o.v[k]))) sfx(R().sound); else toast('Nothing to roll there'); prPrev(); save(); },
+  'prv-all': ()=>{ let c=0; PRX.vars.forEach(({ k,n })=>{ const s=prSrc(PRX.o,n); if(s && prPut(k, prRoll(s, PRX.o.v[k]))) c++; }); if(c) sfx(R().sound); else toast('Pick a deck or a formula next to a variable first'); prPrev(); save(); },
+  'prv-cur': ()=>{ Object.entries(prCurrent(PRX.vars)).forEach(([k,v])=>prPut(k,v)); prPrev(); save(); },
+  'pr-dice': async (el,id)=>{ const x=PRI(id), vars=prVars(x.text), o=prVals(id); let c=0; vars.forEach(({ k,n })=>{ const s=prSrc(o,n), v=s && prRoll(s,o.v[k]); if(v){ o.v[k]=v; c++; } }); save();
+    if(!c || vars.some(({ k })=>!(o.v[k]||'').trim())){ prFillDlg(x); return; } const t=prFilled(x.text,o.v); if(await copyText(t)){ sfx(R().sound); toast('Copied with '+vars.map(({ k })=>o.v[k]).join(', ').slice(0,90)); } else prFillDlg(x); },
+});
+FORMS['pr-fill']=async ()=>{ const X=PRX; if(!X) return; if(await copyText(prFilled(X.x.text,X.o.v))){ $('#dlg').close(); toast(`Copied “${prName(X.x).slice(0,60)}”`); } else toast('Could not copy. Select the text and copy it by hand'); save(); };
+document.addEventListener('input', e=>{ const k=e.target.dataset?.prv; if(k!==undefined && PRX){ PRX.o.v[k]=e.target.value; prPrev(); save(); } });
+document.addEventListener('change', e=>{ const k=e.target.dataset?.prvs; if(k===undefined || !PRX) return; PRX.o.s[k]=e.target.value; e.target.parentElement.querySelector('[data-act="prv-roll"]').disabled=!e.target.value; if(e.target.value && prPut(k, prRoll(e.target.value))) sfx(R().sound); prPrev(); save(); });
+const prVarNote = t => { const v=prVars(t); return v.length ? `Variables: ${v.map(x=>`<b>${esc(x.n)}</b>`).join(', ')}. You fill them in, or roll them, when copying.` : 'Write a word in braces, like <b>{animal}</b>, where the text should change each time.'; };
+
+async function prCopy(x){ if(prVars(x.text).length){ prFillDlg(x); return; } if(await copyText(x.text)) toast(`Copied “${prName(x).slice(0,60)}”`); else toast('Could not copy. Open the prompt and copy the text by hand'); }
 Object.assign(A_, {
   'notes-view': (el,k)=>{ state.ui.notesView=k; commit(); },
   'pr-folder': (el,id)=>{ PRU().folder=id; prQ=''; commit(); }, 'pr-fold': (el,id)=>{ const u=PRU(); u.closed=u.closed.includes(id)?u.closed.filter(x=>x!==id):[...u.closed,id]; commit(); },
@@ -8687,13 +8752,13 @@ Object.assign(A_, {
   'pr-p-del': (el,i)=>{ PRD.d.pics.splice(+i,1); prDrawPics(); }, 'pr-p-first': (el,i)=>{ const p=PRD.d.pics; p.unshift(...p.splice(+i,1)); prDrawPics(); },
   'pr-copy': (el,id)=>{ prCopy(PRI(id)); }, 'pr-show': (el,id)=>{ prOpen.has(id)?prOpen.delete(id):prOpen.add(id); prRedraw(); },
   'pr-star': (el,id)=>{ const x=PRI(id); snap('Favourite'); x.fav=!x.fav; commit(); },
-  'pr-dup': (el,id)=>{ const x=PRI(id), t=now(); snap('Duplicate prompt'); const c={ ...x, id:uid(), title:prName(x)+' (copy)', fav:false, pics:[...x.pics], createdAt:t, updatedAt:t }, L=[...state.prompts.items].sort((a,b)=>a.order-b.order); L.splice(L.indexOf(x)+1,0,c); state.prompts.items.push(c); L.forEach((y,i)=>y.order=i); commit(); toast('Duplicated', true); },
+  'pr-dup': (el,id)=>{ const x=PRI(id), t=now(); snap('Duplicate prompt'); const c={ ...x, id:uid(), title:prName(x)+' (copy)', fav:false, pics:[...x.pics], createdAt:t, updatedAt:t }, L=[...state.prompts.items].sort((a,b)=>a.order-b.order); L.splice(L.indexOf(x)+1,0,c); state.prompts.items.push(c); { const V=PRU().vals; if(V?.[id]) V[c.id]=JSON.parse(JSON.stringify(V[id])); } L.forEach((y,i)=>y.order=i); commit(); toast('Duplicated', true); },
   'pr-pic': (el,id,i)=>{ const p=PRI(id)?.pics[+i]; if(!p) return; $('#dlg').dataset.mode='pic'; $('#dlgBody').innerHTML=`<img class="lightbox" src="${esc(prPic(p))}" alt="">`; $('#dlg').classList.add('wide'); if(!$('#dlg').open) $('#dlg').showModal(); }
 });
 FORMS['pr-folder']=f=>{ const name=f.elements.name.value.trim(), S=state.prompts; if(!name){ f.elements.name.focus(); return; } const parent=f.elements.parent.value; let x=PRF(f.dataset.id); snap(x?'Edit folder':'New folder');
   if(x){ x.name=name; x.parent=parent; } else { x={ id:uid(), name, parent }; S.folders.push(x); PRU().folder=x.id; } if(parent) PRU().closed=PRU().closed.filter(k=>k!==parent); $('#dlg').close(); commit(); };
 $('#dlg').addEventListener('close', ()=>{ if(PRD && !$('#dlg').open) prKeep(); });   // the event can come late, when the next prompt is already open
-document.addEventListener('input', e=>{ const t=e.target; if(t.dataset?.prq!==undefined){ prQ=t.value; prRedraw(); } else if(t.dataset?.prd && PRD) PRD.d[t.dataset.prd]=t.value; });
+document.addEventListener('input', e=>{ const t=e.target; if(t.dataset?.prq!==undefined){ prQ=t.value; prRedraw(); } else if(t.dataset?.prd && PRD){ PRD.d[t.dataset.prd]=t.value; if(t.dataset.prd==='text') $('#prVarNote').innerHTML=prVarNote(t.value); } });
 document.addEventListener('change', e=>{ const t=e.target; if(t.dataset?.prset){ PRU()[t.dataset.prset]=t.value; save(); prRedraw(); } else if(t.dataset?.prfile!==undefined){ prAddPics([...t.files]); t.value=''; } });
 document.addEventListener('paste', e=>{ if(!PRD || !$('#dlg').open) return; const F=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/')); if(!F.length || (e.clipboardData.getData('text/plain')||'').trim()) return; e.preventDefault(); e.stopPropagation(); prAddPics(F); }, true);
 // drag: a card or a folder onto a folder, a card onto a card (my order), picture files onto a card or into the editor

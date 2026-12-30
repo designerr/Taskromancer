@@ -1,6 +1,13 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.28.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.29.0**.
+
+## 2.29.0 (Dec 30): variables in prompts, Esc closes editors
+- `{animal}` in a prompt is a variable (`PRV_RE`, `prVars`): letters, digits, spaces, `_ ' -` only, so JSON and `{red|blue}` stay untouched. Names ignore case. An empty value is copied as `{animal}`.
+- Copy on such a prompt opens the fill-in dialog (`prFillDlg`); **Roll and copy** on the card does it in one click. Values and sources: `state.ui.pr.vals[id] = { v, s }`, not undo steps; `s` is `''` by hand, `d:deckId` or `f:formulaId`.
+- With nothing chosen, `prSrc` finds a deck, a slot label or a formula with the same name (singular/plural too). `prRoll` uses the Randomizer's own rules but its own fresh-draw memory (`prSeen`), so results, history and undo there stay untouched. "Use current roll" takes what the Randomizer shows for slots of the same name.
+- Linked deck files are not re-read here; the last loaded tokens are used.
+- **Esc saves and closes the open editor** (`escEditor`): quest, project, campaign, habit page, note categories, deck, Treasury and Almanac panels, hex panel. It runs last: menus, pickers and dialogs call `preventDefault` and win. Text typed into an add line but not added yet: the first Esc only leaves the field. Esc now keeps (used to drop) a step's name, a habit number and a board idea's text. Dialogs with a Save button still cancel on Esc, except the prompt editor.
 
 ## 2.28.0 (Dec 30): Prompts inside Notes
 - **Prompts inside Notes.** A Notes | Prompts switch at the top right of the Notes tab (`state.ui.notesView`); no new tab.
@@ -8,7 +15,7 @@ Everything was built in one long claude.ai conversation, in Ukrainian. This file
 - Pictures are `tr-img:NAME` like note pictures, so Export and cloud copies carry them inside (`imgHolders` / `imgInline` cover them).
 - The editor (`prEdit`, draft in `PRD`) saves on any close except Cancel; `prKeep` does it. The dialog's close event can arrive late, so it checks that no newer editor is open.
 - Drag: `data-prdrag` / `data-prdrop` with its own `prDrag`, apart from the board's `dragging`. Ctrl+K finds prompts and copies them.
-- Ideas for later: `{placeholders}` filled in before copying, a negative prompt / settings field, a link with the Randomizer.
+- Idea for later: a negative prompt / settings field.
 
 ## 2.27.0 (Dec 28): References as folder cards
 
