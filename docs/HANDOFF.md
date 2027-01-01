@@ -1,6 +1,14 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.30.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.31.0**.
+
+## 2.31.0 (Jan 1, 2027): counting the wallets, and balances in other currencies
+
+- **Bug fixed:** a wallet took an entry's number as it was, whatever its currency (500 lek paid from a hryvnia card took 500 hryvnias). `walAmt(x,w)` converts: the entry's own rate when the wallet is in the budget's currency, else `rateFor` of its day. The month totals were always right. Wallets counted before this version keep `w.rawTo` (time of their last count): entries older than it stay unconverted, because that count already corrected them. `tr.walCv` marks that the upgrade ran.
+- **Count the wallets** (`trCountDlg`, `RC`, `rcCalc`, `rcDraw`, `rcSave`): all wallets at once; empty = skipped. Less in one and more in another of the same currency is offered as a transfer. The rest is split per wallet: categories or the Purse (`exp`), income, `adj` (corrects the wallet only), or the starting balance. In the rows the last one always takes what is left. One undo step. Entries get the last day of a past month, changeable.
+- `trKeepCarry`: an entry added this way to a closed month also moves the carried-over amount.
+- An old "Unknown" entry has a button that turns it into an expense or income (`tr-adj-turn`).
+- `trOpenPrev`: the current month says when the previous one isn't closed, with the amount that isn't counted yet.
 
 ## 2.30.0 (Jan 1, 2027): floating dates in the Almanac
 - Month and year repeats can fall on a weekday: `rep.on` is `'nth'` (2nd Tuesday) or `'last'` (last Friday); no field = the same date, as before. The weekday and its number are read from `e.date` (`almNthOf`, `almWdOf`), so the editor moves the date instead of storing them twice. Days 29-31 count as "last".
