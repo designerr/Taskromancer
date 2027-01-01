@@ -1,6 +1,12 @@
 # Taskromancer — handoff from the claude.ai chat (Nov 6 – Dec 3, 2026)
 
-Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.29.0**.
+Everything was built in one long claude.ai conversation, in Ukrainian. This file carries over what matters. Current version: **2.30.0**.
+
+## 2.30.0 (Jan 1, 2027): floating dates in the Almanac
+- Month and year repeats can fall on a weekday: `rep.on` is `'nth'` (2nd Tuesday) or `'last'` (last Friday); no field = the same date, as before. The weekday and its number are read from `e.date` (`almNthOf`, `almWdOf`), so the editor moves the date instead of storing them twice. Days 29-31 count as "last".
+- "Every quarter" in the editor is month with n = 3. The editor lists the next four dates.
+- The same rule lives in `taskromancer-mcp-core.mjs` (`evOcc`, `nthDay`): change both. `add_event` / `update_event` take `repeat_on`.
+- An older app version on a shared calendar ignores `rep.on` and shows the plain date.
 
 ## 2.29.0 (Dec 30): variables in prompts, Esc closes editors
 - `{animal}` in a prompt is a variable (`PRV_RE`, `prVars`): letters, digits, spaces, `_ ' -` only, so JSON and `{red|blue}` stay untouched. Names ignore case. An empty value is copied as `{animal}`.

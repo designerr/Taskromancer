@@ -1160,7 +1160,7 @@ dialog{max-height:88vh;overflow:auto}
 .al-ed{display:flex;flex-direction:column;gap:8px}
 .al-eh{display:flex;gap:6px;align-items:center}.al-emo{width:44px;text-align:center;font-size:18px}.al-title{flex:1;min-width:0;font-size:15px}
 .al-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.al-inl{display:flex;align-items:center;gap:6px;color:var(--text)}.al-inl .field{width:60px;flex:none}
+.al-inl{display:flex;align-items:center;gap:6px;color:var(--text)}.tr-f .al-inl .field,.al-inl .field{width:60px;flex:none}.al-next{margin:0}.al-next .linkish{color:var(--soul)}
 .al-cbig{font-size:20px;margin:0;font-family:var(--f-num)}
 .al-ed .lbl{font-size:12px;color:var(--muted)}
 .al-foot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.al-foot .sp{flex:1}
@@ -7112,11 +7112,12 @@ function mcpEvSet(e, a){
   if(a.time!==undefined){ const t=a.time?String(a.time).trim():''; if(t && !/^\d{1,2}:\d{2}$/.test(t)) throw 'time must be HH:MM (24-hour)'; e.time=t?t.padStart(5,'0'):''; if(!e.time && (e.dur.u==='min'||e.dur.u==='h')) e.dur={ n:1, u:'d' }; else if(e.time && e.dur.u==='d' && e.dur.n===1 && a.duration==null) e.dur={ n:1, u:'h' }; }
   if(a.duration){ const m=String(a.duration).trim().toLowerCase().match(/^(\d+)\s*(min|m|h|hours?|d|days?|mo|months?)$/); if(!m) throw 'duration like 30min, 2h, 3d or 1mo'; e.dur={ n:+m[1], u:/^mo/.test(m[2])?'mo':m[2][0]==='d'?'d':m[2][0]==='h'?'h':'min' }; }
   if(a.repeat!==undefined){ const k=String(a.repeat||'none').toLowerCase().replace(/ly$/,'').replace('dai','day'); if(!['none','day','week','month','year'].includes(k)) throw 'repeat: none, daily, weekly, monthly or yearly'; e.rep.k=k; }
+  if(a.repeat_on!=null){ const o=String(a.repeat_on); if(!['date','weekday','last_weekday'].includes(o)) throw 'repeat_on: date, weekday or last_weekday'; if(o==='date') delete e.rep.on; else { e.rep.on=o==='weekday' && +e.date.slice(8)<=28?'nth':'last'; if(e.rep.on==='last') e.date=almNthDay(e.date.slice(0,7),5,almWdOf(e.date)); } }
   if(a.repeat_every!=null) e.rep.n=Math.max(1,Math.round(+a.repeat_every||1)); if(a.until!==undefined) e.rep.until=a.until?mcpDay(a.until,'until'):'';
   if(a.remind_days_before!=null) e.ahead=Math.max(0,Math.round(+a.remind_days_before||0));
   if(a.count!=null){ const c=String(a.count); if(!['none','to','since'].includes(c)) throw 'count: none, to or since'; e.count=c; }
   if(a.notes!=null) e.html=a.notes?mcpNoteHtml(a.notes):''; }
-const mcpEvOut = e => ({ id:e.id, title:e.title, date:e.date, time:e.time||null, duration:`${e.dur.n}${e.dur.u}`, repeat:e.rep.k==='none'?null:`every ${e.rep.n} ${e.rep.k}${e.rep.until?' until '+e.rep.until:''}`, category:ACAT(e.cat)?.name||null, calendar:state.alm.cals.find(c=>c.id===e.cal)?.name||'private' });
+const mcpEvOut = e => ({ id:e.id, title:e.title, date:e.date, time:e.time||null, duration:`${e.dur.n}${e.dur.u}`, repeat:e.rep.k==='none'?null:`every ${e.rep.n} ${e.rep.k}${almFloats(e)?` on the ${['1st','2nd','3rd','4th','last'][almNthOf(e)-1]} ${WD[almWdOf(e.date)]}`:''}${e.rep.until?' until '+e.rep.until:''}`, category:ACAT(e.cat)?.name||null, calendar:state.alm.cals.find(c=>c.id===e.cal)?.name||'private' });
 const mcpQ = q => ({ id:q.id, quest:q.title, project:P(q.projectId)?.name, parent:q.parentId?Q(q.parentId)?.title:undefined, done:!!q.done, frozen:!!q.frozen });
 function mcpFindProject(ref){ const r=String(ref||'').trim(), rl=r.toLowerCase(); return P(r) || state.projects.find(p=>p.name.toLowerCase()===rl) || state.projects.find(p=>p.name.toLowerCase().includes(rl)) || null; }
 const MCP_OPS = {
@@ -7274,7 +7275,7 @@ function mcpSettings(){ const m=state.ui.mcp||'read', P=mcpDir;
 
 /* ================= desktop (Tauri) ================= */
 // Everything here is inert in the browser; in the desktop app it adds file storage, tray, mini timer and more.
-const APP_VER='2.29.0';
+const APP_VER='2.30.0';
 const DESK = !!(window.__TAURI__ && window.__TAURI__.core);
 if(DESK && !BOARDWIN){ setInterval(mcpPoll, 1500); setTimeout(()=>{ if(state.ui.mcpInstalled) mcpInstallScript().catch(()=>{}); }, 4000); } // Claude requests; and keep the connector file in step with this version
 const tinvoke = (cmd,args,opts) => window.__TAURI__.core.invoke(cmd,args,opts);
@@ -7728,7 +7729,7 @@ function normAlm(a){ const d=almDefaults(); a = a && typeof a==='object' ? a : d
 function almNormEv(e){ e.id ||= uid(); e.title=String(e.title??''); e.emoji=e.emoji||''; e.cat=e.cat||'';
   if(!/^\d{4}-\d\d-\d\d$/.test(e.date||'')) e.date=today(); if(!/^\d\d:\d\d$/.test(e.time||'')) e.time='';
   e.dur=Object.assign({ n:1, u:e.time?'h':'d' }, e.dur||{}); e.dur.n=clamp(Math.round(+e.dur.n||1),1,999); if(!['min','h','d','mo'].includes(e.dur.u)) e.dur.u='d';
-  e.rep=Object.assign({ k:'none', n:1, until:'' }, e.rep||{}); if(!['none','day','week','month','year'].includes(e.rep.k)) e.rep.k='none'; e.rep.n=clamp(Math.round(+e.rep.n||1),1,99);
+  e.rep=Object.assign({ k:'none', n:1, until:'' }, e.rep||{}); if(!['none','day','week','month','year'].includes(e.rep.k)) e.rep.k='none'; e.rep.n=clamp(Math.round(+e.rep.n||1),1,99); if(!['nth','last'].includes(e.rep.on)) delete e.rep.on;
   if(!Array.isArray(e.skip)) e.skip=[]; e.html=e.html||''; if(!['none','to','since'].includes(e.count)) e.count='none';
   e.ahead=Math.max(0,Math.round(+e.ahead||0)); e.who=e.who||'me'; e.cal=e.cal||''; e.at ||= now(); return e; }
 
@@ -7746,13 +7747,18 @@ const almRel = n => n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n>0?`in ${
 // how many calendar days one occurrence covers
 function almSpan(e,start){ const u=e.dur.u, n=e.dur.n; if(u==='d') return n; if(u==='mo') return Math.max(1,daysBetween(start,almAddMonths(start,n)));
   if(!e.time) return 1; const [h,mi]=e.time.split(':').map(Number); return Math.max(1,Math.ceil((h*60+mi+(u==='h'?n*60:n))/1440)); }
+// floating dates: rep.on 'nth' (2nd Tuesday) or 'last' (last Friday), for month and year repeats. The weekday and its number come from e.date itself.
+const almWdOf = iso => new Date(startOfIso(iso)).getDay();
+const almFloats = e => !!e.rep.on && (e.rep.k==='month'||e.rep.k==='year');
+const almNthOf = e => e.rep.on==='last' || +e.date.slice(8)>28 ? 5 : Math.ceil(+e.date.slice(8)/7);   // 5 = the last one
+function almNthDay(ym, nth, wd){ const n=monthDays(ym), d = nth===5 ? n-(almWdOf(`${ym}-${pad(n)}`)-wd+7)%7 : 1+(wd-almWdOf(ym+'-01')+7)%7+(nth-1)*7; return `${ym}-${pad(d)}`; }
 // start days of the occurrences that touch [from, to]
 function almOcc(e, from, to){ const out=[], r=e.rep, sp0=almSpan(e,e.date);
   if(r.k==='none'){ if(e.date<=to && addDays(e.date,sp0-1)>=from && !e.skip.includes(e.date)) out.push(e.date); return out; }
-  const daily=r.k==='day'||r.k==='week', step=(r.k==='day'?1:r.k==='week'?7:r.k==='month'?1:12)*r.n; let i=0;
+  const daily=r.k==='day'||r.k==='week', fl=almFloats(e), nth=almNthOf(e), wd=almWdOf(e.date), step=(r.k==='day'?1:r.k==='week'?7:r.k==='month'?1:12)*r.n; let i=0;
   if(daily){ const gap=daysBetween(e.date,from)-sp0; if(gap>0) i=Math.floor(gap/step); }
   else { const [y0,m0]=e.date.split('-').map(Number), [y1,m1]=from.split('-').map(Number), gm=(y1-y0)*12+(m1-m0)-Math.ceil(sp0/28)-1; if(gm>0) i=Math.floor(gm/step); }
-  for(let k=0;k<3000;k++,i++){ const d = daily ? addDays(e.date,i*step) : almAddMonths(e.date,i*step);
+  for(let k=0;k<3000;k++,i++){ const d = daily ? addDays(e.date,i*step) : fl ? almNthDay(almAddMonths(e.date.slice(0,7)+'-01',i*step).slice(0,7),nth,wd) : almAddMonths(e.date,i*step);
     if(d>to || (r.until && d>r.until)) break; if(d<e.date || e.skip.includes(d)) continue;
     if(addDays(d,almSpan(e,d)-1)>=from) out.push(d); }
   return out; }
@@ -7813,6 +7819,12 @@ function almDay(d){ const its=almItems(d,d).filter(almMatch);
   return `<div class="al-dh"><b>${new Date(startOfIso(d)).toLocaleDateString('en-GB',{ weekday:'long', day:'numeric', month:'long' })}</b><span class="sub">${almRel(daysBetween(today(),d))}</span></div>
     ${its.length?`<div class="al-dl">${its.map(it=>almRow(it)).join('')}</div>`:`<p class="empty-note">Nothing on this day.</p>`}
     <button class="btn sm" data-act="al-new" data-id="${d}">${IC.plus}Add an event on this day</button>${almCounters()}`; }
+// month and year repeats: on the same date, or on a weekday that floats (the 2nd Tuesday), with the next dates to check it at a glance
+function almOnHtml(e){ const r=e.rep; if(r.k!=='month' && r.k!=='year') return ''; const fl=almFloats(e), nth=fl?almNthOf(e):0, wd=almWdOf(e.date), dn=+e.date.slice(8), sfx=dn%10===1&&dn!==11?'st':dn%10===2&&dn!==12?'nd':dn%10===3&&dn!==13?'rd':'th';
+  const from=e.date>today()?e.date:today(), L=almOcc(e, from, almAddMonths(from, Math.min(480,(r.k==='year'?12:1)*r.n*4+1))).slice(0,4);
+  return `<div class="al-g2"><label class="tr-f">On the<select class="field" data-alf="repOn" data-id="${e.id}">${[[0,`same date (${dn}${sfx})`],[1,'1st'],[2,'2nd'],[3,'3rd'],[4,'4th'],[5,'last']].map(([k,l])=>`<option value="${k}" ${nth===k?'selected':''}>${l}</option>`).join('')}</select></label>
+      ${fl?`<label class="tr-f">Weekday<select class="field" data-alf="repWd" data-id="${e.id}">${[0,1,2,3,4,5,6].map(k=>(k+almWS())%7).map(k=>`<option value="${k}" ${k===wd?'selected':''}>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][k]}</option>`).join('')}</select></label>`:''}</div>
+    ${L.length?`<p class="sub al-next">Next: ${L.map(d=>`<button class="linkish" data-act="al-show" data-id="${d}" title="Show it on the calendar">${new Date(startOfIso(d)).toLocaleDateString('en-GB',{ day:'numeric', month:'short', year:d.slice(0,4)===L[0].slice(0,4)?undefined:'numeric' })}</button>`).join(', ')}</p>`:''}`; }
 function almEditor(e){ const u=ALU(), r=e.rep, rk=r.k!=='none', other=rk && u.day!==e.date && almOcc(e,u.day,u.day).includes(u.day), opt=(v,l,cur)=>`<option value="${v}" ${cur===v?'selected':''}>${l}</option>`;
   return `<div class="al-ed">
     <div class="al-eh"><input data-emo class="field emo-in al-emo" data-alf="emoji" data-id="${e.id}" value="${esc(e.emoji)}" placeholder="${esc(almEmo(e))}" aria-label="Emoji" title="Emoji (click to pick)"><input class="field al-title" data-alf="title" data-id="${e.id}" value="${esc(e.title)}" placeholder="What is it?" aria-label="Title"><button class="ib" data-act="al-close" aria-label="Close" title="Close">${IC.x}</button></div>
@@ -7820,8 +7832,9 @@ function almEditor(e){ const u=ALU(), r=e.rep, rk=r.k!=='none', other=rk && u.da
     <label class="tr-f">Category<select class="field" data-alf="cat" data-id="${e.id}">${opt('','No category',e.cat)}${state.alm.cats.map(c=>opt(c.id,esc((c.emoji?c.emoji+' ':'')+c.name),e.cat)).join('')}</select></label>
     <div class="al-g2"><label class="tr-f">${rk?'First date':'Date'}<input class="field" type="date" data-alf="date" data-id="${e.id}" value="${e.date}"></label><label class="tr-f">Time (empty: all day)<input class="field" data-alf="time" data-id="${e.id}" value="${esc(fmtT(e.time))}" placeholder="${state.ui.h12?'e.g. 9:30 PM':'e.g. 21:30'}" autocomplete="off"></label></div>
     <div class="al-g2"><label class="tr-f">Lasts<input class="field" type="number" min="1" max="999" data-alf="durN" data-id="${e.id}" value="${e.dur.n}"></label><label class="tr-f">&nbsp;<select class="field" data-alf="durU" data-id="${e.id}" aria-label="Unit">${[['min','minutes'],['h','hours'],['d','days'],['mo','months']].map(([k,l])=>opt(k,l,e.dur.u)).join('')}</select></label></div>${almTimed(e)?`<p class="sub al-ends">${fmtT(e.time)} – ${fmtT(almEnd(e))}</p>`:''}
-    <div class="al-g2"><label class="tr-f">Repeats<select class="field" data-alf="repK" data-id="${e.id}">${[['none','Doesn’t repeat'],['day','Every day'],['week','Every week'],['month','Every month'],['year','Every year']].map(([k,l])=>opt(k,l,r.k)).join('')}</select></label>
+    <div class="al-g2"><label class="tr-f">Repeats<select class="field" data-alf="repK" data-id="${e.id}">${[['none','Doesn’t repeat'],['day','Every day'],['week','Every week'],['month','Every month'],['quarter','Every quarter'],['year','Every year']].map(([k,l])=>opt(k,l,r.k==='month'&&r.n===3?'quarter':r.k)).join('')}</select></label>
       ${rk?`<label class="tr-f">Every<span class="al-inl"><input class="field" type="number" min="1" max="99" data-alf="repN" data-id="${e.id}" value="${r.n}">${({ day:'day', week:'week', month:'month', year:'year' })[r.k]}${r.n>1?'s':''}</span></label>`:''}</div>
+    ${almOnHtml(e)}
     ${rk?`<label class="tr-f">Until (empty: forever)<input class="field" type="date" data-alf="until" data-id="${e.id}" value="${r.until}"></label>${e.skip.length?`<p class="hint">Skipped: ${e.skip.map(d=>`<button class="linkish" data-act="al-unskip" data-id="${e.id}" data-sub="${d}" title="Bring this one back">${fmtDate(d)} ×</button>`).join(' ')}</p>`:''}`:''}
     <span class="lbl">Counter</span><div class="seg" role="group" aria-label="Counter">${[['none','None'],['to','Days until'],['since','Days since']].map(([k,l])=>`<button data-act="al-count" data-id="${e.id}" data-sub="${k}" aria-pressed="${e.count===k}">${l}</button>`).join('')}</div>
     ${e.count!=='none'?`<p class="al-cbig">${almCount(e)}</p>`:''}
@@ -7841,11 +7854,12 @@ function almChange(el){ const d=el.dataset;
   if(d.alcf!==undefined){ const c=ACAT(d.id); if(!c) return true; if(d.alcf==='name'){ const v=el.value.trim().slice(0,40); if(v) c.name=v; else el.value=c.name; } else c.emoji=firstGrapheme(el.value); save(); renderBoard(); renderAlmWeek(); return true; }
   if(d.alf===undefined) return false; const e=AEV(d.id); if(!e) return true; const v=el.value, f=d.alf, u=ALU();
   if(f==='title') e.title=v.trim().slice(0,120); else if(f==='emoji') e.emoji=firstGrapheme(v); else if(f==='cat') e.cat=v;
-  else if(f==='date'){ if(v){ e.date=v; u.day=v; u.m=v.slice(0,7); } }
+  else if(f==='date'){ if(v){ e.date=v; if(e.rep.on) e.rep.on = +v.slice(8)+7>monthDays(v.slice(0,7)) && (e.rep.on==='last' || +v.slice(8)>28) ? 'last' : 'nth'; u.day=v; u.m=v.slice(0,7); } }
+  else if(f==='repOn' || f==='repWd'){ const nth=f==='repOn'?+v:almNthOf(e), wd=f==='repWd'?+v:almWdOf(e.date); if(!nth) delete e.rep.on; else { e.rep.on=nth===5?'last':'nth'; e.date=almNthDay(e.date.slice(0,7),nth,wd); u.day=e.date; u.m=e.date.slice(0,7); } }
   else if(f==='cal'){ e.cal=v; if(v){ e.addedBy ||= { dev:trDevice(), name:TRS().name||'' }; } else delete e.addedBy; }
   else if(f==='time'){ const t=parseTimeIn(v); if(t===null){ el.value=fmtT(e.time); toast(state.ui.h12?'Type a time like 9:30 PM':'Type a time like 21:30'); return true; } e.time=t; if(!e.time && (e.dur.u==='min'||e.dur.u==='h')) e.dur={ n:1, u:'d' }; else if(e.time && e.dur.u==='d' && e.dur.n===1) e.dur={ n:1, u:'h' }; }
   else if(f==='durN') e.dur.n=clamp(Math.round(+v||1),1,999); else if(f==='durU') e.dur.u=v;
-  else if(f==='repK') e.rep.k=v; else if(f==='repN') e.rep.n=clamp(Math.round(+v||1),1,99); else if(f==='until') e.rep.until=v||''; else if(f==='ahead') e.ahead=+v||0;
+  else if(f==='repK'){ if(v==='quarter'){ e.rep.k='month'; e.rep.n=3; } else { if(e.rep.k==='month' && e.rep.n===3) e.rep.n=1; e.rep.k=v; } } else if(f==='repN') e.rep.n=clamp(Math.round(+v||1),1,99); else if(f==='until') e.rep.until=v||''; else if(f==='ahead') e.ahead=+v||0;
   commit(); return true; }
 function almOpenEv(id, d){ const e=AEV(id); if(!e) return; const u=ALU(); state.ui.tab='almanac'; u.sel=id; u.day=d||almNext(e)||e.date; u.m=u.day.slice(0,7); if(u.cat && e.cat!==u.cat) u.cat=''; commit(); }
 function almGo(k, id){ if(k==='goal'){ A_['goal-goto'](null,id); return; } const t=TRU(); state.ui.tab='treasury';
@@ -7855,6 +7869,7 @@ function almGoDay(d){ const u=ALU(); state.ui.tab='almanac'; u.view='month'; u.d
 function almDropEmpty(){ const u=ALU(), e=u.sel&&AEV(u.sel); if(e && !e.title && !e.html && !e.emoji) state.alm.events=state.alm.events.filter(x=>x!==e); }
 Object.assign(A_, {
   'al-m': (el,k)=>{ const u=ALU(); if(u.view==='week'){ u.day=addDays(u.day,7*k); u.m=u.day.slice(0,7); } else u.m=almAddMonths(u.m+'-01',(u.view==='year'?12:1)*k).slice(0,7); save(); renderBoard(); },
+  'al-show': (el,d)=>{ const u=ALU(); u.day=d; u.m=d.slice(0,7); save(); renderBoard(); },
   'al-today': ()=>{ almDropEmpty(); const u=ALU(); u.m=today().slice(0,7); u.day=today(); u.sel=null; commit(); },
   'al-view': (el,k)=>{ ALU().view=k; save(); renderBoard(); },
   'al-span': (el,k)=>{ ALU().span=+k; save(); renderBoard(); },

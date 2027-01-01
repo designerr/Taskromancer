@@ -19,7 +19,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-export const VERSION = '2.5.0';
+export const VERSION = '2.6.0';
 const argData = (() => { const i = process.argv.indexOf('--data'); return i > 0 ? process.argv[i + 1] : null; })();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'com.taskromancer.app');
@@ -203,12 +203,15 @@ const addMonths = (iso, k) => { const [y, m, d] = iso.split('-').map(Number); co
 function evNorm(e) { e.dur = Object.assign({ n: 1, u: e.time ? 'h' : 'd' }, e.dur || {}); e.rep = Object.assign({ k: 'none', n: 1, until: '' }, e.rep || {}); e.skip ||= []; return e; }
 function evSpan(e, start) { const u = e.dur.u, n = e.dur.n; if (u === 'd') return n; if (u === 'mo') return Math.max(1, daysBetween(start, addMonths(start, n)));
   if (!e.time) return 1; const [h, mi] = e.time.split(':').map(Number); return Math.max(1, Math.ceil((h * 60 + mi + (u === 'h' ? n * 60 : n)) / 1440)); }
+const wdOf = iso => new Date(dayAt(iso)).getDay(), evFloats = e => !!e.rep.on && (e.rep.k === 'month' || e.rep.k === 'year');
+const evNth = e => e.rep.on === 'last' || +e.date.slice(8) > 28 ? 5 : Math.ceil(+e.date.slice(8) / 7);
+function nthDay(ym, nth, wd) { const n = monthDaysOf(ym), d = nth === 5 ? n - (wdOf(`${ym}-${pad2(n)}`) - wd + 7) % 7 : 1 + (wd - wdOf(ym + '-01') + 7) % 7 + (nth - 1) * 7; return `${ym}-${pad2(d)}`; }
 function evOcc(e, from, to) { const out = [], r = e.rep, sp0 = evSpan(e, e.date);
   if (r.k === 'none') { if (e.date <= to && addDays(e.date, sp0 - 1) >= from && !e.skip.includes(e.date)) out.push(e.date); return out; }
   const daily = r.k === 'day' || r.k === 'week', step = (r.k === 'day' ? 1 : r.k === 'week' ? 7 : r.k === 'month' ? 1 : 12) * r.n; let i = 0;
   if (daily) { const gap = daysBetween(e.date, from) - sp0; if (gap > 0) i = Math.floor(gap / step); }
   else { const [y0, m0] = e.date.split('-').map(Number), [y1, m1] = from.split('-').map(Number), gm = (y1 - y0) * 12 + (m1 - m0) - Math.ceil(sp0 / 28) - 1; if (gm > 0) i = Math.floor(gm / step); }
-  for (let k = 0; k < 3000; k++, i++) { const d = daily ? addDays(e.date, i * step) : addMonths(e.date, i * step);
+  for (let k = 0; k < 3000; k++, i++) { const d = daily ? addDays(e.date, i * step) : evFloats(e) ? nthDay(addMonths(e.date.slice(0, 7) + '-01', i * step).slice(0, 7), evNth(e), wdOf(e.date)) : addMonths(e.date, i * step);
     if (d > to || (r.until && d > r.until)) break; if (d < e.date || e.skip.includes(d)) continue; if (addDays(d, evSpan(e, d) - 1) >= from) out.push(d); }
   return out; }
 function listEvents(s, a) {
@@ -219,7 +222,7 @@ function listEvents(s, a) {
     const cn = cats.find(c => c.id === e.cat)?.name || ''; if (cat && !cn.toLowerCase().includes(cat)) continue;
     if (q && !(e.title.toLowerCase().includes(q) || htmlText(e.html).toLowerCase().includes(q))) continue;
     for (const d of evOcc(e, from, to)) out.push({ date: d, time: e.time || null, title: e.title, emoji: e.emoji || cats.find(c => c.id === e.cat)?.emoji || undefined, category: cn || null,
-      duration: `${e.dur.n}${e.dur.u}`, repeats: e.rep.k === 'none' ? undefined : `every ${e.rep.n} ${e.rep.k}`, calendar: cals.find(c => c.id === e.cal)?.name || 'private', notes: htmlText(e.html) || undefined, id: e.id }); }
+      duration: `${e.dur.n}${e.dur.u}`, repeats: e.rep.k === 'none' ? undefined : `every ${e.rep.n} ${e.rep.k}${evFloats(e) ? ` on the ${['1st', '2nd', '3rd', '4th', 'last'][evNth(e) - 1]} ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][wdOf(e.date)]}` : ''}`, calendar: cals.find(c => c.id === e.cal)?.name || 'private', notes: htmlText(e.html) || undefined, id: e.id }); }
   out.sort((x, y) => (x.date + (x.time || '')) < (y.date + (y.time || '')) ? -1 : 1);
   return { from, to, events: out.slice(0, Math.min(500, a.limit || 200)), more: out.length > (a.limit || 200) ? out.length - (a.limit || 200) : undefined,
     also_shown_in_app: 'The app calendar also shows campaign deadlines and budget payments; use list_campaigns for deadlines.' };
@@ -373,12 +376,12 @@ export const TOOLS = [
       rounds: { type: 'number' }, longBrk: { type: 'number', description: 'Long break minutes (0 = none).' }, longEvery: { type: 'number', description: 'Long break after every N rounds.' } } }, op: 'session' },
   { name: 'add_event', description: 'Add a calendar (Almanac) event'+W,
     inputSchema: { type: 'object', required: ['title'], properties: { title: str('Title.'), date: str('YYYY-MM-DD, today or tomorrow.'), time: str('HH:MM, 24-hour; leave out for all-day.'), duration: str('e.g. 30min, 2h, 3d, 1mo.'),
-      repeat: { type: 'string', enum: ['none', 'daily', 'weekly', 'monthly', 'yearly'] }, repeat_every: { type: 'number', description: 'Every N days/weeks/months/years.' }, until: str('Last day of the repeats.'),
+      repeat: { type: 'string', enum: ['none', 'daily', 'weekly', 'monthly', 'yearly'] }, repeat_every: { type: 'number', description: 'Every N days/weeks/months/years.' }, repeat_on: { type: 'string', enum: ['date', 'weekday', 'last_weekday'], description: 'Monthly and yearly repeats: the same date, or a floating weekday taken from the event date (2027-01-12 with weekday = every 2nd Tuesday).' }, until: str('Last day of the repeats.'),
       category: str('Calendar category from calendar_categories.'), calendar: str('Shared calendar name; leave out for private.'), emoji: str('One emoji.'), notes: str('Notes text.'),
       remind_days_before: { type: 'number' }, count: { type: 'string', enum: ['none', 'to', 'since'], description: 'Show a countdown to it, or days since it.' } } }, op: 'add_event' },
   { name: 'update_event', description: 'Change a calendar event (any field of add_event), or skip one date of a repeating event'+W,
     inputSchema: { type: 'object', required: ['event'], properties: { event: str('Event id (from list_events) or title.'), title: str(''), date: str(''), time: str('HH:MM, or empty for all-day.'), duration: str(''),
-      repeat: { type: 'string', enum: ['none', 'daily', 'weekly', 'monthly', 'yearly'] }, repeat_every: { type: 'number' }, until: str(''), category: str(''), calendar: str(''), emoji: str(''), notes: str(''),
+      repeat: { type: 'string', enum: ['none', 'daily', 'weekly', 'monthly', 'yearly'] }, repeat_every: { type: 'number' }, repeat_on: { type: 'string', enum: ['date', 'weekday', 'last_weekday'], description: 'Monthly and yearly repeats: the same date, or a floating weekday taken from the event date (2027-01-12 with weekday = every 2nd Tuesday).' }, until: str(''), category: str(''), calendar: str(''), emoji: str(''), notes: str(''),
       remind_days_before: { type: 'number' }, count: { type: 'string', enum: ['none', 'to', 'since'] }, skip_date: str('Leave out this one date of a repeating event.') } }, op: 'update_event' },
   { name: 'delete_event', description: 'Delete a calendar event (all its repeats). Ctrl+Z in the app brings it back'+W,
     inputSchema: { type: 'object', required: ['event'], properties: { event: str('Event id or title.') } }, op: 'delete_event' },
